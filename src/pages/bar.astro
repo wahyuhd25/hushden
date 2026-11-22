@@ -1,0 +1,926 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import Logo from '../components/Logo.astro';
+import MosaicCensor from '../components/scene/MosaicCensor.astro';
+
+import ConcreteWall from '../components/scene/ConcreteWall.astro';
+import lamplight from '../assets/scene/bar/lamplight.svg';
+import pendant from '../assets/scene/bar/pendant.svg';
+// Figma node 111:13652 "Variant G — … your bartender-selection 1" (transparent PNG).
+import bartender from '../assets/scene/bar/bartender.png';
+import flame from '../assets/scene/bar/flame.svg';
+import redCoupe from '../assets/scene/bar/red-coupe.svg';
+import stool from '../assets/scene/bar/stool.svg';
+import tailBubble from '../assets/scene/bar/tail-bubble.svg';
+import tailChoice from '../assets/scene/bar/tail-choice.svg';
+import arrow from '../assets/scene/bar/arrow.svg';
+import {
+  BARTENDER,
+  CENSOR,
+  COUNTER_TOP,
+  MOSAIC_CELLS,
+  BAR_EYES,
+  EYE_SIZE,
+  EYE_TRAVEL,
+  ENTER_FLAG,
+} from '../lib/scene';
+
+/**
+ * The counter sits higher than in the Figma frame (top 780 → COUNTER_TOP). Everything that
+ * belongs to the bartender — the keeper's bubble and the choices pointing at him — is lifted
+ * by the same amount so the composition around his head is unchanged.
+ */
+const LIFT = 780 - COUNTER_TOP;
+
+/**
+ * Bottles: [left, width, height, colour]. Every bottle stands on the shelf line (y = 132),
+ * and neck height / opacity follow from the bottle width — same pattern as the Figma layers.
+ */
+type Bottle = [number, number, number, string];
+const shelves: Bottle[][] = [
+  [
+    [48, 26.4, 78, '#5a3e24'],
+    [167.32, 21.6, 72, '#2a1f18'],
+    [281.85, 26.4, 99.6, '#7a5530'],
+    [401.17, 31.2, 91.2, '#3a2a1c'],
+    [525.29, 21.6, 64.8, '#4a3424'],
+    [639.82, 31.2, 76.8, '#3a2a1c'],
+    [763.94, 21.6, 86.4, '#5a3e24'],
+    [878.46, 26.4, 78, '#2a1f18'],
+    [997.78, 21.6, 72, '#7a5530'],
+    [1112.31, 26.4, 99.6, '#3a2a1c'],
+    [1231.63, 31.2, 91.2, '#4a3424'],
+    [1355.75, 21.6, 64.8, '#3a2a1c'],
+    [1470.28, 31.2, 76.8, '#5a3e24'],
+    [1594.4, 21.6, 86.4, '#2a1f18'],
+  ],
+  [
+    [48, 26.4, 99.6, '#3a2a1c'],
+    [167.32, 31.2, 91.2, '#4a3424'],
+    [291.45, 21.6, 64.8, '#3a2a1c'],
+    [405.97, 31.2, 76.8, '#5a3e24'],
+    [530.09, 21.6, 86.4, '#2a1f18'],
+    [644.62, 26.4, 78, '#7a5530'],
+    [763.94, 21.6, 72, '#3a2a1c'],
+    [878.46, 26.4, 99.6, '#4a3424'],
+    [997.78, 31.2, 91.2, '#3a2a1c'],
+    [1121.91, 21.6, 64.8, '#5a3e24'],
+    [1236.43, 31.2, 76.8, '#2a1f18'],
+    [1360.55, 21.6, 86.4, '#7a5530'],
+    [1475.08, 26.4, 78, '#3a2a1c'],
+    [1594.4, 21.6, 72, '#4a3424'],
+  ],
+];
+const neckByWidth: Record<number, { neck: number; opacity: number }> = {
+  21.6: { neck: 14.4, opacity: 0.75 },
+  26.4: { neck: 20.4, opacity: 0.87 },
+  31.2: { neck: 26.4, opacity: 0.99 },
+};
+const shelfTops = [204, 396];
+
+/**
+ * Shelves run edge to edge. The Figma shelf is one 1664px segment (x 128–1792) of 14 bottles;
+ * repeating that segment keeps the bottle rhythm seamless (gap across a repeat = 117.6px, inside
+ * the 114.5–124.1px range of the gaps within it). SHELF_REPEATS copies on each side of the
+ * original cover screens up to ~5:1 wide; the centre segment stays exactly where Figma has it.
+ */
+const SHELF = { x: 128, width: 1664 };
+const SHELF_REPEATS = 3;
+const shelfCopies = Array.from({ length: SHELF_REPEATS * 2 + 1 }, (_, i) => (i - SHELF_REPEATS) * SHELF.width);
+const shelfSpan = {
+  left: SHELF.x - SHELF_REPEATS * SHELF.width,
+  width: SHELF.width * (SHELF_REPEATS * 2 + 1),
+};
+
+const choices = [
+  {
+    n: '01',
+    title: 'Wanna drink recommendation?',
+    sub: 'The house picks — selected work',
+    href: '/work',
+    left: 1124.4,
+    top: 288 - LIFT,
+  },
+  {
+    n: '02',
+    title: 'Wanna order a drink?',
+    sub: 'Commission a design',
+    href: '/commission',
+    left: 1158,
+    top: 398.4 - LIFT,
+  },
+  {
+    n: '03',
+    title: 'Wanna hear some rumour?',
+    sub: 'Gossip about the keeper — about me',
+    href: '/about',
+    left: 1191.6,
+    top: 508.8 - LIFT,
+  },
+];
+
+// Bar stools: 1.35× the Figma size to suit the taller counter, standing on the floor
+// (stage bottom) and keeping the Figma centre lines.
+const STOOL = { width: 108 * 1.35, height: 168 * 1.35 };
+const stools = [299, 514, 1374, 1590].map((centre) => centre - STOOL.width / 2);
+
+const bartenderBox = BARTENDER;
+const censorBox = CENSOR;
+const boxStyle = (b: { x: number; y: number; width: number; height: number }) =>
+  `left:${b.x}px;top:${b.y}px;width:${b.width}px;height:${b.height}px`;
+
+// Arrival from the door: no zoom here. The door page's eyes travelled onto the bartender's
+// mosaic eye cells; these glowing eyes start exactly there (centred on the cells, a 14.4px
+// square scaled to one cell — identical to the door's final frame) and fade into the mosaic.
+const arrivalEyeStyle = (centreX: number) =>
+  [
+    `left:${centreX - EYE_SIZE / 2}px`,
+    `top:${BAR_EYES.y - EYE_SIZE / 2}px`,
+    `--cell-sx:${EYE_TRAVEL.scaleX}`,
+    `--cell-sy:${EYE_TRAVEL.scaleY}`,
+  ].join(';');
+// Colours of the scene behind the censor (top → bottom, `at` = stage px from the censor's top),
+// measured from the rendered page at 1920×1080 with the bartender and censor hidden: the upper
+// shelf's backlight brightening downward, its brass shelf line, then wall warming toward the
+// lower shelf's backlight. Re-measure if the censor, shelves or wall move.
+const censorBackdrop: { at: number; rgb: [number, number, number] }[] = [
+  { at: 0, rgb: [63, 53, 39] },
+  { at: 50.6, rgb: [73, 60, 42] },
+  { at: 90.6, rgb: [80, 64, 43] },
+  { at: 113, rgb: [82, 66, 43] },
+  { at: 113.6, rgb: [162, 132, 68] },
+  { at: 114.4, rgb: [162, 132, 68] },
+  { at: 114.6, rgb: [56, 49, 38] },
+  { at: 170.6, rgb: [52, 45, 36] },
+  { at: 244.8, rgb: [62, 51, 37] },
+];
+// Full-resolution WebP the mosaic is sampled from.
+const mosaicSource = await getImage({ src: bartender, format: 'webp' });
+
+// Idle breathing: the bartender grows slightly from his base (hidden behind the counter), so
+// the chest lifts and the shoulders widen a touch. The censor rides along with the head: it is
+// moved by exactly how far the breath lifts the point at the censor's centre.
+const breath = { seconds: 4.8, rise: 0.012, widen: 0.004 };
+const bartenderBase = bartenderBox.y + bartenderBox.height;
+const censorFollow = (bartenderBase - (censorBox.y + censorBox.height / 2)) * breath.rise;
+const breathVars = [
+  `--breath-duration:${breath.seconds}s`,
+  `--breath-rise:${1 + breath.rise}`,
+  `--breath-widen:${1 + breath.widen}`,
+  `--breath-follow:${(-censorFollow).toFixed(2)}px`,
+].join(';');
+---
+
+<Base title="TAVERNE. — What'll it be?">
+  <!-- Runs before first paint: if we just came through the door, start in the hand-off frame. -->
+  <script is:inline define:vars={{ ENTER_FLAG }}>
+    try {
+      if (sessionStorage.getItem(ENTER_FLAG) === '1') {
+        sessionStorage.removeItem(ENTER_FLAG);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const root = document.documentElement;
+          // Hold the (static, black) hand-off frame until the page has loaded, so the reveal
+          // doesn't compete with image decoding — capped so a slow asset never stalls it.
+          root.classList.add('arriving', 'arrival-hold');
+          let released = false;
+          const release = () => {
+            if (released) return;
+            released = true;
+            requestAnimationFrame(() => root.classList.remove('arrival-hold'));
+            setTimeout(() => root.classList.remove('arriving'), 1600);
+          };
+          addEventListener('load', release, { once: true });
+          setTimeout(release, 600);
+        }
+      }
+    } catch {
+      /* storage unavailable: no arrival animation */
+    }
+  </script>
+  <link rel="prefetch" href="/" />
+  <Stage label="At the bar counter">
+    <header class="header" slot="hud">
+      <Logo tone="bone" />
+      <a class="step-outside" href="/" data-leave>STEP OUTSIDE</a>
+    </header>
+
+    <div class="scene" style={`${breathVars};--counter-y:${COUNTER_TOP}px;--lift:${LIFT}px`}>
+      <ConcreteWall />
+
+      {
+        shelves.map((bottles, i) => (
+          <div
+            class="shelf"
+            style={`top:${shelfTops[i]}px;left:${shelfSpan.left}px;width:${shelfSpan.width}px`}
+            aria-hidden="true"
+          >
+            <div class="backlight" />
+            {shelfCopies.map((offset) =>
+              bottles.map(([left, w, h, color]) => {
+                const { neck, opacity } = neckByWidth[w];
+                const x = left + offset + SHELF_REPEATS * SHELF.width; // relative to the span
+                return (
+                  <div
+                    class="bottle"
+                    style={`left:${x}px;top:${132 - h}px;width:${w}px;height:${h}px;opacity:${opacity};--c:${color};--neck:${neck}px`}
+                  />
+                );
+              }),
+            )}
+            <div class="shelf-line" />
+          </div>
+        ))
+      }
+
+      <div class="cord" aria-hidden="true"></div>
+      <img class="pendant" src={pendant.src} width={pendant.width} height={pendant.height} alt="" />
+      <img class="lamplight" src={lamplight.src} width={lamplight.width} height={lamplight.height} alt="" />
+
+      <div class="bartender" style={boxStyle(bartenderBox)}>
+        <Image src={bartender} alt="" width={336} height={456} densities={[1, 2]} />
+      </div>
+      <div class="censor" style={boxStyle(censorBox)}>
+        <MosaicCensor
+          cols={MOSAIC_CELLS}
+          rows={MOSAIC_CELLS}
+          src={mosaicSource.src}
+          width={censorBox.width}
+          height={censorBox.height}
+          image={{
+            x: bartenderBox.x - censorBox.x,
+            y: bartenderBox.y - censorBox.y,
+            width: bartenderBox.width,
+            height: bartenderBox.height,
+          }}
+          backdrop={censorBackdrop}
+          darken={0.85}
+        />
+      </div>
+      <div class="detection" style={boxStyle(censorBox)} aria-hidden="true"></div>
+      <div
+        class="detection-label"
+        style={`left:${censorBox.x}px;top:${censorBox.y + censorBox.height}px`}
+        aria-hidden="true"
+      >
+        <span class="withheld">IDENTITY WITHHELD</span>
+        <span class="score">0.99</span>
+      </div>
+
+      <div class="counter-top" aria-hidden="true"></div>
+      <div class="counter-front" aria-hidden="true"></div>
+      <div class="brass-rail" aria-hidden="true"></div>
+
+      <img class="flame" src={flame.src} width={flame.width} height={flame.height} alt="" />
+      <div class="candle" aria-hidden="true"></div>
+      <img class="coupe" src={redCoupe.src} width={redCoupe.width} height={redCoupe.height} alt="" />
+      {
+        stools.map((left) => (
+          <img
+            class="stool"
+            style={`left:${left}px;top:${1080 - STOOL.height}px;width:${STOOL.width}px;height:${STOOL.height}px`}
+            src={stool.src}
+            width={stool.width}
+            height={stool.height}
+            alt=""
+          />
+        ))
+      }
+
+      <div class="bubble">
+        <p class="eyebrow">THE KEEPER</p>
+        <h1 class="ask">What'll it be<em>?</em></h1>
+        <img class="bubble-tail" src={tailBubble.src} width={tailBubble.width} height={tailBubble.height} alt="" />
+      </div>
+
+      <nav class="choices-nav" aria-label="What'll it be?">
+        <ul class="choices">
+          {
+            choices.map((c) => (
+              <li class="choice" style={`left:${c.left}px;top:${c.top}px`}>
+                <a href={c.href}>
+                  <img class="choice-tail" src={tailChoice.src} width={tailChoice.width} height={tailChoice.height} alt="" />
+                  <span class="tile">{c.n}</span>
+                  <span class="text">
+                    <span class="choice-title">{c.title}</span>
+                    <span class="choice-sub">{c.sub}</span>
+                  </span>
+                  <img class="choice-arrow" src={arrow.src} width={arrow.width} height={arrow.height} alt="" />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="sconce" aria-hidden="true"></div>
+
+      <!-- Arrival: darkness that lifts, and the door's eyes handing over to the mosaic's. -->
+      <div class="blackout" aria-hidden="true"></div>
+      <span class="arrival-eye" style={arrivalEyeStyle(BAR_EYES.leftX)} aria-hidden="true"></span>
+      <span class="arrival-eye" style={arrivalEyeStyle(BAR_EYES.rightX)} aria-hidden="true"></span>
+    </div>
+  </Stage>
+</Base>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene > * {
+    position: absolute;
+  }
+
+  /* Shelves */
+  /* left/width: inline (the edge-to-edge span, see shelfSpan). */
+  .shelf {
+    height: 133.2px;
+  }
+
+  .shelf > * {
+    position: absolute;
+  }
+
+  .backlight {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 132px;
+    background: linear-gradient(to bottom, rgba(217, 147, 63, 0), rgba(217, 147, 63, 0.16));
+  }
+
+  .bottle {
+    overflow: hidden;
+  }
+
+  /* Neck (7.2px wide, centred) */
+  .bottle::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 3.6px);
+    width: 7.2px;
+    height: var(--neck);
+    background: var(--c);
+  }
+
+  /* Body */
+  .bottle::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--neck);
+    bottom: 0;
+    background: var(--c);
+    border-radius: 4.8px 4.8px 1.2px 1.2px;
+  }
+
+  .shelf-line {
+    left: 0;
+    top: 132px;
+    width: 100%;
+    height: 1.2px;
+    background: rgba(201, 162, 74, 0.7);
+  }
+
+  /* Lamp */
+  /* Runs up to the ceiling, however tall the screen is (ends at y 156 as in Figma). */
+  .cord {
+    left: 959.5px;
+    top: -3240px;
+    width: 1px;
+    height: 3396px;
+    background: var(--umber-900);
+  }
+
+  .pendant {
+    left: 931.2px;
+    top: 156px;
+    width: 57.6px;
+    height: 26.4px;
+  }
+
+  /* Clipped to the Figma mask rectangle (x 341–1510, y 182–780). */
+  .lamplight {
+    left: 156px;
+    top: -537.6px;
+    width: 1608px;
+    height: 1440px;
+    max-width: none;
+    clip-path: inset(719.6px 254px 122.4px 185px);
+  }
+
+  .sconce {
+    left: 936px;
+    top: 182px;
+    width: 48px;
+    height: 24px;
+    background: var(--bone);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 12px 48px 12px rgba(255, 214, 150, 0.3);
+  }
+
+  /* Keeper */
+  /* Box positions come from lib/scene.ts (inline styles). */
+  .bartender {
+    transform-origin: 50% 100%;
+    animation: breathe var(--breath-duration) ease-in-out infinite;
+  }
+
+  /* The censor box, its border and label follow the head as he breathes. */
+  .censor,
+  .detection,
+  .detection-label {
+    animation: breathe-follow var(--breath-duration) ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1, 1);
+    }
+    45% {
+      transform: scale(var(--breath-widen), var(--breath-rise));
+    }
+  }
+
+  @keyframes breathe-follow {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    45% {
+      transform: translateY(var(--breath-follow));
+    }
+  }
+
+  .bartender :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .detection {
+    border: 1.8px solid var(--red);
+  }
+
+  .detection-label {
+    width: 240px;
+    height: 31.2px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--red);
+    color: #fff;
+    font-size: 13.2px;
+    white-space: nowrap;
+  }
+
+  .withheld {
+    font-weight: 800;
+    letter-spacing: 1.848px;
+  }
+
+  .score {
+    font-weight: 500;
+    letter-spacing: 0.528px;
+    opacity: 0.85;
+  }
+
+  /* Counter — taller than the Figma frame: its top is --counter-y (COUNTER_TOP in
+     lib/scene.ts). Pieces extend to the window edges (offsets are multiples of the 12px flute
+     period, so the flutes stay aligned with the Figma layout). */
+  .counter-top {
+    left: -5760px;
+    top: var(--counter-y);
+    width: 13440px;
+    height: 16.8px;
+    background: var(--counter-top);
+    border-top: 1px solid rgba(238, 234, 226, 0.4);
+  }
+
+  /* 2px flutes every 12px, starting at x = 10 */
+  .counter-front {
+    left: -5760px;
+    top: calc(var(--counter-y) + 16.8px);
+    width: 13440px;
+    height: calc(1080px - var(--counter-y) - 16.8px + 3240px);
+    background:
+      repeating-linear-gradient(
+        to right,
+        transparent 0 10px,
+        rgba(0, 0, 0, 0.4) 10px 12px
+      ),
+      var(--counter-front);
+  }
+
+  .brass-rail {
+    left: -5760px;
+    top: 1048.8px;
+    width: 13440px;
+    height: 2.4px;
+    background: var(--brass);
+  }
+
+  /* Candle and coupe stand on the counter top. */
+  .flame {
+    left: 568.8px;
+    top: calc(var(--counter-y) - 84px);
+    width: 81.6px;
+    height: 86.4px;
+    max-width: none;
+    animation: flicker 3.2s ease-in-out infinite;
+    transform-origin: 50% 60%;
+  }
+
+  .candle {
+    left: 600px;
+    top: calc(var(--counter-y) - 31.2px);
+    width: 19.2px;
+    height: 31.2px;
+    background: #cfc9be;
+  }
+
+  .coupe {
+    left: 1188px;
+    top: calc(var(--counter-y) - 48px);
+    width: 57.6px;
+    height: 48px;
+  }
+
+  /* Stool size/position: inline styles (1.35× Figma, standing on the floor). */
+  .stool {
+    max-width: none;
+  }
+
+  /* Header (pinned to the top of the window by the Stage's hud layer) */
+  .header {
+    width: 100%;
+    padding: 36px 125.333px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .step-outside {
+    padding: 15.6px 21.6px;
+    border: 1.2px solid rgba(238, 234, 226, 0.5);
+    font-weight: 500;
+    font-size: 16.8px;
+    letter-spacing: 1.008px;
+    line-height: normal;
+    color: var(--bone);
+    white-space: nowrap;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .step-outside:hover {
+    background: var(--bone);
+    color: var(--ink-text);
+  }
+
+  /* Keeper's bubble */
+  .bubble {
+    left: 418.8px;
+    top: calc(312px - var(--lift));
+    width: 360px;
+    padding: 24px 26.4px;
+    display: flex;
+    flex-direction: column;
+    gap: 9.6px;
+    background: var(--ink-850);
+    border: 2.4px solid var(--bone);
+    filter: drop-shadow(0 21.6px 24px rgba(0, 0, 0, 0.5));
+  }
+
+  .eyebrow {
+    font-weight: 800;
+    font-size: 14.4px;
+    letter-spacing: 2.304px;
+    color: var(--stone-300);
+    white-space: nowrap;
+  }
+
+  .ask {
+    font-weight: 900;
+    font-size: 45.6px;
+    line-height: 0.95;
+    letter-spacing: -2.736px;
+    color: var(--bone);
+    white-space: nowrap;
+  }
+
+  .ask em {
+    font-style: normal;
+    color: var(--red);
+  }
+
+  .bubble-tail {
+    position: absolute;
+    left: 360px;
+    top: 45.6px;
+    width: 16.8px;
+    height: 28.8px;
+  }
+
+  /* Choices */
+  .choices-nav {
+    left: 0;
+    top: 0;
+  }
+
+  .choices {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .choice {
+    position: absolute;
+    width: 466.8px;
+    height: 91.2px;
+    filter: drop-shadow(0 21.6px 24px rgba(0, 0, 0, 0.5));
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .choice a {
+    position: relative;
+    height: 100%;
+    padding: 16.8px 21.6px 16.8px 19.2px;
+    display: flex;
+    align-items: center;
+    gap: 19.2px;
+    background: var(--bone);
+    color: var(--ink-text);
+  }
+
+  .choice-tail {
+    position: absolute;
+    left: -16.8px;
+    top: 28.8px;
+    width: 16.8px;
+    height: 28.8px;
+  }
+
+  .tile {
+    flex-shrink: 0;
+    width: 45.6px;
+    height: 45.6px;
+    display: grid;
+    place-items: center;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 16.8px;
+    transition: background 0.2s ease;
+  }
+
+  .text {
+    flex: 1 0 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3.6px;
+  }
+
+  .choice-title {
+    font-weight: 800;
+    font-size: 21.6px;
+    line-height: 1.1;
+    letter-spacing: -0.864px;
+  }
+
+  .choice-sub {
+    font-weight: 400;
+    font-size: 15.6px;
+    letter-spacing: -0.234px;
+    color: rgba(17, 17, 17, 0.72);
+  }
+
+  .choice-arrow {
+    flex-shrink: 0;
+    width: 24px;
+    height: 16.8px;
+    transition: transform 0.25s ease;
+  }
+
+  .choice:hover,
+  .choice:focus-within {
+    transform: translateX(-10px);
+  }
+
+  .choice:hover .tile,
+  .choice:focus-within .tile {
+    background: var(--ink-text);
+  }
+
+  .choice:hover .choice-arrow,
+  .choice:focus-within .choice-arrow {
+    transform: translateX(6px);
+  }
+
+  @keyframes flicker {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    30% {
+      transform: scale(0.96, 1.04);
+      opacity: 0.92;
+    }
+    60% {
+      transform: scale(1.03, 0.97);
+      opacity: 1;
+    }
+  }
+
+  /* ---- Arriving from the door (html.arriving, set before first paint) ----
+     No camera move, no blink. The first frame equals the door page's last one: black, with the
+     two glowing eyes sitting exactly on the bartender's mosaic eye cells (same size and spot).
+     350–1350 ms  the dark lifts and the bar appears at normal scale
+     ~420–1200 ms the glowing eyes fade into the mosaic's own (subtler) red eye cells
+     The bartender's breathing waits until the arrival is over, so the cells don't drift off
+     the glowing eyes while they fade. */
+  .blackout {
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    z-index: 5;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Same element, glow and scale as the door's travelling eyes at the end of their trip:
+     a 14.4px square scaled up to exactly one mosaic cell. */
+  .arrival-eye {
+    z-index: 6;
+    width: 14.4px;
+    height: 14.4px;
+    background: var(--red);
+    box-shadow: 0 0 12px 2.4px rgba(226, 35, 26, 0.75);
+    transform: scale(var(--cell-sx), var(--cell-sy));
+    opacity: 0;
+    pointer-events: none;
+    /* Rides the breathing exactly like the censor (same keyframes, timing and start), so the
+       glowing eyes always sit on the mosaic's eye cells. Uses `translate` so the cell scale in
+       `transform` is untouched. */
+    animation: eye-breathe var(--breath-duration) ease-in-out infinite;
+  }
+
+  @keyframes eye-breathe {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    45% {
+      translate: 0 var(--breath-follow);
+    }
+  }
+
+  :global(html.arriving) .bartender,
+  :global(html.arriving) .censor,
+  :global(html.arriving) .detection,
+  :global(html.arriving) .detection-label {
+    animation-play-state: paused;
+  }
+
+  :global(html.arriving) .blackout {
+    animation: arrive-lift 1000ms ease-out 350ms both;
+  }
+
+  /* Breathing stays paused (like the censor's) while arriving. */
+  :global(html.arriving) .arrival-eye {
+    animation:
+      arrive-eyes 1200ms linear both,
+      eye-breathe var(--breath-duration) ease-in-out infinite;
+    animation-play-state: running, paused;
+  }
+
+  :global(html.arriving) .header {
+    animation: arrive-header 500ms ease-out 800ms both;
+  }
+
+  /* Hand-off frame held (paused at its first keyframe) until the page has loaded. */
+  :global(html.arrival-hold) .blackout,
+  :global(html.arrival-hold) .arrival-eye,
+  :global(html.arrival-hold) .header {
+    animation-play-state: paused;
+  }
+
+  @keyframes arrive-lift {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Visible from the first frame (= the door page's last), then fades into the mosaic. */
+  @keyframes arrive-eyes {
+    0%,
+    35% {
+      opacity: 1;
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes arrive-header {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Leaving through "Step outside" (html.leaving, set by the click handler) ----
+     The arrival in reverse: breathing freezes where it is, the glowing eyes light up over the
+     mosaic's eye cells, everything else fades to black, then the door page takes over from
+     this exact frame (LEAVE_NAVIGATE_MS in lib/scene.ts).
+     0–250 ms   the eyes glow up
+     50–500 ms  the bar fades to black */
+  :global(html.leaving) .bartender,
+  :global(html.leaving) .censor,
+  :global(html.leaving) .detection,
+  :global(html.leaving) .detection-label {
+    animation-play-state: paused;
+  }
+
+  :global(html.leaving) .arrival-eye {
+    animation:
+      leave-eyes 250ms ease-out both,
+      eye-breathe var(--breath-duration) ease-in-out infinite;
+    animation-play-state: running, paused;
+  }
+
+  :global(html.leaving) .blackout {
+    animation: leave-dark 450ms ease-in 50ms both;
+  }
+
+  :global(html.leaving) .header {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  @keyframes leave-eyes {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes leave-dark {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { EXIT_FLAG, LEAVE_NAVIGATE_MS } from '../lib/scene';
+
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-leave]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (event.defaultPrevented || event.button !== 0 || modified || reduceMotion.matches) return;
+      event.preventDefault();
+      if (root.classList.contains('leaving')) return;
+      root.classList.add('leaving'); // freezes the breathing where it is
+      // Hand the door page the eyes' current breathing offset (stage px) so it starts on them.
+      const censor = document.querySelector<HTMLElement>('.censor');
+      const offset = censor ? new DOMMatrixReadOnly(getComputedStyle(censor).transform).m42 : 0;
+      try {
+        sessionStorage.setItem(EXIT_FLAG, String(offset));
+      } catch {
+        /* storage unavailable: the door simply loads without its return */
+      }
+      window.setTimeout(() => window.location.assign(link.href), LEAVE_NAVIGATE_MS);
+    });
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) root.classList.remove('leaving');
+  });
+</script>

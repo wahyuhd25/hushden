@@ -1,0 +1,35 @@
+---
+/**
+ * The concrete wall behind both scenes, tiled far past the 1920×1080 stage so any screen ratio
+ * is filled. Tiles stay aligned with the stage because the offsets are whole tiles.
+ *
+ * It is a pre-rendered bitmap, not the Figma SVG: the SVG uses feTurbulence noise plus five
+ * large blurs, and re-rendering those at every zoom level made the door → bar transition drop
+ * ~85% of its frames (measured; 0% with the wall removed). Source: concrete-wall.source.svg,
+ * rendered in Chrome at 1920×1080 (1x) and 3840×2160 (2x), encoded as AVIF 4:4:4 q80
+ * (+ WebP q95 fallback). Re-render if the wall design changes.
+ */
+import wall1xAvif from '../../assets/scene/wall/concrete-wall@1x.avif';
+import wall2xAvif from '../../assets/scene/wall/concrete-wall@2x.avif';
+import wall1xWebp from '../../assets/scene/wall/concrete-wall@1x.webp';
+
+const background = [
+  `background-image:url(${wall1xWebp.src})`,
+  `background-image:image-set(url(${wall1xAvif.src}) type("image/avif") 1x, url(${wall2xAvif.src}) type("image/avif") 2x, url(${wall1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+---
+
+<div class="wall" style={background} aria-hidden="true"></div>
+
+<style>
+  .wall {
+    position: absolute;
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    background-color: var(--wall);
+    background-size: 1920px 1080px;
+    background-repeat: repeat;
+  }
+</style>

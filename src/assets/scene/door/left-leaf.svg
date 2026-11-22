@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="144" height="276" viewBox="0 0 144 276" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Left leaf">
+<rect width="144" height="276" fill="#1B1714"/>
+<rect x="0.6" y="0.6" width="142.8" height="274.8" stroke="#EEEAE2" stroke-opacity="0.3" stroke-width="1.2"/>
+<rect id="Inset" x="12.6" y="12.6" width="118.8" height="250.8" stroke-width="1.2" stroke="#EEEAE2" stroke-opacity="0.14"/>
+<circle id="Knob" cx="129" cy="137.4" r="3" fill="#C9A24A"/>
+</g>
+</svg>

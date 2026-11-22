@@ -1,0 +1,45 @@
+---
+interface Props {
+  href?: string;
+  /** Wordmark colour — the door scene uses a dimmer stone, inside the bar it is bone. */
+  tone?: 'stone' | 'bone';
+}
+
+const { href = '/', tone = 'bone' } = Astro.props;
+---
+
+<a class:list={['logo', tone]} href={href} aria-label="TAVERNE. — home">
+  <span class="square" aria-hidden="true"></span>
+  <span class="word">TAVERNE.</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 14.4px;
+  }
+
+  .square {
+    width: 19.2px;
+    height: 19.2px;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+
+  .word {
+    font-weight: 900;
+    font-size: 31.2px;
+    letter-spacing: -1.872px;
+    line-height: normal;
+    white-space: nowrap;
+  }
+
+  .stone .word {
+    color: var(--stone-400);
+  }
+
+  .bone .word {
+    color: var(--bone);
+  }
+</style>

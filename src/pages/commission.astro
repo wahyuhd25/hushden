@@ -1,0 +1,133 @@
+---
+import Backroom from '../layouts/Backroom.astro';
+
+// TODO: replace with your real contact details.
+const contacts = [
+  { label: 'Email', value: 'your@email.here', href: 'mailto:your@email.here' },
+  { label: 'Instagram', value: '@yourhandle', href: '#' },
+  { label: 'Behance', value: 'behance.net/yourname', href: '#' },
+];
+
+const menu = ['Brand identity', 'Poster & editorial', 'Social media kit', 'Packaging'];
+---
+
+<Backroom
+  title="TAVERNE. — Order a drink"
+  description="Commission a design from M. Wahyu Hidayat."
+  eyebrow="ORDER A DRINK"
+  heading="Commission a design"
+>
+  <p class="lede" slot="intro">
+    Placeholder — tulis di sini jenis pekerjaan yang Anda terima, cara kerja, dan perkiraan waktu
+    pengerjaan.
+  </p>
+
+  <div class="cols">
+    <section>
+      <h2 class="label">ON THE MENU</h2>
+      <ol class="menu">
+        {
+          menu.map((item, i) => (
+            <li>
+              <span class="tile">{String(i + 1).padStart(2, '0')}</span>
+              {item}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section>
+      <h2 class="label">FIND US</h2>
+      <ul class="contacts">
+        {
+          contacts.map((c) => (
+            <li>
+              <span class="c-label">{c.label}</span>
+              <a href={c.href}>{c.value}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Backroom>
+
+<style>
+  .lede {
+    margin-top: 24px;
+    max-width: 620px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--stone-400);
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: clamp(32px, 5vw, 80px);
+    max-width: 1200px;
+  }
+
+  .label {
+    font-weight: 800;
+    font-size: 14.4px;
+    letter-spacing: 2.304px;
+    color: var(--stone-300);
+    margin-bottom: 20px;
+  }
+
+  .menu,
+  .contacts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .menu li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px 12px 12px;
+    background: var(--bone);
+    color: var(--ink-text);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.8px;
+  }
+
+  .tile {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+
+  .contacts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1.2px solid var(--stone-700);
+  }
+
+  .c-label {
+    color: var(--stone-500);
+  }
+
+  .contacts a {
+    font-weight: 800;
+    color: var(--bone);
+  }
+
+  .contacts a:hover {
+    color: var(--red);
+  }
+</style>

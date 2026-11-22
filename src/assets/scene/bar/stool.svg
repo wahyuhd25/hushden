@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="108" height="168" viewBox="0 0 108 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Stool" clip-path="url(#clip0_0_463)">
+<path id="Vector" d="M102 0H6C2.68629 0 0 2.68629 0 6C0 9.31371 2.68629 12 6 12H102C105.314 12 108 9.31371 108 6C108 2.68629 105.314 0 102 0Z" fill="#2A2420"/>
+<path id="Vector_2" d="M6 0.6H102" stroke-width="1.2" stroke="#EEEAE2" stroke-opacity="0.3"/>
+<path id="Vector_3" d="M16.8 12L6 168M91.2 12L102 168M21.6 110.4H86.4" stroke-width="1.2" stroke="#C9A24A"/>
+</g>
+<defs>
+<clipPath id="clip0_0_463">
+<rect width="108" height="168" fill="white"/>
+</clipPath>
+</defs>
+</svg>

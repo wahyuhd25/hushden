@@ -1,0 +1,427 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Concrete wall" filter="url(#filter0_n_0_350)">
+<g clip-path="url(#clip0_0_350)">
+<rect width="1920" height="1080" fill="#1A1816"/>
+<g id="Mottling" filter="url(#filter1_f_0_350)">
+<ellipse cx="613.333" cy="408" rx="346.667" ry="228" fill="white" fill-opacity="0.035"/>
+</g>
+<g id="Mottling_2" filter="url(#filter2_f_0_350)">
+<ellipse cx="1600" cy="348" rx="400" ry="252" fill="black" fill-opacity="0.12"/>
+</g>
+<g id="Mottling_3" filter="url(#filter3_f_0_350)">
+<ellipse cx="1813.33" cy="840" rx="346.667" ry="216" fill="white" fill-opacity="0.03"/>
+</g>
+<g id="Mottling_4" filter="url(#filter4_f_0_350)">
+<ellipse cx="586.667" cy="900" rx="426.667" ry="228" fill="black" fill-opacity="0.1"/>
+</g>
+<g id="Mottling_5" filter="url(#filter5_f_0_350)">
+<ellipse cx="1026.67" cy="612" rx="280" ry="180" fill="white" fill-opacity="0.025"/>
+</g>
+<rect id="Joint" x="320" width="1" height="1080" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight" x="321" width="1" height="1080" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_2" x="640" width="1" height="1080" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_2" x="641" width="1" height="1080" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_3" x="960" width="1" height="1080" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_3" x="961" width="1" height="1080" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_4" x="1280" width="1" height="1080" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_4" x="1281" width="1" height="1080" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_5" x="1600" width="1" height="1080" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_5" x="1601" width="1" height="1080" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_6" y="320" width="1920" height="1" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_6" y="321" width="1920" height="1" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_7" y="640" width="1920" height="1" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_7" y="641" width="1920" height="1" fill="white" fill-opacity="0.035"/>
+<rect id="Joint_8" y="960" width="1920" height="1" fill="black" fill-opacity="0.65"/>
+<rect id="Joint highlight_8" y="961" width="1920" height="1" fill="white" fill-opacity="0.035"/>
+<g id="Tie holes">
+<g id="Tie hole">
+<circle cx="80" cy="80" r="3.5" fill="#070606"/>
+<circle cx="80" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_2">
+<circle cx="240" cy="80" r="3.5" fill="#070606"/>
+<circle cx="240" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_3">
+<circle cx="80" cy="240" r="3.5" fill="#070606"/>
+<circle cx="80" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_4">
+<circle cx="240" cy="240" r="3.5" fill="#070606"/>
+<circle cx="240" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_5">
+<circle cx="80" cy="400" r="3.5" fill="#070606"/>
+<circle cx="80" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_6">
+<circle cx="240" cy="400" r="3.5" fill="#070606"/>
+<circle cx="240" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_7">
+<circle cx="80" cy="560" r="3.5" fill="#070606"/>
+<circle cx="80" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_8">
+<circle cx="240" cy="560" r="3.5" fill="#070606"/>
+<circle cx="240" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_9">
+<circle cx="80" cy="720" r="3.5" fill="#070606"/>
+<circle cx="80" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_10">
+<circle cx="240" cy="720" r="3.5" fill="#070606"/>
+<circle cx="240" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_11">
+<circle cx="80" cy="880" r="3.5" fill="#070606"/>
+<circle cx="80" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_12">
+<circle cx="240" cy="880" r="3.5" fill="#070606"/>
+<circle cx="240" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_13">
+<circle cx="80" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="80" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_14">
+<circle cx="240" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="240" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_15">
+<circle cx="400" cy="80" r="3.5" fill="#070606"/>
+<circle cx="400" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_16">
+<circle cx="560" cy="80" r="3.5" fill="#070606"/>
+<circle cx="560" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_17">
+<circle cx="400" cy="240" r="3.5" fill="#070606"/>
+<circle cx="400" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_18">
+<circle cx="560" cy="240" r="3.5" fill="#070606"/>
+<circle cx="560" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_19">
+<circle cx="400" cy="400" r="3.5" fill="#070606"/>
+<circle cx="400" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_20">
+<circle cx="560" cy="400" r="3.5" fill="#070606"/>
+<circle cx="560" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_21">
+<circle cx="400" cy="560" r="3.5" fill="#070606"/>
+<circle cx="400" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_22">
+<circle cx="560" cy="560" r="3.5" fill="#070606"/>
+<circle cx="560" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_23">
+<circle cx="400" cy="720" r="3.5" fill="#070606"/>
+<circle cx="400" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_24">
+<circle cx="560" cy="720" r="3.5" fill="#070606"/>
+<circle cx="560" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_25">
+<circle cx="400" cy="880" r="3.5" fill="#070606"/>
+<circle cx="400" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_26">
+<circle cx="560" cy="880" r="3.5" fill="#070606"/>
+<circle cx="560" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_27">
+<circle cx="400" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="400" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_28">
+<circle cx="560" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="560" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_29">
+<circle cx="720" cy="80" r="3.5" fill="#070606"/>
+<circle cx="720" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_30">
+<circle cx="880" cy="80" r="3.5" fill="#070606"/>
+<circle cx="880" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_31">
+<circle cx="720" cy="240" r="3.5" fill="#070606"/>
+<circle cx="720" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_32">
+<circle cx="880" cy="240" r="3.5" fill="#070606"/>
+<circle cx="880" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_33">
+<circle cx="720" cy="400" r="3.5" fill="#070606"/>
+<circle cx="720" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_34">
+<circle cx="880" cy="400" r="3.5" fill="#070606"/>
+<circle cx="880" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_35">
+<circle cx="720" cy="560" r="3.5" fill="#070606"/>
+<circle cx="720" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_36">
+<circle cx="880" cy="560" r="3.5" fill="#070606"/>
+<circle cx="880" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_37">
+<circle cx="720" cy="720" r="3.5" fill="#070606"/>
+<circle cx="720" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_38">
+<circle cx="880" cy="720" r="3.5" fill="#070606"/>
+<circle cx="880" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_39">
+<circle cx="720" cy="880" r="3.5" fill="#070606"/>
+<circle cx="720" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_40">
+<circle cx="880" cy="880" r="3.5" fill="#070606"/>
+<circle cx="880" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_41">
+<circle cx="720" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="720" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_42">
+<circle cx="880" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="880" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_43">
+<circle cx="1040" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_44">
+<circle cx="1200" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_45">
+<circle cx="1040" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_46">
+<circle cx="1200" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_47">
+<circle cx="1040" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_48">
+<circle cx="1200" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_49">
+<circle cx="1040" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_50">
+<circle cx="1200" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_51">
+<circle cx="1040" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_52">
+<circle cx="1200" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_53">
+<circle cx="1040" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_54">
+<circle cx="1200" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_55">
+<circle cx="1040" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1040" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_56">
+<circle cx="1200" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1200" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_57">
+<circle cx="1360" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_58">
+<circle cx="1520" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_59">
+<circle cx="1360" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_60">
+<circle cx="1520" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_61">
+<circle cx="1360" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_62">
+<circle cx="1520" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_63">
+<circle cx="1360" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_64">
+<circle cx="1520" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_65">
+<circle cx="1360" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_66">
+<circle cx="1520" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_67">
+<circle cx="1360" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_68">
+<circle cx="1520" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_69">
+<circle cx="1360" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1360" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_70">
+<circle cx="1520" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1520" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_71">
+<circle cx="1680" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_72">
+<circle cx="1840" cy="80" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="80" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_73">
+<circle cx="1680" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_74">
+<circle cx="1840" cy="240" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="240" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_75">
+<circle cx="1680" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_76">
+<circle cx="1840" cy="400" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="400" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_77">
+<circle cx="1680" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_78">
+<circle cx="1840" cy="560" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="560" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_79">
+<circle cx="1680" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_80">
+<circle cx="1840" cy="720" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="720" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_81">
+<circle cx="1680" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_82">
+<circle cx="1840" cy="880" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="880" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_83">
+<circle cx="1680" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1680" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+<g id="Tie hole_84">
+<circle cx="1840" cy="1040" r="3.5" fill="#070606"/>
+<circle cx="1840" cy="1040" r="4" stroke="white" stroke-opacity="0.05"/>
+</g>
+</g>
+<rect id="Vignette" width="1920" height="1080" fill="url(#paint0_radial_0_350)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_n_0_350" x="0" y="0" width="1920" height="1080" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.6666666269302368 1.6666666269302368" stitchTiles="stitch" numOctaves="3" result="noise" seed="0" />
+<feColorMatrix in="noise" type="luminanceToAlpha" result="alphaNoise" />
+<feComponentTransfer in="alphaNoise" result="coloredNoise1">
+<feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 "/>
+</feComponentTransfer>
+<feComposite operator="in" in2="shape" in="coloredNoise1" result="noise1Clipped" />
+<feFlood flood-color="rgba(0, 0, 0, 0.2)" result="color1Flood" />
+<feComposite operator="in" in2="noise1Clipped" in="color1Flood" result="color1" />
+<feMerge result="effect1_noise_0_350">
+<feMergeNode in="shape" />
+<feMergeNode in="color1" />
+</feMerge>
+</filter>
+<filter id="filter1_f_0_350" x="126.667" y="40" width="973.333" height="736" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_0_350"/>
+</filter>
+<filter id="filter2_f_0_350" x="1060" y="-44" width="1080" height="784" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_0_350"/>
+</filter>
+<filter id="filter3_f_0_350" x="1326.67" y="484" width="973.333" height="712" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_0_350"/>
+</filter>
+<filter id="filter4_f_0_350" x="20" y="532" width="1133.33" height="736" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_0_350"/>
+</filter>
+<filter id="filter5_f_0_350" x="606.667" y="292" width="840" height="640" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_0_350"/>
+</filter>
+<radialGradient id="paint0_radial_0_350" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(960 540) scale(960 540)">
+<stop offset="0.45" stop-color="#080706" stop-opacity="0"/>
+<stop offset="1" stop-color="#080706" stop-opacity="0.8"/>
+</radialGradient>
+<clipPath id="clip0_0_350">
+<rect width="1920" height="1080" fill="white"/>
+</clipPath>
+</defs>
+</svg>

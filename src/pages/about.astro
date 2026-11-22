@@ -1,0 +1,110 @@
+---
+import Backroom from '../layouts/Backroom.astro';
+
+// TODO: replace with your real story.
+const rumours = [
+  'Placeholder — rumour #1 tentang sang keeper (latar belakang Anda).',
+  'Placeholder — rumour #2 (tools / gaya desain favorit).',
+  'Placeholder — rumour #3 (fakta unik tentang Anda).',
+];
+---
+
+<Backroom
+  title="TAVERNE. — Rumours about the keeper"
+  description="About M. Wahyu Hidayat."
+  eyebrow="RUMOURS ABOUT THE KEEPER"
+  heading="About me"
+>
+  <p class="lede" slot="intro">
+    They say the keeper's name is <strong>M. Wahyu Hidayat</strong>. Placeholder — tulis
+    perkenalan singkat di sini.
+  </p>
+
+  <ol class="rumours">
+    {
+      rumours.map((r, i) => (
+        <li>
+          <span class="tile">{String(i + 1).padStart(2, '0')}</span>
+          <p>{r}</p>
+        </li>
+      ))
+    }
+  </ol>
+</Backroom>
+
+<style>
+  .lede {
+    margin-top: 24px;
+    max-width: 620px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--stone-400);
+  }
+
+  .lede strong {
+    color: var(--bone);
+  }
+
+  .rumours {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 20px;
+    max-width: 760px;
+  }
+
+  .rumours li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 19.2px;
+    padding: 16.8px 21.6px 16.8px 19.2px;
+    background: var(--bone);
+    color: var(--ink-text);
+    filter: drop-shadow(0 21.6px 24px rgba(0, 0, 0, 0.5));
+  }
+
+  /* Speech-bubble tail, as on the bar's choice cards */
+  .rumours li::before {
+    content: '';
+    position: absolute;
+    left: -16.8px;
+    top: calc(50% - 14.4px);
+    border-style: solid;
+    border-width: 14.4px 16.8px 14.4px 0;
+    border-color: transparent var(--bone) transparent transparent;
+  }
+
+  .rumours li:nth-child(2) {
+    margin-left: 33.6px;
+  }
+
+  .rumours li:nth-child(3) {
+    margin-left: 67.2px;
+  }
+
+  .tile {
+    flex-shrink: 0;
+    width: 45.6px;
+    height: 45.6px;
+    display: grid;
+    place-items: center;
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 16.8px;
+  }
+
+  .rumours p {
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 600px) {
+    .rumours li:nth-child(n) {
+      margin-left: 16.8px;
+    }
+  }
+</style>

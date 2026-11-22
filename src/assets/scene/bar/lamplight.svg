@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1608" height="1440" viewBox="0 0 1608 1440" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Lamplight pool" cx="804" cy="720" rx="804" ry="720" fill="url(#paint0_radial_0_496)"/>
+<defs>
+<radialGradient id="paint0_radial_0_496" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(804 720) scale(804 720)">
+<stop stop-color="#FFD696" stop-opacity="0.2"/>
+<stop offset="0.45" stop-color="#FFC878" stop-opacity="0.06"/>
+<stop offset="0.72" stop-color="#FFC878" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

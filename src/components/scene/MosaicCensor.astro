@@ -1,0 +1,303 @@
+---
+/**
+ * Live pixel-mosaic censor.
+ *
+ * - Grid: `cols` × `rows` cells (default 11 × 11, clamped to 3–40). Each cell is the average
+ *   colour of that patch of the image underneath. An odd count gives the grid a centre column
+ *   on the face's axis, so the eye pair sits symmetrically (with 12 it drifts half a cell left).
+ * - Pixelation: the region is drawn onto a tiny offscreen canvas (cols × rows), then drawn back
+ *   up to full size with image smoothing disabled.
+ * - Backdrop: transparent parts of the image are filled with `backdrop` — vertical colour stops
+ *   matching the scene behind the censor — darkened by `darken`, so the cells around the head
+ *   are opaque but blend with the background bands (and read slightly darker, as a censor).
+ * - Motion: every 450 ms the region is re-sampled with a random integer offset of −3…+3 px
+ *   (stage px) in x and y, so the blocks shift like a tracker re-locking. Stepped, no easing.
+ * - Eyes: the red eye pixels are located in the source art once. The two eyes are treated as a
+ *   pair: their spacing (in cells) is fixed from the art, and only the pair's midpoint follows
+ *   the sampling offset, so both dots always move together and stay evenly spaced. The dots
+ *   are a translucent red over the averaged cell colour (EYE_STRENGTH), not solid red.
+ *   (Set `eyes={false}` to let them come through only as naturally averaged blocks.)
+ *
+ * Without JavaScript a blurred copy of the face is shown instead, so the face stays hidden.
+ * With `prefers-reduced-motion` the mosaic is drawn once and stays still.
+ */
+interface Props {
+  /** URL of the image being censored. */
+  src: string;
+  /** Censor box size, in stage px. */
+  width: number;
+  height: number;
+  /** Where the censored image's box sits relative to the censor's top-left, in stage px. */
+  image: { x: number; y: number; width: number; height: number };
+  /** Mosaic grid (3–40 each). */
+  cols?: number;
+  rows?: number;
+  /** Paint the cells holding the eyes red. */
+  eyes?: boolean;
+  /**
+   * Colours of the scene behind the censor, top to bottom. `at` is in stage px from the
+   * censor's top edge. Defaults to a flat rgb(34, 29, 25).
+   */
+  backdrop?: { at: number; rgb: [number, number, number] }[];
+  /** Multiplier applied to the backdrop colours (1 = unchanged, lower = darker). */
+  darken?: number;
+}
+
+type Stop = { at: number; rgb: [number, number, number] };
+
+const clampCells = (n: number) => Math.min(40, Math.max(3, Math.round(n)));
+const { src, width, height, image, eyes = true, darken = 0.85 } = Astro.props;
+const cols = clampCells(Astro.props.cols ?? 11);
+const rows = clampCells(Astro.props.rows ?? 11);
+
+const backdrop: Stop[] = (
+  Astro.props.backdrop ?? [
+    { at: 0, rgb: [34, 29, 25] },
+    { at: height, rgb: [34, 29, 25] },
+  ]
+).map(({ at, rgb }) => ({ at, rgb: rgb.map((c) => Math.round(c * darken)) as Stop['rgb'] }));
+
+// Same backdrop as CSS, shown before the mosaic is drawn (and without JavaScript).
+const backdropCss = `linear-gradient(to bottom, ${backdrop
+  .map(({ at, rgb }) => `rgb(${rgb.join(' ')}) ${((at / height) * 100).toFixed(2)}%`)
+  .join(', ')})`;
+---
+
+<div
+  class="mosaic"
+  aria-hidden="true"
+  data-mosaic
+  data-src={src}
+  data-w={width}
+  data-h={height}
+  data-ix={image.x}
+  data-iy={image.y}
+  data-iw={image.width}
+  data-ih={image.height}
+  data-cols={cols}
+  data-rows={rows}
+  data-eyes={eyes ? 'on' : 'off'}
+  data-backdrop={JSON.stringify(backdrop)}
+  style={`background:${backdropCss}`}
+>
+  <img
+    class="fallback"
+    src={src}
+    alt=""
+    style={`left:${image.x}px;top:${image.y}px;width:${image.width}px;height:${image.height}px`}
+  />
+  <canvas></canvas>
+</div>
+
+<style>
+  /* Fills its positioned wrapper in the scene. */
+  .mosaic {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* No-JS cover; removed once the mosaic is drawn. */
+  .fallback {
+    position: absolute;
+    max-width: none;
+    object-fit: cover;
+    filter: blur(16px);
+  }
+
+  .mosaic.ready .fallback {
+    display: none;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    opacity: 0;
+  }
+
+  .mosaic.ready canvas {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  const TICK_MS = 450;
+  const MAX_OFFSET = 3; // stage px, integer, in each direction
+  const RESOLUTION = 2; // display canvas pixels per stage px, keeps block edges crisp when scaled
+
+  const EYE_RED = '#e2231a';
+  const EYE_STRENGTH = 0.55; // 0 = invisible, 1 = solid red over the averaged cell colour
+
+  const randomOffset = () => Math.floor(Math.random() * (2 * MAX_OFFSET + 1)) - MAX_OFFSET;
+  const isEyeRed = (r: number, g: number, b: number, a: number) =>
+    a > 128 && r > 170 && g < 90 && b < 90;
+
+  /**
+   * Finds the two eyes as the centroids of the red pixels, split into a left and a right
+   * cluster (2-means on x). Returns [] when no red pixels are found.
+   */
+  function findEyes(data: Uint8ClampedArray, width: number, height: number) {
+    const pts: [number, number][] = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        if (isEyeRed(data[i], data[i + 1], data[i + 2], data[i + 3])) pts.push([x, y]);
+      }
+    }
+    if (pts.length === 0) return [];
+
+    let [c1, c2] = [Math.min(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[0]))];
+    let groups: [number, number][][] = [pts, []];
+    for (let iter = 0; iter < 8; iter++) {
+      groups = [[], []];
+      for (const p of pts) groups[Math.abs(p[0] - c1) <= Math.abs(p[0] - c2) ? 0 : 1].push(p);
+      if (groups[1].length === 0) break;
+      c1 = groups[0].reduce((s, p) => s + p[0], 0) / groups[0].length;
+      c2 = groups[1].reduce((s, p) => s + p[0], 0) / groups[1].length;
+    }
+    return groups
+      .filter((g) => g.length > 0)
+      .map((g) => ({
+        x: g.reduce((s, p) => s + p[0], 0) / g.length,
+        y: g.reduce((s, p) => s + p[1], 0) / g.length,
+      }));
+  }
+
+  async function init(el: HTMLElement) {
+    const d = el.dataset;
+    const [w, h, ix, iy, iw, ih, cols, rows] = [d.w, d.h, d.ix, d.iy, d.iw, d.ih, d.cols, d.rows].map(
+      Number,
+    );
+    const canvas = el.querySelector('canvas');
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || !d.src) return;
+
+    const img = new Image();
+    img.src = d.src;
+    try {
+      await img.decode();
+    } catch {
+      return; // keep the blurred fallback
+    }
+
+    // 1. Source buffer: the censor area plus a MAX_OFFSET margin, at the image's native
+    //    resolution, pre-filled with the backdrop so transparent pixels blend into it.
+    const scale = Math.max(iw / img.naturalWidth, ih / img.naturalHeight); // stage px per image px
+    const k = 1 / scale; // image px per stage px
+    const dw = img.naturalWidth * scale;
+    const dh = img.naturalHeight * scale;
+    const ox = ix + (iw - dw) / 2 + MAX_OFFSET; // image position inside the padded area
+    const oy = iy + (ih - dh) / 2 + MAX_OFFSET;
+    const padW = w + MAX_OFFSET * 2;
+    const padH = h + MAX_OFFSET * 2;
+
+    const source = document.createElement('canvas');
+    source.width = Math.round(padW * k);
+    source.height = Math.round(padH * k);
+    const sctx = source.getContext('2d', { willReadFrequently: true });
+    if (!sctx) return;
+
+    // Eye positions (in source-buffer px), read from the image alone (before the backdrop)
+    // so only the art's own red pixels count — no hardcoded spots.
+    sctx.drawImage(img, ox * k, oy * k, dw * k, dh * k);
+    const eyes =
+      d.eyes === 'on'
+        ? findEyes(sctx.getImageData(0, 0, source.width, source.height).data, source.width, source.height)
+        : [];
+
+    // Backdrop behind the image: vertical stops, positions shifted by the padding margin.
+    const stops: { at: number; rgb: number[] }[] = JSON.parse(d.backdrop || '[]');
+    if (stops.length > 0) {
+      const gradient = sctx.createLinearGradient(0, 0, 0, source.height);
+      const css = (rgb: number[]) => `rgb(${rgb.join(',')})`;
+      gradient.addColorStop(0, css(stops[0].rgb));
+      for (const s of stops) {
+        gradient.addColorStop(Math.min(1, Math.max(0, (s.at + MAX_OFFSET) / padH)), css(s.rgb));
+      }
+      gradient.addColorStop(1, css(stops[stops.length - 1].rgb));
+      sctx.globalCompositeOperation = 'destination-over'; // paint behind the image
+      sctx.fillStyle = gradient;
+      sctx.fillRect(0, 0, source.width, source.height);
+      sctx.globalCompositeOperation = 'source-over';
+    }
+
+    // 2. Tiny canvas: one pixel per cell (averaged by the browser's downscale).
+    const tiny = document.createElement('canvas');
+    tiny.width = cols;
+    tiny.height = rows;
+    const tctx = tiny.getContext('2d');
+    if (!tctx) return;
+    tctx.imageSmoothingEnabled = true;
+    tctx.imageSmoothingQuality = 'high';
+
+    // 3. Display canvas at full size.
+    canvas.width = Math.round(w * RESOLUTION);
+    canvas.height = Math.round(h * RESOLUTION);
+    ctx.imageSmoothingEnabled = false;
+
+    // Eye pair geometry, fixed once from the un-jittered art.
+    const regionW = w * k; // sampled region size in source-buffer px
+    const regionH = h * k;
+    const pair =
+      eyes.length === 2
+        ? {
+            midX: (eyes[0].x + eyes[1].x) / 2,
+            midY: (eyes[0].y + eyes[1].y) / 2,
+            // Whole cells between the two eye cells' starts, never less than 1.
+            spacing: Math.max(1, Math.round((Math.abs(eyes[1].x - eyes[0].x) / regionW) * cols)),
+          }
+        : null;
+
+    /** Cells to paint for this frame's sampling origin (sx, sy). */
+    const eyeCells = (sx: number, sy: number): [number, number][] => {
+      if (pair) {
+        // Midpoint in continuous cell units; the pair's centre is `left + 0.5 + spacing / 2`.
+        const mid = ((pair.midX - sx) / regionW) * cols;
+        const left = Math.round(mid - 0.5 - pair.spacing / 2);
+        const row = Math.floor(((pair.midY - sy) / regionH) * rows);
+        return [
+          [left, row],
+          [left + pair.spacing, row],
+        ];
+      }
+      return eyes.map((e) => [
+        Math.floor(((e.x - sx) / regionW) * cols),
+        Math.floor(((e.y - sy) / regionH) * rows),
+      ]);
+    };
+
+    const draw = (dx: number, dy: number) => {
+      const sx = (MAX_OFFSET + dx) * k;
+      const sy = (MAX_OFFSET + dy) * k;
+      tctx.clearRect(0, 0, cols, rows);
+      tctx.drawImage(source, sx, sy, w * k, h * k, 0, 0, cols, rows);
+      // Two subtle red eye dots, moving together as a pair.
+      tctx.fillStyle = EYE_RED;
+      tctx.globalAlpha = EYE_STRENGTH;
+      for (const [col, row] of eyeCells(sx, sy)) {
+        if (col >= 0 && col < cols && row >= 0 && row < rows) tctx.fillRect(col, row, 1, 1);
+      }
+      tctx.globalAlpha = 1;
+      ctx.drawImage(tiny, 0, 0, cols, rows, 0, 0, canvas.width, canvas.height);
+    };
+
+    draw(0, 0);
+    el.classList.add('ready');
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // A timer, not a requestAnimationFrame loop: a rAF loop asks the main thread for a frame on
+    // every vsync, which forces the compositor to wait for it — measured at ~80% dropped frames
+    // during the zoomed arrival. The mosaic also holds still while the page is arriving or hidden.
+    window.setInterval(() => {
+      if (document.hidden || document.documentElement.classList.contains('arriving')) return;
+      draw(randomOffset(), randomOffset());
+    }, TICK_MS);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-mosaic]').forEach((el) => void init(el));
+</script>

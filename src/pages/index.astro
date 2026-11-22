@@ -1,0 +1,757 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import Logo from '../components/Logo.astro';
+
+import ConcreteWall from '../components/scene/ConcreteWall.astro';
+import lamplight from '../assets/scene/door/lamplight.svg';
+import pendant from '../assets/scene/door/pendant.svg';
+import arrow from '../assets/scene/door/arrow.svg';
+import leftLeaf from '../assets/scene/door/left-leaf.svg';
+import rightLeaf from '../assets/scene/door/right-leaf.svg';
+import { DOORWAY, DOOR_EYES, DOOR_FOCUS, EYE_SIZE, EYE_TRAVEL, EXIT_FLAG } from '../lib/scene';
+
+// Eye squares inside the doorway, positioned from the shared geometry (centres → top-left).
+const eyeStyle = (centreX: number) =>
+  `left:${centreX - DOORWAY.x - EYE_SIZE / 2}px;top:${DOOR_EYES.y - DOORWAY.y - EYE_SIZE / 2}px`;
+
+// The same eyes in the unscaled overlay (stage coordinates), used during the entrance.
+const travelEyeStyle = (centreX: number) =>
+  [
+    `left:${centreX - EYE_SIZE / 2}px`,
+    `top:${DOOR_EYES.y - EYE_SIZE / 2}px`,
+    `--travel-rise:${EYE_TRAVEL.rise}px`,
+    `--travel-sx:${EYE_TRAVEL.scaleX}`,
+    `--travel-sy:${EYE_TRAVEL.scaleY}`,
+  ].join(';');
+
+const panes = [
+  ['var(--amber)', 'var(--amber-light)'],
+  ['var(--amber-dark)', 'var(--amber)'],
+  ['var(--amber)', 'var(--amber-dark)'],
+];
+---
+
+<Base title="TAVERNE. — Push the door">
+  <!-- Runs before first paint: if we just stepped out of the bar, start on its last frame. -->
+  <script is:inline define:vars={{ EXIT_FLAG }}>
+    try {
+      const stored = sessionStorage.getItem(EXIT_FLAG);
+      if (stored !== null) {
+        sessionStorage.removeItem(EXIT_FLAG);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const root = document.documentElement;
+          // The bartender's breathing offset when the visitor clicked (stage px).
+          root.style.setProperty('--return-offset', `${parseFloat(stored) || 0}px`);
+          // Hold the (black) hand-off frame until the page has loaded, capped at 600 ms.
+          root.classList.add('returning', 'return-hold');
+          let released = false;
+          const release = () => {
+            if (released) return;
+            released = true;
+            requestAnimationFrame(() => root.classList.remove('return-hold'));
+            setTimeout(() => root.classList.remove('returning'), 1800);
+          };
+          addEventListener('load', release, { once: true });
+          setTimeout(release, 600);
+        }
+      }
+    } catch {
+      /* storage unavailable: no return animation */
+    }
+  </script>
+  <link rel="prefetch" href="/bar/" />
+  <Stage label="Outside the tavern" focus={DOOR_FOCUS}>
+    <header class="header" slot="hud">
+      <Logo tone="stone" />
+      <nav class="nav" aria-label="Main">
+        <a href="/work">MENU</a>
+        <a href="/about">HOURS</a>
+        <a href="/commission">FIND US</a>
+      </nav>
+    </header>
+
+    <div class="scene">
+      <ConcreteWall />
+      <img class="lamplight" src={lamplight.src} width={lamplight.width} height={lamplight.height} alt="" />
+      <img class="pendant" src={pendant.src} width={pendant.width} height={pendant.height} alt="" />
+      <div class="sconce" aria-hidden="true"></div>
+
+      <a class="come-in" href="/bar/" data-enter>
+        <span>Come in</span>
+        <img src={arrow.src} width={arrow.width} height={arrow.height} alt="" />
+      </a>
+
+      <div class="window" aria-hidden="true">
+        {
+          panes.map((row) => (
+            <div class="pane-row">
+              {row.map((c) => (
+                <span class="pane" style={`background:${c}`} />
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <div class="sill" aria-hidden="true"></div>
+
+      <div class="frame-outer" aria-hidden="true"></div>
+      <div class="frame-inner" aria-hidden="true"></div>
+
+      <a class="door" href="/bar/" tabindex="-1" aria-hidden="true" data-enter>
+        <div class="doorway">
+          <div class="amber-glow"></div>
+          <span class="eye" style={eyeStyle(DOOR_EYES.leftX)}></span>
+          <span class="eye" style={eyeStyle(DOOR_EYES.rightX)}></span>
+        </div>
+        <div class="swing-doors">
+          <img class="leaf leaf-l" src={leftLeaf.src} width={leftLeaf.width} height={leftLeaf.height} alt="" />
+          <img class="leaf leaf-r" src={rightLeaf.src} width={rightLeaf.width} height={rightLeaf.height} alt="" />
+        </div>
+      </a>
+
+      <div class="pavement" aria-hidden="true"></div>
+
+      <h1 class="title">
+        <span>Push</span>
+        <span>the</span>
+        <span>door<em>.</em></span>
+      </h1>
+
+      <div class="cord" aria-hidden="true"></div>
+
+      <!-- Darkness the camera falls into when entering. -->
+      <div class="blackout" aria-hidden="true"></div>
+    </div>
+
+    <!-- The eyes during the entrance: outside the zoom, so they keep their size and can travel. -->
+    <span slot="overlay" class="travel-eye" style={travelEyeStyle(DOOR_EYES.leftX)}></span>
+    <span slot="overlay" class="travel-eye" style={travelEyeStyle(DOOR_EYES.rightX)}></span>
+  </Stage>
+</Base>
+
+<script>
+  import { ENTER_FLAG, ENTER_NAVIGATE_MS } from '../lib/scene';
+
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Entering the bar: open the doors, push the camera straight in and fade to black while the
+  // eyes (kept at their size) glide onto the bartender's mosaic eye cells, then navigate. The
+  // bar page starts on that same frame (see bar.astro).
+  document.querySelectorAll<HTMLAnchorElement>('a[data-enter]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (event.defaultPrevented || event.button !== 0 || modified || reduceMotion.matches) return;
+      event.preventDefault();
+      if (root.classList.contains('entering')) return;
+      try {
+        sessionStorage.setItem(ENTER_FLAG, '1');
+      } catch {
+        /* storage unavailable: the bar simply loads without its arrival */
+      }
+      root.classList.add('entering');
+      window.setTimeout(() => window.location.assign(link.href), ENTER_NAVIGATE_MS);
+    });
+  });
+
+  // Coming back with the browser's Back button restores this page from cache mid-transition.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) root.classList.remove('entering');
+  });
+</script>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene > * {
+    position: absolute;
+  }
+
+  /* Clipped to the Figma mask rectangle (x 210–1714, y 266–727). */
+  .lamplight {
+    left: 324px;
+    top: -324px;
+    width: 1272px;
+    height: 1200px;
+    max-width: none;
+    clip-path: inset(590px 0 149px 0);
+  }
+
+  .pendant {
+    left: 931.2px;
+    top: 240px;
+    width: 57.6px;
+    height: 26.4px;
+  }
+
+  .sconce {
+    left: 936px;
+    top: 266.4px;
+    width: 48px;
+    height: 24px;
+    background: var(--bone);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 12px 48px 12px rgba(255, 214, 150, 0.3);
+    animation: flicker-bulb var(--flicker-cycle) linear infinite;
+  }
+
+  /* Old-bulb flicker: long steady stretches broken by irregular dips — a single stutter,
+     a quick double, and a longer sputter. The bulb (brightness) and its pool of light on
+     the wall (opacity) share the same timeline so they dim together. */
+  .scene {
+    --flicker-cycle: 9.7s;
+  }
+
+  .lamplight {
+    animation: flicker-light var(--flicker-cycle) linear infinite;
+  }
+
+  @keyframes flicker-bulb {
+    0%, 11%, 13.4%, 46%, 47.4%, 48.4%, 50%, 78%, 85%, 100% { filter: brightness(1); }
+    12% { filter: brightness(0.45); }
+    46.6% { filter: brightness(0.6); }
+    47.9% { filter: brightness(0.5); }
+    79% { filter: brightness(0.35); }
+    80% { filter: brightness(0.9); }
+    81.2% { filter: brightness(0.25); }
+    82.4% { filter: brightness(0.75); }
+    83.4% { filter: brightness(0.4); }
+  }
+
+  @keyframes flicker-light {
+    0%, 11%, 13.4%, 46%, 47.4%, 48.4%, 50%, 78%, 85%, 100% { opacity: 1; }
+    12% { opacity: 0.4; }
+    46.6% { opacity: 0.55; }
+    47.9% { opacity: 0.45; }
+    79% { opacity: 0.3; }
+    80% { opacity: 0.85; }
+    81.2% { opacity: 0.2; }
+    82.4% { opacity: 0.7; }
+    83.4% { opacity: 0.35; }
+  }
+
+  /* Runs up to the ceiling, however tall the screen is (ends at y 244 as in Figma). */
+  .cord {
+    left: 960px;
+    top: -3240px;
+    width: 1px;
+    height: 3484px;
+    background: var(--umber-900);
+  }
+
+  /* Header (pinned to the top of the window by the Stage's hud layer) */
+  .header {
+    width: 100%;
+    padding: 43.2px 125.333px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav {
+    display: flex;
+    gap: 52.8px;
+    font-weight: 500;
+    font-size: 19.2px;
+    letter-spacing: 0.768px;
+    color: var(--stone-400);
+    white-space: nowrap;
+  }
+
+  .nav a {
+    transition: color 0.2s ease;
+  }
+
+  .nav a:hover {
+    color: var(--bone);
+  }
+
+  /* Title */
+  .title {
+    left: 125.33px;
+    top: 328.8px;
+    display: flex;
+    flex-direction: column;
+    font-weight: 900;
+    font-size: 121.2px;
+    line-height: 0.84;
+    letter-spacing: -8.484px;
+    white-space: nowrap;
+    background: linear-gradient(to bottom, #d6c8b0, var(--stone-400) 40%, #5e564c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    mix-blend-mode: screen;
+  }
+
+  .title em {
+    font-style: normal;
+    color: var(--red-deep);
+    -webkit-text-fill-color: var(--red-deep);
+  }
+
+  /* CTA */
+  .come-in {
+    left: 125.33px;
+    top: 696px;
+    width: 312px;
+    height: 48px;
+    padding-bottom: 14.4px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 2.4px solid var(--stone-700);
+    mix-blend-mode: screen;
+    font-weight: 800;
+    font-size: 31.2px;
+    line-height: 1;
+    letter-spacing: -1.716px;
+    color: var(--stone-500);
+    white-space: nowrap;
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .come-in img {
+    width: 31.2px;
+    height: 21.6px;
+    transition: transform 0.25s ease;
+  }
+
+  .come-in:hover,
+  .come-in:focus-visible {
+    color: var(--bone);
+    border-color: var(--stone-400);
+  }
+
+  .come-in:hover img,
+  .come-in:focus-visible img {
+    transform: translateX(8px);
+  }
+
+  /* Window */
+  .window {
+    left: 1524.67px;
+    top: 340.8px;
+    width: 270px;
+    height: 427.2px;
+    padding: 9.6px;
+    display: flex;
+    flex-direction: column;
+    gap: 9.6px;
+    background: #0b0a09;
+    box-shadow: 0 0 192px 28.8px rgba(217, 147, 63, 0.16);
+  }
+
+  /* Warm glow that slowly swells and settles, like firelight behind the glass. */
+  .window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: 0 0 240px 48px rgba(227, 166, 88, 0.22);
+    opacity: 0.15;
+    animation: window-glow 6.5s ease-in-out infinite alternate;
+  }
+
+  .pane-row {
+    flex: 1 0 0;
+    display: flex;
+    gap: 9.6px;
+  }
+
+  .pane {
+    flex: 1 0 0;
+    animation: pane-glow 6.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes window-glow {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pane-glow {
+    to {
+      filter: brightness(1.12) saturate(1.08);
+    }
+  }
+
+  .sill {
+    left: 1511.87px;
+    top: 765.6px;
+    width: 298.8px;
+    height: 3.6px;
+    background: rgba(238, 234, 226, 0.6);
+  }
+
+  /* Door */
+  .frame-outer,
+  .frame-inner {
+    border: 1.2px solid;
+    border-bottom: 0;
+  }
+
+  .frame-outer {
+    left: 796.8px;
+    top: 340.8px;
+    width: 326.4px;
+    height: 643.2px;
+    border-color: rgba(238, 234, 226, 0.45);
+  }
+
+  .frame-inner {
+    left: 811.2px;
+    top: 355.2px;
+    width: 297.6px;
+    height: 628.8px;
+    border-color: rgba(238, 234, 226, 0.18);
+  }
+
+  .door {
+    left: 816px;
+    top: 360px;
+    width: 288px;
+    height: 624px;
+  }
+
+  .doorway {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--ink-950);
+  }
+
+  .doorway > * {
+    position: absolute;
+  }
+
+  .amber-glow {
+    left: 0;
+    top: 360px;
+    width: 288px;
+    height: 264px;
+    background: linear-gradient(to bottom, rgba(217, 147, 63, 0), rgba(217, 147, 63, 0.22));
+  }
+
+  /* Just a pair of glowing red eyes in the dark doorway (positions from lib/scene.ts, lined up
+     with the bartender's eye dots). They sit above the blackout during the transition. */
+  .eye {
+    z-index: 6;
+    width: 14.4px;
+    height: 14.4px;
+    background: var(--red);
+    box-shadow: 0 0 12px 2.4px rgba(226, 35, 26, 0.75);
+    animation: blink 6s infinite;
+  }
+
+  /* Swing doors sit 204px into the doorway (y 564 in the frame). */
+  .swing-doors {
+    position: absolute;
+    left: 0;
+    top: 204px;
+    width: 288px;
+    height: 276px;
+    overflow: hidden;
+    perspective: 900px;
+  }
+
+  .leaf {
+    position: absolute;
+    top: 0;
+    width: 144px;
+    height: 276px;
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .leaf-l {
+    left: 0;
+    transform-origin: left center;
+  }
+
+  .leaf-r {
+    left: 144px;
+    transform-origin: right center;
+    /* Idle tease: every few seconds the right leaf is nudged inward and settles back,
+       as if someone inside pushed it — an invitation to come in. */
+    animation: door-tease 5.5s ease-in-out infinite;
+  }
+
+  /* Hinges are on the outer edges, so inward (away from the viewer) is a positive angle for
+     the left leaf and a negative one for the right leaf. */
+  @keyframes door-tease {
+    0%,
+    70%,
+    100% {
+      transform: rotateY(0deg);
+    }
+    76% {
+      transform: rotateY(-16deg);
+    }
+    81% {
+      transform: rotateY(-5deg);
+    }
+    85% {
+      transform: rotateY(-9deg);
+    }
+    92% {
+      transform: rotateY(-1deg);
+    }
+  }
+
+  /* The doors swing in when the visitor reaches for them (the tease stops). Not while entering:
+     these selectors are more specific than the html.entering ones below. */
+  :global(html:not(.entering)) .scene:has(.come-in:hover, .come-in:focus-visible, .door:hover) .leaf-l {
+    transform: rotateY(38deg);
+  }
+
+  :global(html:not(.entering)) .scene:has(.come-in:hover, .come-in:focus-visible, .door:hover) .leaf-r {
+    animation: none;
+    transform: rotateY(-38deg);
+  }
+
+  /* Extends sideways and down to the window edges. */
+  .pavement {
+    left: -5760px;
+    top: 984px;
+    width: 13440px;
+    height: 3336px;
+    background: var(--ink-925);
+    border-top: 1px solid rgba(238, 234, 226, 0.25);
+  }
+
+  /* ---- Entering the bar (html.entering, set by the click handler) ----
+     0–450 ms     doors swing fully in
+     120–1220 ms  camera pushes straight in towards the eyes to --enter-zoom, ease-in
+                  (easeInQuint): it creeps in at first, then rushes in at the end
+     850–1200 ms  the scene fades to black — late, so the rush is still seen before the dark
+     0 ms →       the eyes are swapped for identical copies in the unscaled overlay, so the zoom
+                  doesn't grow them
+     500–1200 ms  the eyes glide up (ease-in-out) and grow slightly until they sit exactly on
+                  the bartender's mosaic eye cells (EYE_TRAVEL in lib/scene.ts)
+     The page navigates at ENTER_NAVIGATE_MS; the bar starts on this same final frame. */
+  .blackout {
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    z-index: 5;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :global(html.entering) :global([data-stage-viewport]) {
+    /* easeInQuint: slow start, then a sudden rush. */
+    animation: enter-zoom-in 1100ms cubic-bezier(0.64, 0, 0.78, 0) 120ms both;
+  }
+
+  :global(html.entering) .blackout {
+    animation: enter-blackout 350ms ease-in 850ms both;
+  }
+
+  :global(html.entering) .leaf-l {
+    animation: none;
+    transition-duration: 0.45s;
+    transform: rotateY(80deg);
+  }
+
+  :global(html.entering) .leaf-r {
+    animation: none;
+    transition-duration: 0.45s;
+    transform: rotateY(-80deg);
+  }
+
+  /* The in-scene eyes hand over to the overlay copies (same spot, same look) on click. */
+  :global(html.entering) .eye {
+    animation: none;
+    opacity: 0;
+  }
+
+  .travel-eye {
+    position: absolute;
+    width: 14.4px;
+    height: 14.4px;
+    background: var(--red);
+    box-shadow: 0 0 12px 2.4px rgba(226, 35, 26, 0.75);
+    opacity: 0;
+  }
+
+  :global(html.entering) .travel-eye {
+    opacity: 1;
+    /* easeInOutCubic: a gentle start, faster through the middle, a gentle landing. */
+    animation: eyes-travel 700ms cubic-bezier(0.65, 0, 0.35, 1) 500ms both;
+  }
+
+  :global(html.entering) .header {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  @keyframes enter-zoom-in {
+    to {
+      scale: var(--enter-zoom);
+    }
+  }
+
+  /* Ends on the bartender's eye cells: same frame the bar page starts on. */
+  @keyframes eyes-travel {
+    to {
+      transform: translateY(var(--travel-rise)) scale(var(--travel-sx), var(--travel-sy));
+    }
+  }
+
+  @keyframes enter-blackout {
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* ---- Back from the bar (html.returning, set before first paint) ----
+     The entrance in reverse. The first frame equals the bar's last: black, glowing eyes on the
+     bartender's eye cells (shifted by his breathing offset, --return-offset).
+     0–1100 ms    the camera pulls back out from --enter-zoom, ease-out (easeOutQuint): fast
+                  at first, settling gently — the mirror of the ease-in push
+     20–400 ms    the dark lifts
+     20–720 ms    the eyes glide down (ease-in-out) and shrink back into the doorway
+     1100 ms      the overlay eyes hand back to the doorway's own eyes (same spot, same size)
+     250–1150 ms  the swing doors swing shut, overshooting a touch like saloon doors */
+  :global(html.returning) :global([data-stage-viewport]) {
+    animation: return-pull 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(html.returning) .blackout {
+    animation: return-light 380ms ease-out 20ms both;
+  }
+
+  :global(html.returning) .travel-eye {
+    animation: return-travel 1100ms linear both;
+  }
+
+  :global(html.returning) .eye {
+    animation: return-eye-show 1100ms step-end both;
+  }
+
+  :global(html.returning) .leaf-l {
+    animation: return-door-l 900ms ease-out 250ms both;
+  }
+
+  :global(html.returning) .leaf-r {
+    animation: return-door-r 900ms ease-out 250ms both;
+  }
+
+  :global(html.returning) .header {
+    animation: return-header 500ms ease-out 700ms both;
+  }
+
+  /* Hand-off frame held (paused at its first keyframe) until the page has loaded. */
+  :global(html.return-hold) :global([data-stage-viewport]),
+  :global(html.return-hold) .blackout,
+  :global(html.return-hold) .travel-eye,
+  :global(html.return-hold) .eye,
+  :global(html.return-hold) .leaf-l,
+  :global(html.return-hold) .leaf-r,
+  :global(html.return-hold) .header {
+    animation-play-state: paused;
+  }
+
+  @keyframes return-pull {
+    from {
+      scale: var(--enter-zoom);
+    }
+    to {
+      scale: 1;
+    }
+  }
+
+  @keyframes return-light {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* 0–64% (≈700 ms): glide home with easeInOutCubic; hold; then hand over at the very end. */
+  @keyframes return-travel {
+    0% {
+      opacity: 1;
+      transform: translateY(calc(var(--travel-rise) + var(--return-offset, 0px)))
+        scale(var(--travel-sx), var(--travel-sy));
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    64% {
+      opacity: 1;
+      transform: none;
+    }
+    99.9% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  @keyframes return-eye-show {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Inward is positive for the left leaf and negative for the right (hinges on the outside). */
+  @keyframes return-door-l {
+    0% {
+      transform: rotateY(80deg);
+    }
+    70% {
+      transform: rotateY(-7deg);
+    }
+    100% {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes return-door-r {
+    0% {
+      transform: rotateY(-80deg);
+    }
+    70% {
+      transform: rotateY(7deg);
+    }
+    100% {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes return-header {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes blink {
+    0%,
+    96%,
+    100% {
+      opacity: 1;
+    }
+    97%,
+    99% {
+      opacity: 0;
+    }
+  }
+</style>

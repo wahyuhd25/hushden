@@ -1,0 +1,108 @@
+---
+/**
+ * Full-screen scene.
+ *
+ * The illustrated set is a fixed 1920×1080 stage, scaled to fit the window so nothing
+ * important is ever cropped. Scenery marked as full-bleed (wall, floor, counter…) is drawn
+ * far beyond the stage edges, so whatever space is left over on any screen ratio is filled
+ * with scenery instead of black bars. The `hud` slot (the header) is pinned to the top of
+ * the window.
+ */
+interface Props {
+  label: string;
+  /**
+   * Camera focus for page transitions, in stage px. Exposed as `transform-origin` on the
+   * viewport (converted to screen space), so a page can zoom the whole view about this point by
+   * animating `[data-stage-viewport]`.
+   */
+  focus?: { x: number; y: number };
+}
+
+const { label, focus = { x: 960, y: 540 } } = Astro.props;
+const focusVars = [
+  `--focus-x:calc(50% + ${focus.x - 960}px * var(--stage-scale, 1))`,
+  `--focus-y:calc(50% + ${focus.y - 540}px * var(--stage-scale, 1))`,
+].join(';');
+---
+
+<main class="viewport" data-stage-viewport style={focusVars}>
+  <div class="stage" role="region" aria-label={label}>
+    <slot />
+  </div>
+  <div class="hud">
+    <slot name="hud" />
+  </div>
+</main>
+<!-- Same stage coordinates, but outside the viewport, so a camera zoom on the viewport does
+     not scale what is placed here (used for elements that must keep their size). -->
+<div class="overlay" aria-hidden="true">
+  <div class="overlay-stage">
+    <slot name="overlay" />
+  </div>
+</div>
+
+<style>
+  .viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--wall);
+    transform-origin: var(--focus-x) var(--focus-y);
+  }
+
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+    transform-origin: center;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .overlay-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+    transform-origin: center;
+  }
+
+  /* Header layer: same scale as the stage (never smaller than legible), pinned to the top. */
+  .hud {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--hud-width, 1920px);
+    transform: translateX(-50%) scale(var(--hud-scale, 1));
+    transform-origin: top center;
+  }
+</style>
+
+<!-- Inline so the scale is applied before first paint (no flash at 100%). -->
+<script is:inline>
+  (() => {
+    const root = document.documentElement.style;
+    const fit = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const stage = Math.min(w / 1920, h / 1080);
+      // On very small screens keep the header readable instead of shrinking with the scene.
+      const hud = Math.max(stage, Math.min(0.5, w / 1000));
+      root.setProperty('--stage-scale', String(stage));
+      root.setProperty('--hud-scale', String(hud));
+      root.setProperty('--hud-width', `${Math.min(1920, w / hud)}px`);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+  })();
+</script>
