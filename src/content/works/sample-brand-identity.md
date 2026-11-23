@@ -1,11 +1,11 @@
 ---
-title: Brand Identity (sample)
-category: Branding
+title: "[PROJECT NAME]"
+category: Brand identity
 year: 2025
 summary: Contoh entri kedua dengan rasio gambar yang berbeda-beda.
 cover: ../../assets/works/sample-brand-identity/cover.jpg
 coverAlt: Placeholder cover for the brand identity project
-order: 2
+order: 1
 gallery:
   - src: ../../assets/works/sample-brand-identity/logo-grid.png
     alt: Placeholder logo grid, square

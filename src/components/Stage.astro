@@ -16,13 +16,18 @@ interface Props {
    * animating `[data-stage-viewport]`.
    */
   focus?: { x: number; y: number };
+  /** Colour shown where the full-bleed scenery ends (defaults to the concrete wall colour). */
+  background?: string;
 }
 
-const { label, focus = { x: 960, y: 540 } } = Astro.props;
+const { label, focus = { x: 960, y: 540 }, background } = Astro.props;
 const focusVars = [
   `--focus-x:calc(50% + ${focus.x - 960}px * var(--stage-scale, 1))`,
   `--focus-y:calc(50% + ${focus.y - 540}px * var(--stage-scale, 1))`,
-].join(';');
+  background ? `background:${background}` : '',
+]
+  .filter(Boolean)
+  .join(';');
 ---
 
 <main class="viewport" data-stage-viewport style={focusVars}>

@@ -1,0 +1,534 @@
+---
+/**
+ * The house menu: an open book on the counter listing the works, six per spread.
+ *
+ * Layout comes from the Figma frame "Counter Top" (exported SVG; the Figma API was unavailable).
+ * All coordinates below are book-local px: the book sits at stage (376, 176.51) and is rotated
+ * −1°, exactly like the frame. Text styles were calibrated against the SVG's outlined text
+ * (ink boxes within ~3px), see the comments on each rule.
+ *
+ * - Rows link to the detail pages, so the list works without JavaScript.
+ * - Hovering/focusing a row previews its cover on the left page.
+ * - With more than six works, folded top corners (and ←/→) turn the page. The spread is
+ *   remembered for the session, so coming back from a detail page reopens the same spread.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+
+interface Props {
+  works: CollectionEntry<'works'>[];
+}
+
+const PER_SPREAD = 6;
+const ROW_PITCH = 90.7; // px between list rows (measured from the frame)
+const { works } = Astro.props;
+const spreads = Array.from({ length: Math.max(1, Math.ceil(works.length / PER_SPREAD)) }, (_, s) =>
+  works.slice(s * PER_SPREAD, (s + 1) * PER_SPREAD),
+);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="book" data-menu data-spreads={spreads.length}>
+  <div class="cover" aria-hidden="true"></div>
+
+  <section class="page page-left" data-page="left">
+    <h1 class="title">The house<br />recommends<span class="dot">.</span></h1>
+    <p class="intro">Six pours, picked by the keeper. Choose one,<br />or turn the page.</p>
+
+    <div class="preview" aria-hidden="true">
+      {
+        works.map((work) => (
+          <figure class="shot" data-preview={work.id}>
+            <Image src={work.data.cover} alt="" width={552} densities={[1, 2]} loading="lazy" />
+          </figure>
+        ))
+      }
+    </div>
+
+    <button class="corner corner-prev" type="button" data-turn="prev" aria-label="Previous page" hidden
+    ></button>
+  </section>
+
+  <section class="page page-right" data-page="right" aria-label="The house picks">
+    {
+      spreads.map((items, s) => (
+        <ol class="list" data-spread={s} hidden={s !== 0}>
+          {items.map((work, i) => (
+            <li class="row" style={`top:${70 + i * ROW_PITCH}px`}>
+              <a href={`/work/${work.id}/`} data-work={work.id}>
+                <span class="num">{pad(s * PER_SPREAD + i + 1)}</span>
+                <span class="name">{work.data.title}</span>
+                <span class="cat">{work.data.category}</span>
+                <span class="year">{work.data.year}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      ))
+    }
+
+    <button class="corner corner-next" type="button" data-turn="next" aria-label="Next page" hidden
+    ></button>
+  </section>
+
+  <div class="spine" aria-hidden="true"></div>
+  <p class="sr-only" aria-live="polite" data-page-status></p>
+</div>
+
+<!-- Before first paint: reopen the spread remembered for this session. -->
+<script is:inline>
+  (() => {
+    const book = document.currentScript.previousElementSibling;
+    const lists = book.querySelectorAll('.list');
+    let spread = 0;
+    try {
+      spread = Math.min(lists.length - 1, Math.max(0, parseInt(sessionStorage.getItem('taverne:menu-spread') || '0', 10) || 0));
+    } catch {}
+    lists.forEach((l, i) => (l.hidden = i !== spread));
+    book.dataset.spread = String(spread);
+    book.querySelector('[data-turn="prev"]').hidden = spread === 0;
+    book.querySelector('[data-turn="next"]').hidden = spread >= lists.length - 1;
+  })();
+</script>
+
+<style>
+  /* ---- Book (cover, pages, spine) — Figma layers 10–13 and 19 ---- */
+  .book {
+    position: absolute;
+    left: 376px;
+    top: 176.51px;
+    width: 1424.38px;
+    height: 1010.66px;
+    transform: rotate(-1deg);
+    transform-origin: 0 0;
+    perspective: 2600px;
+    perspective-origin: 712px 45%;
+    /* Cover leather. Deviates from the frame (#2B1E16) on purpose: oxblood reads clearly
+       against the dark counter and ties in with the house red. */
+    --cover: #6b1e16;
+    --cover-light: #86291c;
+    --cover-deep: #3e0f0b;
+  }
+
+  /* Leather sheen brightest under the lamp (upper centre, ~52% / 30% of the cover) but not
+     darkened toward the edges (the lamp overlay already does that), with a rim light: a
+     1.5px border lit from the top (strongest under the lamp) and along both sides, plus fine
+     inset highlight/shade lips. Pure CSS — no mask, no filter, no image — and static, so it
+     is painted once. */
+  .cover {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    border: 1.5px solid transparent;
+    background:
+      radial-gradient(130% 120% at 52% 30%, var(--cover-light), var(--cover) 55%) padding-box,
+      radial-gradient(55% 70% at 52% 0%, rgba(255, 214, 170, 0.75), rgba(255, 214, 170, 0.2) 60%, rgba(255, 214, 170, 0)) border-box,
+      linear-gradient(to right, rgba(255, 214, 170, 0.65), rgba(255, 214, 170, 0.15) 6%, rgba(255, 214, 170, 0) 30%, rgba(255, 214, 170, 0) 70%, rgba(255, 214, 170, 0.15) 94%, rgba(255, 214, 170, 0.65)) border-box,
+      linear-gradient(to bottom, rgba(255, 214, 170, 0.35), rgba(255, 214, 170, 0.1) 40%, rgba(0, 0, 0, 0.3)) border-box;
+    background-color: var(--cover-deep);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 220, 190, 0.3),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+      0 40px 80px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(238, 234, 226, 0.06);
+  }
+
+  .page {
+    position: absolute;
+    top: 16px;
+    width: 696.19px;
+    height: 978.66px;
+    overflow: hidden;
+  }
+
+  /* Paper darkens toward the spine (paint7 / paint8). */
+  .page-left,
+  :global(.leaf-face-left) {
+    background: linear-gradient(to right, #eeeae2 82%, #d6cfc2);
+  }
+
+  .page-right,
+  :global(.leaf-face-right) {
+    background: linear-gradient(to left, #eeeae2 82%, #d6cfc2);
+  }
+
+  .page-left {
+    left: 16px;
+  }
+
+  .page-right {
+    left: 712.19px;
+  }
+
+  .spine {
+    position: absolute;
+    left: 710.86px;
+    top: 15.98px;
+    width: 2.66px;
+    height: 978.69px;
+    background: rgba(20, 18, 16, 0.35);
+  }
+
+  /* ---- Left page ---- (positions are relative to the page: book-local minus 16px) */
+  /* Title: Inter 900, 80px, −4.8px tracking; ink matched to the frame within 3px. */
+  .title {
+    position: absolute;
+    left: 69.5px;
+    top: 64px;
+    margin: 0;
+    font-weight: 900;
+    font-size: 80px;
+    line-height: 72px;
+    letter-spacing: -4.8px;
+    color: #141210;
+    white-space: nowrap;
+  }
+
+  .dot {
+    margin-left: -2px; /* the frame sets the red full stop 2px tighter than the tracking does */
+    color: var(--red);
+  }
+
+  /* Intro: Inter 400, 22px, 35px leading. */
+  .intro {
+    position: absolute;
+    left: 69.25px;
+    top: 762px;
+    margin: 0;
+    font-size: 22px;
+    line-height: 35px;
+    letter-spacing: -0.37px;
+    color: #3a342e;
+    white-space: nowrap;
+  }
+
+  /* Cover preview in the empty middle of the left page. */
+  .preview {
+    position: absolute;
+    left: 71.5px;
+    top: 246px;
+    width: 552px;
+    height: 476px;
+    pointer-events: none;
+  }
+
+  .shot {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+    transition:
+      opacity 0.22s ease,
+      transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .shot.is-active {
+    opacity: 1;
+    transform: none;
+  }
+
+  .shot :global(img) {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    box-shadow:
+      0 18px 30px rgba(20, 18, 16, 0.35),
+      0 0 0 1px rgba(20, 18, 16, 0.12);
+  }
+
+  /* ---- Right page: the list ---- */
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* One row = 566×80 hit area at book-local x 780 (page-relative 67.81); children are placed
+     relative to the row. Rows start at book-local y 86 (page-relative 70), 90.7px apart. */
+  .row {
+    position: absolute;
+    left: 67.81px;
+    width: 566px;
+    height: 80px;
+  }
+
+  .row a {
+    position: absolute;
+    inset: 0;
+    display: block;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .row a > span {
+    position: absolute;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Number: Inter 900, 22px, red. */
+  .num {
+    left: 9.5px;
+    top: 28px;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--red);
+  }
+
+  /* Project name: Inter 800, 31px. */
+  .name {
+    left: 93px;
+    top: 10px;
+    max-width: 360px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 800;
+    font-size: 31px;
+    letter-spacing: -0.9px;
+    color: #141210;
+    transition: color 0.2s ease;
+  }
+
+  /* Category: Inter 400, 18px. */
+  .cat {
+    left: 92px;
+    top: 49.5px;
+    font-size: 18px;
+    color: #6b6258;
+  }
+
+  /* Year: Inter 500, 20px, right-aligned to the page's text edge. */
+  .year {
+    right: 12px;
+    top: 28px;
+    font-weight: 500;
+    font-size: 20px;
+    letter-spacing: 0.1px;
+    color: #3a342e;
+  }
+
+  /* Hover/focus (not in the frame): a small nudge and the name in the house red. */
+  .row a:hover,
+  .row a:focus-visible {
+    transform: translateX(6px);
+  }
+
+  .row a:hover .name,
+  .row a:focus-visible .name {
+    color: var(--red-deep);
+  }
+
+  .row a:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* ---- Folded corners (page turn controls; only when there's more than one spread) ---- */
+  .corner {
+    position: absolute;
+    top: 0;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    transition:
+      width 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      height 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 0.25s ease;
+    filter: drop-shadow(-2px 3px 3px rgba(20, 18, 16, 0.28));
+  }
+
+  .corner[hidden] {
+    display: none;
+  }
+
+  /* The fold shows the page's back (darker paper); the cut-away part shows the cover. */
+  .corner-next {
+    right: 0;
+    background: linear-gradient(225deg, var(--cover) 50%, #cfc7b9 50%, #e4ded3);
+  }
+
+  .corner-prev {
+    left: 0;
+    background: linear-gradient(135deg, var(--cover) 50%, #cfc7b9 50%, #e4ded3);
+    filter: drop-shadow(2px 3px 3px rgba(20, 18, 16, 0.28));
+  }
+
+  .corner:hover,
+  .corner:focus-visible {
+    width: 64px;
+    height: 64px;
+  }
+
+  .corner:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* ---- The turning leaf (built by the script) ---- */
+  :global(.leaf) {
+    position: absolute;
+    top: 16px;
+    width: 696.19px;
+    height: 978.66px;
+    transform-style: preserve-3d;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  :global(.leaf-face) {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+  }
+
+  :global(.leaf-face.is-back) {
+    transform: rotateY(180deg);
+  }
+
+  /* Shading that deepens as a face turns away from the light. */
+  :global(.leaf-shade) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  const STORAGE_KEY = 'taverne:menu-spread';
+  const TURN_MS = 850;
+  const TURN_EASING = 'cubic-bezier(0.45, 0.05, 0.3, 1)';
+  const PRE_ROLL_MS = 80;
+
+  const book = document.querySelector<HTMLElement>('[data-menu]');
+  if (book) {
+    const left = book.querySelector<HTMLElement>('[data-page="left"]')!;
+    const right = book.querySelector<HTMLElement>('[data-page="right"]')!;
+    const lists = [...book.querySelectorAll<HTMLOListElement>('.list')];
+    const prevBtn = book.querySelector<HTMLButtonElement>('[data-turn="prev"]')!;
+    const nextBtn = book.querySelector<HTMLButtonElement>('[data-turn="next"]')!;
+    const status = book.querySelector<HTMLElement>('[data-page-status]')!;
+    const shots = new Map(
+      [...book.querySelectorAll<HTMLElement>('[data-preview]')].map((el) => [el.dataset.preview!, el]),
+    );
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let spread = Number(book.dataset.spread || 0);
+    let turning = false;
+
+    // ---- Cover preview ----
+    let activeShot: HTMLElement | undefined;
+    const showPreview = (id?: string) => {
+      const next = id ? shots.get(id) : undefined;
+      if (next === activeShot) return;
+      activeShot?.classList.remove('is-active');
+      next?.querySelector('img')?.setAttribute('loading', 'eager');
+      next?.classList.add('is-active');
+      activeShot = next;
+    };
+    right.addEventListener('pointerover', (e) => {
+      const link = (e.target as Element).closest<HTMLElement>('[data-work]');
+      if (link && !turning) showPreview(link.dataset.work);
+    });
+    right.addEventListener('pointerleave', () => showPreview());
+    right.addEventListener('focusin', (e) => {
+      const link = (e.target as Element).closest<HTMLElement>('[data-work]');
+      if (link) showPreview(link.dataset.work);
+    });
+    right.addEventListener('focusout', () => showPreview());
+
+    // ---- Page turn ----
+    const setSpread = (s: number) => {
+      spread = s;
+      lists.forEach((l, i) => (l.hidden = i !== s));
+      prevBtn.hidden = s === 0;
+      nextBtn.hidden = s >= lists.length - 1;
+      book.dataset.spread = String(s);
+      status.textContent = `Page ${s + 1} of ${lists.length}`;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, String(s));
+      } catch {
+        /* ignore */
+      }
+    };
+
+    /** A face for the turning leaf: a copy of a page's content (without its corner button). */
+    const face = (source: HTMLElement, side: 'left' | 'right', back: boolean) => {
+      const el = document.createElement('div');
+      el.className = `leaf-face leaf-face-${side}${back ? ' is-back' : ''}`;
+      for (const child of source.children) {
+        if (child.matches('.corner, .preview')) continue;
+        el.append(child.cloneNode(true));
+      }
+      const shade = document.createElement('div');
+      shade.className = 'leaf-shade';
+      shade.style.background = `linear-gradient(${side === 'right' ? 'to left' : 'to right'}, rgba(20,18,16,0) 30%, rgba(20,18,16,0.45))`;
+      el.append(shade);
+      return { el, shade };
+    };
+
+    const turn = (dir: 1 | -1) => {
+      const target = spread + dir;
+      if (turning || target < 0 || target >= lists.length) return;
+      showPreview();
+      if (reduceMotion.matches) return setSpread(target);
+      turning = true;
+
+      const leaf = document.createElement('div');
+      leaf.className = 'leaf';
+      let front, backFace;
+      if (dir === 1) {
+        // Right page lifts and turns over to the left; the next list is already underneath.
+        front = face(right, 'right', false);
+        backFace = face(left, 'left', true);
+        leaf.style.left = '712.19px';
+        leaf.style.transformOrigin = '0 50%';
+        lists.forEach((l, i) => (l.hidden = i !== target));
+      } else {
+        // Left page lifts and turns back to the right, carrying the previous list on its back.
+        lists.forEach((l, i) => (l.hidden = i !== target));
+        backFace = face(right, 'right', true);
+        lists.forEach((l, i) => (l.hidden = i !== spread));
+        front = face(left, 'left', false);
+        leaf.style.left = '16px';
+        leaf.style.transformOrigin = '100% 50%';
+      }
+      leaf.append(front.el, backFace.el);
+      book.append(leaf);
+
+      // Let the (still, page-covering) leaf get rasterised before it moves: building it costs
+      // ~70–100ms of compositor work (measured), and that hitch is invisible while nothing is
+      // moving yet. PRE_ROLL_MS is short enough to still feel immediate after the click.
+      const angle = dir === 1 ? -180 : 180;
+      const timing = { duration: TURN_MS, easing: TURN_EASING, fill: 'forwards' as const };
+      requestAnimationFrame(() =>
+        window.setTimeout(() => {
+          const anim = leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${angle}deg)` }], timing);
+          front.shade.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], timing);
+          backFace.shade.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], timing);
+          anim.finished.then(() => {
+            setSpread(target);
+            leaf.remove();
+            turning = false;
+          });
+        }, PRE_ROLL_MS),
+      );
+    };
+
+    prevBtn.addEventListener('click', () => turn(-1));
+    nextBtn.addEventListener('click', () => turn(1));
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowRight') turn(1);
+      else if (e.key === 'ArrowLeft') turn(-1);
+    });
+  }
+</script>

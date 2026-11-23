@@ -1,0 +1,33 @@
+---
+/**
+ * The counter top (and the house-pour bottle) behind the menu page.
+ *
+ * Pre-rendered bitmap of the Figma frame "Counter Top" (source: counter-top.source.svg), with the
+ * book, its text, the lamp-light overlay and the header removed — those are built in HTML/CSS.
+ * The art was extended past the 1920×1080 frame to x −480…2400, y −120…1200 so 16:10 and 21:9
+ * screens are filled without seams, then rendered in Chrome at 1x/2x and encoded as
+ * AVIF 4:4:4 q80 (+ WebP q95 fallback). Re-render if the counter or bottle design changes.
+ */
+import top1xAvif from '../../assets/scene/menu/counter-top@1x.avif';
+import top2xAvif from '../../assets/scene/menu/counter-top@2x.avif';
+import top1xWebp from '../../assets/scene/menu/counter-top@1x.webp';
+
+const background = [
+  `background-image:url(${top1xWebp.src})`,
+  `background-image:image-set(url(${top1xAvif.src}) type("image/avif") 1x, url(${top2xAvif.src}) type("image/avif") 2x, url(${top1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+---
+
+<div class="counter-top" style={background} aria-hidden="true"></div>
+
+<style>
+  .counter-top {
+    position: absolute;
+    left: -480px;
+    top: -120px;
+    width: 2880px;
+    height: 1320px;
+    background-size: 2880px 1320px;
+    background-repeat: no-repeat;
+  }
+</style>

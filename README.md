@@ -23,12 +23,12 @@ Astro 7 site built from the Figma file *Portfolio M. Wahyu Hidayat* (page "Web D
 | --------------- | ------------------------------- | ----------- |
 | `/`             | `src/pages/index.astro`         | Yes — "Front Door" (110:699) |
 | `/bar`          | `src/pages/bar.astro`           | Yes — "Bar Counter" (110:741) |
-| `/work`         | `src/pages/work/index.astro`    | No — styled with the same tokens |
+| `/work`         | `src/pages/work/index.astro`    | Yes — "Counter Top" (exported SVG) — the house menu |
 | `/work/<id>`    | `src/pages/work/[id].astro`     | No |
 | `/commission`   | `src/pages/commission.astro`    | No — placeholder text/contacts |
 | `/about`        | `src/pages/about.astro`         | No — placeholder text |
 
-The two scenes are drawn on a fixed 1920×1080 stage (`src/components/Stage.astro`) that is
+The scenes are drawn on a fixed 1920×1080 stage (`src/components/Stage.astro`) that is
 scaled to fit the window, so the composition matches Figma exactly. On portrait phones the
 scene becomes very small — a dedicated mobile design is still needed.
 
@@ -40,7 +40,7 @@ scene becomes very small — a dedicated mobile design is still needed.
 ```md
 ---
 title: Project name
-category: Branding
+category: Brand identity
 year: 2026
 client: Optional client
 summary: One-line summary shown on the detail page.
@@ -59,5 +59,12 @@ Project story in Markdown.
 ```
 
 Astro checks that every image exists at build time and outputs optimised, responsive WebP
-versions automatically. Delete the two `sample-*` entries and their image folders when you add
-your own work.
+versions automatically.
+
+On `/work` the works appear in the house menu book, **six per spread**, in `order`. Each row
+shows the number, `title`, `category` and `year`; hovering a row previews its `cover` on the left
+page; clicking opens the detail page. With more than six works, folded top corners (and ←/→)
+turn the page. Keep titles short — longer ones are cut off with an ellipsis.
+
+The six `sample-*` entries (titled `[PROJECT NAME]`) and their folders in `src/assets/works/`
+are placeholders: replace or delete them when you add your own work.

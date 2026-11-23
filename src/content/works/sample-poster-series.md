@@ -1,12 +1,12 @@
 ---
-title: Poster Series (sample)
-category: Poster
+title: "[PROJECT NAME]"
+category: Poster series
 year: 2026
 client: Placeholder Client
 summary: Contoh entri — ganti teks dan gambar ini dengan karya Anda sendiri.
 cover: ../../assets/works/sample-poster-series/cover.jpg
 coverAlt: Placeholder cover for the poster series
-order: 1
+order: 5
 gallery:
   - src: ../../assets/works/sample-poster-series/poster-01.png
     alt: Placeholder poster 01, portrait
