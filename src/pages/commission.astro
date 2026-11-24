@@ -187,17 +187,22 @@ const date = '22 NOV 2026';
   }
 
   /* Resting pose (= REST in the script): 1.2x the frame (scaled around the paper's top-left
-     corner), lifted 111px so the button stays on screen and moved 80px left so the paper sits
-     where the frame has it and the hand clears the header button. */
-  :global([data-waiver]),
+     corner), lifted 181px so the signature line sits well clear of the bottom edge, and moved
+     80px left so the paper sits where the frame has it. */
+  :global([data-waiver]) {
+    transform: translate(0px, 0px) translate(-80px, -181px) rotate(0deg) scale(1.2);
+  }
+
+  /* The hand only stays while handing things over; otherwise it is back off the counter
+     (= HAND_AWAY in the script). */
   .hand {
-    transform: translate(0px, 0px) translate(-80px, -111px) rotate(0deg) scale(1.2);
+    transform: translate(320px, -1300px) translate(-80px, -181px) rotate(0deg) scale(1.2);
   }
 
   /* Off the counter, top right, until the script slides them in (= ARRIVE_FROM). */
   :global(html.order-pending [data-waiver]),
   :global(html.order-pending [data-hand]) {
-    transform: translate(300px, -1300px) translate(-80px, -111px) rotate(-6deg) scale(1.2);
+    transform: translate(300px, -1300px) translate(-80px, -181px) rotate(-6deg) scale(1.2);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -267,9 +272,10 @@ const date = '22 NOV 2026';
   const pose = (off: XY, x: number, y: number, r: number) =>
     `translate(${off[0]}px, ${off[1]}px) translate(${x}px, ${y}px) rotate(${r}deg) scale(${SCALE})`;
   const OFF: XY = [260, -1300]; // up and to the right, off the counter
-  const REST = pose([0, 0], -80, -111, 0); // = the CSS resting pose
-  const ARRIVE_FROM = pose([300, -1300], -80, -111, -6); // = html.order-pending in the CSS
-  const DIP = pose([0, 8], -80, -111, 0); // the hand presses down before pulling the waiver away
+  const REST = pose([0, 0], -80, -181, 0); // = the waiver's CSS resting pose
+  const ARRIVE_FROM = pose([300, -1300], -80, -181, -6); // = html.order-pending in the CSS
+  const HAND_AWAY = pose([320, -1300], -80, -181, 0); // = the hand's CSS resting pose: off the counter
+  const DIP = pose([0, 8], -80, -181, 0); // the hand presses down before pulling the waiver away
   const COLLECTED = pose([0, 0], -110, -1420, -3.4); // up off the counter, turned like the Receipt frame
   // Fingertips on the receipt's top-right corner (1150.4, 205.4) while it lies on the counter.
   const handOnReceipt = (off: XY) => pose(off, -294.6, 21.9, -1.4);
@@ -311,6 +317,8 @@ const date = '22 NOV 2026';
 
   // ---- Delivery: the hand slides the waiver in ---------------------------------------------
   let busy = true;
+  let handLeaving = false; // the hand is still going back after delivering
+  let queued = false; // the button was pressed meanwhile: hand over once it has gone
   waiver.inert = true;
 
   async function deliver() {
@@ -323,8 +331,17 @@ const date = '22 NOV 2026';
       play(waiver, frames, { duration: 950, easing: EASE_OUT }),
       play(hand, frames, { duration: 950, easing: EASE_OUT }),
     ]);
-    waiver.inert = false;
+    waiver.inert = false; // it can be filled in while the hand leaves
+    // the hand lets go and goes back off the counter (a press meanwhile waits for that)
+    handLeaving = true;
+    await wait(150);
+    await play(hand, [{ transform: REST }, { transform: HAND_AWAY }], { duration: 600, easing: EASE_IN });
+    handLeaving = false;
     busy = false;
+    if (queued) {
+      queued = false;
+      handOver();
+    }
   }
 
   function startWhenReady() {
@@ -364,11 +381,15 @@ const date = '22 NOV 2026';
 
   // ---- Hand it over as it is: taken away, the receipt comes back --------------------------------
   async function handOver() {
-    if (busy) return;
+    if (busy) {
+      if (handLeaving) queued = true;
+      return;
+    }
     busy = true;
     waiver.inert = true;
 
-    // 1) the hand presses on the waiver, then pulls it up off the counter
+    // 1) the hand comes back for the waiver, presses on it, then pulls it up off the counter
+    await play(hand, [{ transform: HAND_AWAY }, { transform: REST }], { duration: 650, easing: EASE_OUT });
     const take = [
       { transform: REST, easing: EASE_OUT },
       { transform: DIP, offset: 0.16, easing: EASE_IN },
