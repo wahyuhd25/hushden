@@ -67,11 +67,10 @@ const date = '22 NOV 2026';
       <CounterOrder />
       <OrderWaiver number={number} date={date} />
 
-      <!-- Lamp light (Figma: multiply + screen over the whole frame). Static, outside the
-           tilting layer, like the menu page's lamplight. -->
+      <!-- Lamp light: the same pool of light as the menu page (/work's lamplight), so the
+           waiver and the menu book read as the same paper. Static, outside the tilting layer. -->
       <div class="lighting" slot="overlay" aria-hidden="true">
         <div class="light-multiply"></div>
-        <div class="light-screen"></div>
       </div>
 
       <!-- Focus on the receipt: the lit counter, slightly blurred (Figma: 1.8px backdrop blur,
@@ -105,26 +104,20 @@ const date = '22 NOV 2026';
     pointer-events: none;
   }
 
-  /* paint11: centre (921.6, 604.8), radii 806.4×626.4, + the −5760/−3240 offset */
+  /* Same as /work's .lamplight (Counter Top paint9): centre (1113.59, 588.01), radii
+     844.79×695.99, + the −5760/−3240 offset; multiply at 72%. (The Order frame's own,
+     stronger light — multiply 100% + a warm screen glow — made its paper darker and yellower
+     than the menu's.) The hand and the focus bitmap have this light baked in. */
   .light-multiply {
     background: radial-gradient(
-      806.4px 626.4px at 6681.6px 3844.8px,
+      844.79px 695.99px at 6873.59px 3828.01px,
       #fff6ea 0%,
-      #f2e4cf 32%,
-      #b9a893 64%,
+      #f2e4cf 30%,
+      #b9a893 62%,
       #6e6153 100%
     );
     mix-blend-mode: multiply;
-  }
-
-  /* paint12: centre (921.6, 561.6), radii 576×432 */
-  .light-screen {
-    background: radial-gradient(
-      576px 432px at 6681.6px 3801.6px,
-      rgba(255, 190, 110, 0.14) 0%,
-      rgba(255, 190, 110, 0) 70%
-    );
-    mix-blend-mode: screen;
+    opacity: 0.72;
   }
 
   .focus {

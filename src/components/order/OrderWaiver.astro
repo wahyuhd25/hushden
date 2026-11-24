@@ -9,8 +9,7 @@
  * - Everything printed on it is HTML in paper coordinates (.sheet = the paper's own box,
  *   rotated with it). Text is Inter fitted to the outlined text of the export (weight, size
  *   and letter-spacing per line, matched on ink box; placement checked against the frame).
- * - Colours are pre-multiplied by the paper texture of the frame (x0.825, it lies over the
- *   print there).
+ * - The paper is the menu book's (#eeeae2, no texture), so both read as the same stock.
  * - "Sign here" is the export's outlined Inter Italic (no italic font is loaded for one line).
  */
 import paper1xAvif from '../../assets/scene/order/waiver-paper@1x.avif';
@@ -82,7 +81,7 @@ const terms = [
     <!-- The signature line (Figma: 375.19×33 at 62.4, 724.7): one click signs it. -->
     <button class="sign" type="button" data-sign aria-pressed="false" aria-describedby="waiver-sig-label">
       <svg class="sign-here" aria-hidden="true" viewBox="62.4 724.7 375.19 33">
-        <g transform="rotate(1.6) translate(-467.19 -234.76)"><path d={SIGN_HERE} fill="#746b60"></path></g>
+        <g transform="rotate(1.6) translate(-467.19 -234.76)"><path d={SIGN_HERE} fill="#8c8274"></path></g>
       </svg>
       <!-- Written left to right by a moving clip (two counter-moving transforms: compositor
            only; animating the stroke itself repainted the page every frame). -->
@@ -167,7 +166,7 @@ const terms = [
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: #100f0d;
+    color: #141210;
     outline: none;
     font-family: var(--font-sans);
     font-weight: 500;
@@ -176,7 +175,7 @@ const terms = [
   }
 
   .field::placeholder {
-    color: #616161;
+    color: #757575;
     opacity: 1;
   }
 
@@ -270,7 +269,7 @@ const terms = [
     top: 1.4px;
     width: 6.2px;
     height: 11.5px;
-    border: solid #100f0d;
+    border: solid #141210;
     border-width: 0 2.6px 2.6px 0;
     transform: rotate(40deg) scale(0);
     transform-origin: 60% 80%;
@@ -282,7 +281,7 @@ const terms = [
   }
 
   .tick:focus-visible + .check {
-    outline: 2px solid #ba1d15;
+    outline: 2px solid #e2231a;
     outline-offset: 2px;
   }
 
@@ -302,7 +301,7 @@ const terms = [
     width: 11.5px;
     height: 12px;
     border-radius: 50%;
-    background: #ba1d15;
+    background: #e2231a;
   }
 
   /* ---- Signature line ---- */
@@ -357,7 +356,7 @@ const terms = [
 
   .signature path {
     fill: none;
-    stroke: #181e2a;
+    stroke: #1d2433;
     stroke-width: 2.2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -403,18 +402,18 @@ const terms = [
     height: 62.394px;
     padding: 0;
     border: 0;
-    background: #ba1d15;
+    background: #e2231a;
     cursor: pointer;
     transition: background 0.2s ease;
   }
 
   .submit:hover,
   .submit:focus-visible {
-    background: #a51811;
+    background: #c81d15;
   }
 
   .submit:focus-visible {
-    outline: 2px solid #100f0d;
+    outline: 2px solid #141210;
     outline-offset: 3px;
   }
 
@@ -424,7 +423,7 @@ const terms = [
     width: 100%;
     height: 100%;
     fill: none;
-    stroke: #d2d2d2;
+    stroke: #ffffff;
     stroke-width: 2.4;
     transition: transform 0.2s ease;
   }
@@ -439,7 +438,7 @@ const terms = [
     top: 50px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 1.638px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-no {
@@ -447,7 +446,7 @@ const terms = [
     top: 50px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 1.858px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-title {
@@ -455,7 +454,7 @@ const terms = [
     top: 102.5px;
     font: 900 56.803px/1 var(--font-sans);
     letter-spacing: -3.409px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-intro1 {
@@ -463,7 +462,7 @@ const terms = [
     top: 183px;
     font: 400 16px/1 var(--font-sans);
     letter-spacing: 0.071px;
-    color: #302b26;
+    color: #3a342e;
   }
 
   .w-intro2 {
@@ -471,7 +470,7 @@ const terms = [
     top: 210px;
     font: 400 16.332px/1 var(--font-sans);
     letter-spacing: -0.17px;
-    color: #302b26;
+    color: #3a342e;
   }
 
   .w-name {
@@ -479,7 +478,7 @@ const terms = [
     top: 262px;
     font: 800 13.793px/1 var(--font-sans);
     letter-spacing: 1.167px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-email {
@@ -487,7 +486,7 @@ const terms = [
     top: 262px;
     font: 800 13.793px/1 var(--font-sans);
     letter-spacing: 1.375px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-msg {
@@ -495,7 +494,7 @@ const terms = [
     top: 357px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 1.833px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-terms {
@@ -503,7 +502,7 @@ const terms = [
     top: 506px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 1.647px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-tick {
@@ -511,7 +510,7 @@ const terms = [
     top: 506px;
     font: 500 13.103px/1 var(--font-sans);
     letter-spacing: 0.833px;
-    color: #585149;
+    color: #6b6258;
   }
 
   .w-n1 {
@@ -519,7 +518,7 @@ const terms = [
     top: 553px;
     font: 900 17.931px/1 var(--font-sans);
     letter-spacing: -1px;
-    color: #ba1d15;
+    color: #e2231a;
   }
 
   .w-n2 {
@@ -527,7 +526,7 @@ const terms = [
     top: 587px;
     font: 900 17.931px/1 var(--font-sans);
     letter-spacing: -1px;
-    color: #ba1d15;
+    color: #e2231a;
   }
 
   .w-n3 {
@@ -535,7 +534,7 @@ const terms = [
     top: 622px;
     font: 900 17.241px/1 var(--font-sans);
     letter-spacing: 0px;
-    color: #ba1d15;
+    color: #e2231a;
   }
 
   .w-t1 {
@@ -543,7 +542,7 @@ const terms = [
     top: 554px;
     font: 400 15.385px/1 var(--font-sans);
     letter-spacing: -0.1px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-t2 {
@@ -551,7 +550,7 @@ const terms = [
     top: 589px;
     font: 400 15.385px/1 var(--font-sans);
     letter-spacing: -0.142px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-t3 {
@@ -559,7 +558,7 @@ const terms = [
     top: 624px;
     font: 400 15.263px/1 var(--font-sans);
     letter-spacing: -0.062px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-fine1 {
@@ -567,7 +566,7 @@ const terms = [
     top: 665.5px;
     font: 400 10.769px/1 var(--font-sans);
     letter-spacing: 0.089px;
-    color: #585149;
+    color: #6b6258;
   }
 
   .w-fine2 {
@@ -575,7 +574,7 @@ const terms = [
     top: 683.5px;
     font: 400 10.526px/1 var(--font-sans);
     letter-spacing: 0.208px;
-    color: #585149;
+    color: #6b6258;
   }
 
   .w-sigl {
@@ -583,7 +582,7 @@ const terms = [
     top: 779px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 1.667px;
-    color: #100f0d;
+    color: #141210;
   }
 
   .w-date {
@@ -591,7 +590,7 @@ const terms = [
     top: 779px;
     font: 800 13.103px/1 var(--font-sans);
     letter-spacing: 0.6px;
-    color: #585149;
+    color: #6b6258;
   }
 
   .w-submit {
@@ -599,6 +598,6 @@ const terms = [
     top: 23.52px;
     font: 800 15.862px/1 var(--font-sans);
     letter-spacing: 1px;
-    color: #d2d2d2;
+    color: #ffffff;
   }
 </style>
