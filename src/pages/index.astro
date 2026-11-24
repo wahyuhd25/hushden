@@ -32,7 +32,7 @@ const panes = [
 ];
 ---
 
-<Base title="TAVERNE. — Push the door">
+<Base title="HUSHDEN. — Push the door">
   <!-- Runs before first paint: if we just stepped out of the bar, start on its last frame. -->
   <script is:inline define:vars={{ EXIT_FLAG }}>
     try {
@@ -61,7 +61,7 @@ const panes = [
     }
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="Outside the tavern" focus={DOOR_FOCUS}>
+  <Stage label="Outside the bar" focus={DOOR_FOCUS}>
     <header class="header" slot="hud">
       <Logo tone="stone" />
       <nav class="nav" aria-label="Main">
@@ -95,6 +95,15 @@ const panes = [
       </div>
       <div class="sill" aria-hidden="true"></div>
 
+      <!-- Awning over the window (over the door is the pendant lamp): striped oxblood canvas,
+           the name on its valance. Its shadow falls on the top of the glass. -->
+      <div class="awning-shade" aria-hidden="true"></div>
+      <div class="awning" role="img" aria-label="Awning: HUSHDEN. · BAR">
+        <div class="awning-slope"></div>
+        <div class="awning-valance"><span>HUSHDEN. · BAR</span></div>
+        <div class="awning-scallop"></div>
+      </div>
+
       <div class="frame-outer" aria-hidden="true"></div>
       <div class="frame-inner" aria-hidden="true"></div>
 
@@ -111,6 +120,40 @@ const panes = [
       </a>
 
       <div class="pavement" aria-hidden="true"></div>
+
+      <!-- A-frame chalkboard on the pavement between the door and the window: what tells the
+           street it is a bar (the bar's coupe, chalked). -->
+      <div class="chalkboard" role="img" aria-label="Chalkboard: BAR — open late, tonight: rumours">
+        <div class="board-shadow"></div>
+        <div class="board-leg is-left"></div>
+        <div class="board-leg is-right"></div>
+        <div class="board-frame">
+          <div class="board-slate">
+            <div class="chalk">
+              <svg class="board-coupe" viewBox="-2 -2 61.6 52" width="46" height="39" aria-hidden="true">
+                <path d="M0.6 0.6H57C57 12 44.4 21 28.8 21C13.2 21 0.6 12 0.6 0.6Z" />
+                <path d="M28.8 21.6V45.6" />
+                <path d="M13.2 46.2H44.4" />
+              </svg>
+              <span class="board-word">BAR</span>
+              <span class="board-rule"></span>
+              <span class="board-note">open late<br />tonight: rumours</span>
+            </div>
+          </div>
+          <!-- Chalk: the strokes' edges roughened (displacement), broken up by grain where the
+               chalk didn't take (alpha from a second noise), softened a touch. -->
+          <svg class="chalk-defs" width="0" height="0" aria-hidden="true">
+            <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="wobble" />
+              <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="rough" />
+              <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="9" result="grain" />
+              <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.6 0 0 0 2.75" result="takes" />
+              <feComposite in="rough" in2="takes" operator="in" result="chalky" />
+              <feGaussianBlur in="chalky" stdDeviation="0.35" />
+            </filter>
+          </svg>
+        </div>
+      </div>
 
       <h1 class="title">
         <span>Push</span>
@@ -523,6 +566,186 @@ const panes = [
     height: 3336px;
     background: var(--ink-925);
     border-top: 1px solid rgba(238, 234, 226, 0.25);
+  }
+
+  /* ---- Awning over the window (window x 1512–1810, top 341; 26px past each side) ----
+     The sloping canvas seen from the front (wider at its front edge), the valance with the
+     name, a scalloped hem; the house red, darker where it meets the wall. */
+  .awning {
+    left: 1486px;
+    top: 232px;
+    width: 352px;
+    height: 114px;
+    pointer-events: none;
+    filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.45));
+  }
+
+  .awning > * {
+    position: absolute;
+    left: 0;
+    width: 100%;
+  }
+
+  .awning-slope {
+    top: 0;
+    height: 68px;
+    clip-path: polygon(4% 0, 96% 0, 100% 100%, 0 100%);
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05) 70%, rgba(255, 220, 180, 0.06)),
+      repeating-linear-gradient(90deg, #7a1c16 0 22px, #661711 22px 44px);
+  }
+
+  .awning-valance {
+    top: 68px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, #8f241c, #7a1c16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 210, 180, 0.18),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .awning-valance span {
+    font-weight: 800;
+    font-size: 17px;
+    line-height: 1;
+    letter-spacing: 7px;
+    margin-right: -7px; /* the spacing after the last letter */
+    color: var(--bone);
+    white-space: nowrap;
+  }
+
+  .awning-scallop {
+    top: 106px;
+    height: 8px;
+    background: radial-gradient(circle at 11px 0, #7a1c16 7.5px, transparent 8px) 0 0 / 22px 8px repeat-x;
+  }
+
+  /* the awning's shadow on the top of the window glass */
+  .awning-shade {
+    left: 1512px;
+    top: 341px;
+    width: 298px;
+    height: 90px;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0));
+  }
+
+  /* ---- Chalkboard on the pavement (between the door frame, x 1123, and the window, x 1512;
+     its feet on the pavement line, y 984) ---- */
+  .chalkboard {
+    left: 1226px;
+    top: 716px;
+    width: 196px;
+    height: 290px;
+    pointer-events: none;
+  }
+
+  .chalkboard > * {
+    position: absolute;
+  }
+
+  /* contact shadow on the pavement */
+  .board-shadow {
+    left: -18px;
+    bottom: -10px;
+    width: 232px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  }
+
+  .board-leg {
+    bottom: 0;
+    width: 10px;
+    height: 58px;
+    background: #5e4120;
+  }
+
+  .board-leg.is-left {
+    left: 14px;
+  }
+
+  .board-leg.is-right {
+    right: 14px;
+  }
+
+  .board-frame {
+    left: 0;
+    top: 0;
+    width: 196px;
+    height: 244px;
+    padding: 10px;
+    background: linear-gradient(180deg, #7a5429, #6a4823);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 220, 170, 0.18),
+      0 20px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .board-slate {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    /* chalk dust: smudges of earlier writing wiped off, on the slate */
+    background:
+      radial-gradient(38% 14% at 30% 22%, rgba(233, 230, 221, 0.07), rgba(233, 230, 221, 0)),
+      radial-gradient(46% 12% at 66% 74%, rgba(233, 230, 221, 0.06), rgba(233, 230, 221, 0)),
+      radial-gradient(30% 10% at 58% 48%, rgba(233, 230, 221, 0.05), rgba(233, 230, 221, 0)),
+      radial-gradient(120% 90% at 50% 40%, #222422, #1a1c1a);
+  }
+
+  .chalk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #e9e6dd;
+    filter: url(#chalk);
+    opacity: 0.92;
+  }
+
+  .chalk-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .board-coupe {
+    width: 46px;
+    height: 39px;
+    overflow: visible;
+    fill: none;
+    stroke: #e9e6dd;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.9;
+  }
+
+  .board-word {
+    font-weight: 900;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: 7px;
+    margin-right: -7px; /* the spacing after the last letter */
+  }
+
+  .board-rule {
+    width: 60%;
+    margin: 2px 0;
+    border-top: 1.6px solid rgba(233, 230, 221, 0.55);
+  }
+
+  .board-note {
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.35;
+    letter-spacing: 0.4px;
+    text-align: center;
+    color: #cfcac0;
   }
 
   /* ---- Entering the bar (html.entering, set by the click handler) ----
