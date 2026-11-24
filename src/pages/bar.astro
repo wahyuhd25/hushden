@@ -25,7 +25,14 @@ import {
   EYE_SIZE,
   EYE_TRAVEL,
   ENTER_FLAG,
+  COUNTER_FOCUS,
+  BAR_FROM_COUNTER_FLAG,
+  MENU_FLAG,
 } from '../lib/scene';
+
+// Screen-space lift that brings the counter point toward the middle of the screen while the
+// camera pushes in on it (feels like the camera tilting down onto the counter top).
+const counterRise = 540 - COUNTER_FOCUS.y;
 
 /**
  * The counter sits higher than in the Figma frame (top 780 → COUNTER_TOP). Everything that
@@ -99,7 +106,8 @@ const choices = [
     n: '01',
     title: 'Wanna drink recommendation?',
     sub: 'The house picks — selected work',
-    href: '/work',
+    href: '/work/',
+    toCounter: MENU_FLAG, // plays the bar → counter-top transition, then the menu book opens
     left: 1124.4,
     top: 288 - LIFT,
   },
@@ -175,12 +183,29 @@ const breathVars = [
 
 <Base title="TAVERNE. — What'll it be?">
   <!-- Runs before first paint: if we just came through the door, start in the hand-off frame. -->
-  <script is:inline define:vars={{ ENTER_FLAG }}>
+  <script is:inline define:vars={{ ENTER_FLAG, BAR_FROM_COUNTER_FLAG, counterRise }}>
     try {
+      const root = document.documentElement;
+      root.style.setProperty('--counter-rise-screen', `calc(${counterRise}px * var(--stage-scale, 1))`);
+      // Back from a counter page (the menu book): start black and pushed in on the counter, then pull back.
+      if (sessionStorage.getItem(BAR_FROM_COUNTER_FLAG) === '1') {
+        sessionStorage.removeItem(BAR_FROM_COUNTER_FLAG);
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('from-counter', 'from-counter-hold');
+          let released = false;
+          const release = () => {
+            if (released) return;
+            released = true;
+            requestAnimationFrame(() => root.classList.remove('from-counter-hold'));
+            setTimeout(() => root.classList.remove('from-counter'), 1500);
+          };
+          addEventListener('load', release, { once: true });
+          setTimeout(release, 600);
+        }
+      }
       if (sessionStorage.getItem(ENTER_FLAG) === '1') {
         sessionStorage.removeItem(ENTER_FLAG);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const root = document.documentElement;
           // Hold the (static, black) hand-off frame until the page has loaded, so the reveal
           // doesn't compete with image decoding — capped so a slow asset never stalls it.
           root.classList.add('arriving', 'arrival-hold');
@@ -200,7 +225,8 @@ const breathVars = [
     }
   </script>
   <link rel="prefetch" href="/" />
-  <Stage label="At the bar counter">
+  <link rel="prefetch" href="/work/" />
+  <Stage label="At the bar counter" focus={COUNTER_FOCUS}>
     <header class="header" slot="hud">
       <Logo tone="bone" />
       <a class="step-outside" href="/" data-leave>STEP OUTSIDE</a>
@@ -299,7 +325,7 @@ const breathVars = [
           {
             choices.map((c) => (
               <li class="choice" style={`left:${c.left}px;top:${c.top}px`}>
-                <a href={c.href}>
+                <a href={c.href} data-to-counter={c.toCounter}>
                   <img class="choice-tail" src={tailChoice.src} width={tailChoice.width} height={tailChoice.height} alt="" />
                   <span class="tile">{c.n}</span>
                   <span class="text">
@@ -893,13 +919,98 @@ const breathVars = [
       opacity: 1;
     }
   }
+
+  /* ---- To a counter page (html.to-counter: choice 01, the menu book) ----
+     The camera pushes in on the counter top in front of the bartender (Stage focus =
+     COUNTER_FOCUS), easing in, while the counter rises toward the middle of the screen; the
+     scene fades to black and the counter page takes over (TO_COUNTER_NAVIGATE_MS).
+     0–80 ms     still: the zooming layer is set up while nothing moves yet (measured hitch)
+     80–980 ms   push-in to 2.4×
+     530–980 ms  fade to black */
+  :global(html.to-counter) .bartender,
+  :global(html.to-counter) .censor,
+  :global(html.to-counter) .detection,
+  :global(html.to-counter) .detection-label,
+  :global(html.from-counter) .bartender,
+  :global(html.from-counter) .censor,
+  :global(html.from-counter) .detection,
+  :global(html.from-counter) .detection-label {
+    animation-play-state: paused;
+  }
+
+  :global(html.to-counter) :global([data-stage-viewport]) {
+    animation: counter-push 900ms cubic-bezier(0.55, 0.05, 0.85, 0.4) 80ms both;
+  }
+
+  :global(html.to-counter) .blackout {
+    animation: leave-dark 450ms ease-in 530ms both;
+  }
+
+  :global(html.to-counter) .header {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  /* ---- Back from a counter page (html.from-counter, set before first paint) ----
+     Starts black and pushed in on the same counter point, then pulls back (ease-out). */
+  :global(html.from-counter) :global([data-stage-viewport]) {
+    animation: counter-pull 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(html.from-counter) .blackout {
+    animation: arrive-lift 450ms ease-out both;
+  }
+
+  :global(html.from-counter) .header {
+    animation: arrive-header 500ms ease-out 700ms both;
+  }
+
+  :global(html.from-counter-hold) :global([data-stage-viewport]),
+  :global(html.from-counter-hold) .blackout,
+  :global(html.from-counter-hold) .header {
+    animation-play-state: paused;
+  }
+
+  @keyframes counter-push {
+    to {
+      transform: translateY(var(--counter-rise-screen, 0px)) scale(2.4);
+    }
+  }
+
+  @keyframes counter-pull {
+    from {
+      transform: translateY(var(--counter-rise-screen, 0px)) scale(2.4);
+    }
+    to {
+      transform: none;
+    }
+  }
 </style>
 
 <script>
-  import { EXIT_FLAG, LEAVE_NAVIGATE_MS } from '../lib/scene';
+  import { EXIT_FLAG, LEAVE_NAVIGATE_MS, TO_COUNTER_NAVIGATE_MS } from '../lib/scene';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Choice 01: push in on the counter and fade to black, then open the counter page, which
+  // tilts down onto the counter top (CounterCamera.astro). data-to-counter = that page's flag.
+  document.querySelectorAll<HTMLAnchorElement>('a[data-to-counter]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+      if (event.defaultPrevented || event.button !== 0 || modified || reduceMotion.matches) return;
+      event.preventDefault();
+      if (root.classList.contains('to-counter')) return;
+      root.classList.remove('from-counter', 'from-counter-hold', 'arriving', 'arrival-hold');
+      try {
+        sessionStorage.setItem(link.dataset.toCounter!, '1');
+      } catch {
+        /* storage unavailable: the page simply loads without its arrival */
+      }
+      root.classList.add('to-counter');
+      window.setTimeout(() => window.location.assign(link.href), TO_COUNTER_NAVIGATE_MS);
+    });
+  });
 
   document.querySelectorAll<HTMLAnchorElement>('a[data-leave]').forEach((link) => {
     link.addEventListener('click', (event) => {
@@ -921,6 +1032,6 @@ const breathVars = [
   });
 
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) root.classList.remove('leaving');
+    if (event.persisted) root.classList.remove('leaving', 'to-counter', 'from-counter', 'from-counter-hold');
   });
 </script>

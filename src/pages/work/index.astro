@@ -2,13 +2,20 @@
 /**
  * "The house recommends" — the works menu (bar choice 01).
  * From the Figma frame "Counter Top": an open menu book on the counter beside the house pour.
+ *
+ * Arriving from the bar (MENU_FLAG), the camera tilts down onto the counter top
+ * (CounterCamera) and the closed book swings open (HouseMenu); "Back to the bar" closes the
+ * book first, then the camera tilts back up.
  */
 import Base from '../../layouts/Base.astro';
 import Stage from '../../components/Stage.astro';
 import Logo from '../../components/Logo.astro';
+import CounterArrival from '../../components/scene/CounterArrival.astro';
+import CounterCamera from '../../components/scene/CounterCamera.astro';
 import CounterTop from '../../components/scene/CounterTop.astro';
 import HouseMenu from '../../components/menu/HouseMenu.astro';
 import { getWorks } from '../../lib/works';
+import { MENU_FLAG } from '../../lib/scene';
 
 const works = await getWorks();
 ---
@@ -17,28 +24,31 @@ const works = await getWorks();
   title="TAVERNE. — The house recommends"
   description="Selected design work by M. Wahyu Hidayat, picked by the keeper."
 >
+  <!-- A fresh menu always opens on its first spread. -->
+  <CounterArrival flag={MENU_FLAG} arrivalMs={2300} clearKeys={['taverne:menu-spread']} />
   <link rel="prefetch" href="/bar/" />
   <Stage label="The house menu" background="#0b0a09">
-    <header class="header" slot="hud">
+    <header class="header counter-header" slot="hud" style="--header-delay: 1700ms">
       <Logo tone="bone" />
-      <a class="back-to-bar" href="/bar/">BACK TO THE BAR</a>
+      <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
 
-    <div class="scene">
+    <!-- Arrival: tilt 0–1100 ms, the book opens 900–1900 ms (HouseMenu), header at 1700 ms.
+         Leaving: the book closes 130–880 ms, then the camera tilts up at 580 ms. -->
+    <CounterCamera leaveDelay={580}>
       <CounterTop />
       <HouseMenu works={works} />
-      <!-- Lamp light falling on the counter and the book (Figma layer 44): multiply, 72%. -->
-      <div class="lamplight" aria-hidden="true"></div>
-    </div>
+      <!-- Lamp light falling on the counter and the book (Figma layer 44): multiply, 72%.
+           Kept OUTSIDE the tilting layer on purpose: a multiply blend inside the 3D-tilting
+           layer had to be recomposited every frame (measured 25–29% dropped frames vs 3–4%
+           out here). At rest the result is identical; during the ~1s tilt the light pool
+           simply stays put on screen. -->
+      <div class="lamplight" slot="overlay" aria-hidden="true"></div>
+    </CounterCamera>
   </Stage>
 </Base>
 
 <style>
-  .scene {
-    position: absolute;
-    inset: 0;
-  }
-
   /* Radial pool of warm light (paint9), drawn far past the stage so wide screens stay lit
      consistently; centre (1113.59, 588.01) + the −5760/−3240 offset. */
   .lamplight {

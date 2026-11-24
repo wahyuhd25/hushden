@@ -73,6 +73,30 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <div class="spine" aria-hidden="true"></div>
   <p class="sr-only" aria-live="polite" data-page-status></p>
+
+  <!--
+    The front board for the bar ⇄ menu transition (shown only while html.counter-arriving /
+    html.counter-leaving). Front face = the left cover board + left page as they look at rest;
+    back face = the closed book's front cover. Hinged at the spine: rotateY(180deg) = closed.
+    At rest it is hidden and the static cover/pages above are used, so the open book is
+    exactly as before.
+  -->
+  <div class="menu-leaf" aria-hidden="true">
+    <div class="menu-leaf-face is-front">
+      <div class="page page-left leaf-page">
+        <div class="title">The house<br />recommends<span class="dot">.</span></div>
+        <p class="intro">Six pours, picked by the keeper. Choose one,<br />or turn the page.</p>
+      </div>
+      <div class="menu-leaf-shade is-front"></div>
+    </div>
+    <div class="menu-leaf-face is-back">
+      <div class="front-cover-art">
+        <span class="foil-mark"><span class="foil-square"></span>TAVERNE.</span>
+        <span class="foil-caption">THE HOUSE MENU</span>
+      </div>
+      <div class="menu-leaf-shade is-back"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Before first paint: reopen the spread remembered for this session. -->
@@ -108,6 +132,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     --cover: #6b1e16;
     --cover-light: #86291c;
     --cover-deep: #3e0f0b;
+    /* Leather + rim light layers, shared by the static cover and the transition board. */
+    --leather:
+      radial-gradient(130% 120% at 52% 30%, var(--cover-light), var(--cover) 55%) padding-box,
+      radial-gradient(55% 70% at 52% 0%, rgba(255, 214, 170, 0.75), rgba(255, 214, 170, 0.2) 60%, rgba(255, 214, 170, 0)) border-box,
+      linear-gradient(to right, rgba(255, 214, 170, 0.65), rgba(255, 214, 170, 0.15) 6%, rgba(255, 214, 170, 0) 30%, rgba(255, 214, 170, 0) 70%, rgba(255, 214, 170, 0.15) 94%, rgba(255, 214, 170, 0.65)) border-box,
+      linear-gradient(to bottom, rgba(255, 214, 170, 0.35), rgba(255, 214, 170, 0.1) 40%, rgba(0, 0, 0, 0.3)) border-box;
   }
 
   /* Leather sheen brightest under the lamp (upper centre, ~52% / 30% of the cover) but not
@@ -120,11 +150,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     inset: 0;
     border-radius: 6px;
     border: 1.5px solid transparent;
-    background:
-      radial-gradient(130% 120% at 52% 30%, var(--cover-light), var(--cover) 55%) padding-box,
-      radial-gradient(55% 70% at 52% 0%, rgba(255, 214, 170, 0.75), rgba(255, 214, 170, 0.2) 60%, rgba(255, 214, 170, 0)) border-box,
-      linear-gradient(to right, rgba(255, 214, 170, 0.65), rgba(255, 214, 170, 0.15) 6%, rgba(255, 214, 170, 0) 30%, rgba(255, 214, 170, 0) 70%, rgba(255, 214, 170, 0.15) 94%, rgba(255, 214, 170, 0.65)) border-box,
-      linear-gradient(to bottom, rgba(255, 214, 170, 0.35), rgba(255, 214, 170, 0.1) 40%, rgba(0, 0, 0, 0.3)) border-box;
+    background: var(--leather);
     background-color: var(--cover-deep);
     box-shadow:
       inset 0 1px 0 rgba(255, 220, 190, 0.3),
@@ -369,6 +395,197 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .corner:focus-visible {
     outline: 2px solid var(--red);
     outline-offset: 2px;
+  }
+
+  /* ---- Front board for the bar ⇄ menu transition ---- */
+  .menu-leaf {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 712.19px;
+    height: 1010.66px;
+    transform-origin: 100% 50%; /* the spine */
+    transform-style: preserve-3d;
+    will-change: transform;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* Each face is half of the cover: the leather is sized to the whole book and offset, so it
+     continues seamlessly into the static right half. No border on the spine side. */
+  .menu-leaf-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    backface-visibility: hidden;
+    border: 1.5px solid transparent;
+    background: var(--leather);
+    background-color: var(--cover-deep);
+    background-size: 1424.38px 1010.66px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 220, 190, 0.3),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .menu-leaf-face.is-front {
+    border-right-width: 0;
+    border-radius: 6px 0 0 6px;
+    background-position: 0 0;
+  }
+
+  .menu-leaf-face.is-back {
+    transform: rotateY(180deg);
+    border-left-width: 0;
+    border-radius: 0 6px 6px 0;
+    background-position: -712.19px 0;
+  }
+
+  /* The left page inside the board sits at book-local (16,16): minus the 1.5px border. */
+  .leaf-page {
+    left: 14.5px;
+    top: 14.5px;
+  }
+
+  .menu-leaf-shade {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .menu-leaf-shade.is-front {
+    background: linear-gradient(to right, rgba(20, 18, 16, 0) 30%, rgba(20, 18, 16, 0.5));
+  }
+
+  .menu-leaf-shade.is-back {
+    background: linear-gradient(to left, rgba(20, 18, 16, 0) 30%, rgba(20, 18, 16, 0.5));
+  }
+
+  /* Closed book's front cover: brass foil logo and caption (book-local centre of the right
+     half ≈ x 356 on this face), in the bar rail's brass with a slight foil highlight. */
+  .front-cover-art {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    color: var(--brass);
+    text-shadow:
+      0 1px 0 rgba(255, 232, 170, 0.28),
+      0 -1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .foil-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    font-weight: 900;
+    font-size: 64px;
+    letter-spacing: -3.8px;
+    line-height: 1;
+  }
+
+  .foil-square {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(160deg, #e2c27a, var(--brass) 45%, #8f7230);
+    box-shadow:
+      0 1px 0 rgba(255, 232, 170, 0.28),
+      0 -1px 0 rgba(0, 0, 0, 0.45);
+  }
+
+  .foil-caption {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 6px;
+  }
+
+  /* While the board is in play, it stands in for the left half of the static book. */
+  :global(html.counter-arriving) .menu-leaf,
+  :global(html.counter-leaving) .menu-leaf {
+    display: block;
+  }
+
+  :global(html.counter-arriving) [data-page='left'],
+  :global(html.counter-leaving) [data-page='left'] {
+    visibility: hidden;
+  }
+
+  :global(html.counter-arriving) .cover,
+  :global(html.counter-leaving) .cover {
+    clip-path: inset(-200px -200px -200px 712.19px);
+  }
+
+  /* Opening (arrival): closed → open, after the camera has mostly tilted down. */
+  :global(html.counter-arriving) .menu-leaf {
+    animation: board-open 1000ms cubic-bezier(0.45, 0.05, 0.3, 1) 900ms both;
+  }
+
+  :global(html.counter-arriving) .menu-leaf-shade.is-front {
+    animation: shade-fade-out 1000ms ease-in 900ms both;
+  }
+
+  :global(html.counter-arriving) .menu-leaf-shade.is-back {
+    animation: shade-fade-in 1000ms ease-out 900ms both;
+  }
+
+  /* Closing (leaving for the bar): open → closed, after a 130 ms still pre-roll (the board
+     appears identical to the open book, so the set-up hitch is invisible). */
+  :global(html.counter-leaving) .menu-leaf {
+    animation: board-close 750ms cubic-bezier(0.45, 0.05, 0.3, 1) 130ms both;
+  }
+
+  :global(html.counter-leaving) .menu-leaf-shade.is-front {
+    animation: shade-fade-in 750ms ease-out 130ms both;
+  }
+
+  :global(html.counter-leaving) .menu-leaf-shade.is-back {
+    animation: shade-fade-out 750ms ease-in 130ms both;
+  }
+
+  :global(html.counter-hold) .menu-leaf,
+  :global(html.counter-hold) .menu-leaf-shade {
+    animation-play-state: paused;
+  }
+
+  @keyframes board-open {
+    from {
+      transform: rotateY(180deg);
+    }
+    to {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes board-close {
+    from {
+      transform: rotateY(0deg);
+    }
+    to {
+      transform: rotateY(180deg);
+    }
+  }
+
+  @keyframes shade-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shade-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   /* ---- The turning leaf (built by the script) ---- */

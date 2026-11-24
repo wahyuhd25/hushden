@@ -293,8 +293,11 @@ const backdropCss = `linear-gradient(to bottom, ${backdrop
     // A timer, not a requestAnimationFrame loop: a rAF loop asks the main thread for a frame on
     // every vsync, which forces the compositor to wait for it — measured at ~80% dropped frames
     // during the zoomed arrival. The mosaic also holds still while the page is arriving or hidden.
+    // Hold still during page transitions (the scene is frozen or moving as a whole).
+    const transitionClasses = ['arriving', 'leaving', 'to-counter', 'from-counter'];
     window.setInterval(() => {
-      if (document.hidden || document.documentElement.classList.contains('arriving')) return;
+      const root = document.documentElement.classList;
+      if (document.hidden || transitionClasses.some((c) => root.contains(c))) return;
       draw(randomOffset(), randomOffset());
     }, TICK_MS);
   }

@@ -1,0 +1,44 @@
+---
+/**
+ * Pre-paint half of CounterCamera: put it BEFORE the <Stage> so it runs before any of the
+ * scene is parsed. If the bar's push-in set `flag`, start black with the camera tilted
+ * (html.counter-arriving) and hold that frame until the page has loaded (max 600 ms).
+ */
+interface Props {
+  /** sessionStorage key that makes this page play its arrival. */
+  flag: string;
+  /** How long the arrival classes stay on (ms) — at least the page's longest arrival animation. */
+  arrivalMs: number;
+  /** sessionStorage keys to clear on arrival (fresh state when coming from the bar). */
+  clearKeys?: string[];
+}
+
+const { flag, arrivalMs, clearKeys = [] } = Astro.props;
+---
+
+<script is:inline define:vars={{ flag, arrivalMs, clearKeys }}>
+  try {
+    if (sessionStorage.getItem(flag) === '1') {
+      sessionStorage.removeItem(flag);
+      clearKeys.forEach((k) => sessionStorage.removeItem(k));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const root = document.documentElement;
+        root.classList.add('counter-arriving', 'counter-hold');
+        let released = false;
+        const release = () => {
+          if (released) return;
+          released = true;
+          // Two frames: the first frame after load rasterises (and decodes) the scene while
+          // it is still black, so the tilt doesn't start on that work (measured: 23–34% → 19–21%
+          // dropped frames over the bar → order hand-off).
+          requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('counter-hold')));
+          setTimeout(() => root.classList.remove('counter-arriving'), arrivalMs);
+        };
+        addEventListener('load', release, { once: true });
+        setTimeout(release, 600);
+      }
+    }
+  } catch {
+    /* storage unavailable: no arrival animation */
+  }
+</script>
