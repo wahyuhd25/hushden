@@ -1,0 +1,794 @@
+---
+/**
+ * The keeper's file on the worker (Figma frame "Biography"): an open manila folder on the
+ * counter. Left: the inside of the front cover — the personnel file with the photo, the
+ * fields, the rumours and the stamp. Right: the CV, a stack of sheets with index tabs.
+ *
+ * Bitmaps (assets/scene/rumour, rendered from biography.source.svg in Chrome at 1x/2x, AVIF
+ * 4:4:4 q80 + WebP q90): the inside of the front cover (paper, texture, photo, stamp, the fold's
+ * shading), its outside (for the closed folder), the back cover with the two loose sheets
+ * under the CV, and one CV sheet's paper. All text is live Inter, matched to the frame's
+ * outlined text (size, weight, letter-spacing fitted to its ink).
+ *
+ * Coordinates: everything inside .dossier is in the front cover's own frame — origin at its
+ * top-left corner (stage 269.719, 227.99), turned −0.8° like the frame. The CV sheets' origin
+ * is the top sheet's corner (stage 961.34, 254.33) = (691.19, 35.99) in that frame.
+ *
+ * The front cover is hinged at the spine (its right edge): rotateY(180deg) = closed (the
+ * page's arrival/leaving animations use it; at rest it lies open, untransformed).
+ * Sheets: NEXT SHEET slides the top sheet out to the right and back in under the stack;
+ * PREV and the tabs pull a sheet out from under the stack and lay it on top.
+ * The outside of the front cover is drawn as wide as the back cover (the frame's front cover is
+ * narrower), so the closed file covers the papers.
+ */
+import { CV, PERSONNEL } from '../../lib/dossier';
+import left1xAvif from '../../assets/scene/rumour/folder-left@1x.avif';
+import left2xAvif from '../../assets/scene/rumour/folder-left@2x.avif';
+import left1xWebp from '../../assets/scene/rumour/folder-left@1x.webp';
+import front1xAvif from '../../assets/scene/rumour/folder-front@1x.avif';
+import front2xAvif from '../../assets/scene/rumour/folder-front@2x.avif';
+import front1xWebp from '../../assets/scene/rumour/folder-front@1x.webp';
+import back1xAvif from '../../assets/scene/rumour/folder-back@1x.avif';
+import back2xAvif from '../../assets/scene/rumour/folder-back@2x.avif';
+import back1xWebp from '../../assets/scene/rumour/folder-back@1x.webp';
+import sheet1xAvif from '../../assets/scene/rumour/sheet@1x.avif';
+import sheet2xAvif from '../../assets/scene/rumour/sheet@2x.avif';
+import sheet1xWebp from '../../assets/scene/rumour/sheet@1x.webp';
+
+const imageSet = (webp: string, avif1x: string, avif2x: string) =>
+  [
+    `background-image:url(${webp})`,
+    `background-image:image-set(url(${avif1x}) type("image/avif") 1x, url(${avif2x}) type("image/avif") 2x, url(${webp}) type("image/webp") 1x)`,
+  ].join(';');
+const leftBg = imageSet(left1xWebp.src, left1xAvif.src, left2xAvif.src);
+const frontBg = imageSet(front1xWebp.src, front1xAvif.src, front2xAvif.src);
+const backBg = imageSet(back1xWebp.src, back1xAvif.src, back2xAvif.src);
+const sheetBg = imageSet(sheet1xWebp.src, sheet1xAvif.src, sheet2xAvif.src);
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = CV.sheets.length;
+/** Index tab positions along the sheets' top edge (frame). */
+const TAB_LEFT = [28.8, 196.8, 348];
+---
+
+<div class="dossier" data-dossier>
+  <div class="folder-back" style={backBg} aria-hidden="true"></div>
+
+  <!-- The CV: one sheet per tab, stacked; the first is on top. -->
+  <div class="sheets" data-sheets>
+    {
+      CV.sheets.map((sheet, i) => (
+        <article
+          class:list={['sheet', { 'is-top': i === 0 }]}
+          data-sheet={i}
+          style={`z-index:${total - i}`}
+          aria-label={`Curriculum vitae, sheet ${pad(i + 1)} of ${pad(total)}: ${sheet.tab}`}
+        >
+          <div class="sheet-paper" style={sheetBg} aria-hidden="true" />
+          <button
+            class="sheet-tab"
+            type="button"
+            style={`left:${TAB_LEFT[i] ?? TAB_LEFT[0] + i * 160}px`}
+            data-tab={i}
+            aria-current={i === 0 ? 'true' : 'false'}
+          >
+            <span class="tab-n">{pad(i + 1)}</span>
+            <span class="tab-label">{sheet.tab.toUpperCase()}</span>
+          </button>
+          <div class="sheet-content" data-sheet-content inert={i !== 0}>
+            <div class="redact" aria-label="Name redacted" role="img" />
+            <p class="cv-label">CURRICULUM VITAE</p>
+            <h2 class="role">{CV.role}</h2>
+            <p class="contact">{CV.contact}</p>
+            <div class="flow">
+              <h3 class="sec">{sheet.intro.heading.toUpperCase()}</h3>
+              <p class="intro">{sheet.intro.text}</p>
+              <div class="sec-row">
+                <h3 class="sec">{sheet.tab.toUpperCase()}</h3>
+                <span class="count">
+                  {sheet.entries.length} {sheet.entries.length === 1 ? 'ENTRY' : 'ENTRIES'}
+                </span>
+              </div>
+              {sheet.entries.map((e) => (
+                <section class="entry">
+                  <h4 class="entry-title">{e.title}</h4>
+                  <span class="entry-when">{e.when}</span>
+                  <p class="entry-meta">{e.meta}</p>
+                  <ul class="entry-points">
+                    {e.points.map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            <div class="foot">
+              <span class="sheet-no">
+                SHEET {pad(i + 1)} / {pad(total)}
+              </span>
+              <button class="btn btn-prev" type="button" data-sheet-prev>
+                PREV
+              </button>
+              <button class="btn btn-next" type="button" data-sheet-next>
+                NEXT SHEET
+              </button>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  <!-- The front cover, hinged at the spine. -->
+  <div class="cover" data-cover>
+    <div class="cover-face is-inside">
+      <div class="cover-art" style={leftBg} aria-hidden="true"></div>
+      <span class="file-label" aria-hidden="true">{PERSONNEL.fileLabel}</span>
+      <h2 class="pf">PERSONNEL FILE</h2>
+      <span class="file-no">{PERSONNEL.number}</span>
+      <dl class="fields">
+        {
+          PERSONNEL.fields.map((f, i) => (
+            <div class="field" style={`top:${102 + i * 61.9}px`}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+        <div class="field is-status" style={`top:${102 + PERSONNEL.fields.length * 61.9}px`}>
+          <dt>{PERSONNEL.status.label}</dt>
+          <dd><span class="status-dot" aria-hidden="true"></span>{PERSONNEL.status.value}</dd>
+        </div>
+      </dl>
+      <h3 class="rum">RUMOURS ON FILE</h3>
+      <span class="unc">UNCONFIRMED</span>
+      <ol class="rumours">
+        {
+          PERSONNEL.rumours.map((r, i) => (
+            <li style={`top:${495 + i * 35.5}px`}>
+              <span class="rumour-n" aria-hidden="true">{pad(i + 1)}</span>
+              {r}
+            </li>
+          ))
+        }
+      </ol>
+      <div class="cover-shade is-inside"></div>
+    </div>
+    <div class="cover-face is-outside" aria-hidden="true">
+      <div class="cover-art is-outside" style={frontBg}></div>
+      <span class="file-label is-outside">{PERSONNEL.fileLabel}</span>
+      <div class="cover-shade is-outside"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .dossier {
+    position: absolute;
+    left: 269.719px;
+    top: 227.99px;
+    width: 643.15px;
+    height: 909.7px;
+    transform: rotate(-0.8deg);
+    transform-origin: 0 0;
+    perspective: 2600px;
+    perspective-origin: 643.15px 45%;
+    color: #141210;
+    line-height: 1;
+  }
+
+  .folder-back,
+  .sheet-paper,
+  .cover-art {
+    position: absolute;
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  .folder-back {
+    left: 560px;
+    top: -70px;
+    width: 920px;
+    height: 1110px;
+    background-size: 920px 1110px;
+  }
+
+  /* ---- CV sheets (sheet frame: origin = the sheet's top-left corner) ---- */
+  /* Its own stacking context: the sheets' z-indexes (their order in the stack) must not lift
+     them above the front cover when it is closed over them. */
+  .sheets {
+    position: absolute;
+    left: 691.19px;
+    top: 35.99px;
+    isolation: isolate;
+  }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 633.6px;
+    height: 885.6px;
+    transform-origin: 50% 50%;
+  }
+
+  .sheet-paper {
+    left: -40px;
+    top: -40px;
+    width: 714px;
+    height: 1000px;
+    background-size: 714px 1000px;
+  }
+
+  /* Exactly under the top sheet: only their tabs show (their shadows would stack). */
+  .sheet:not(.is-top) .sheet-paper {
+    visibility: hidden;
+  }
+
+  :global([data-sheets].is-shuffling) .sheet .sheet-paper {
+    visibility: visible;
+  }
+
+  .sheet-tab {
+    position: absolute;
+    top: -36px;
+    height: 38.4px;
+    padding: 0 18px 2.4px 16.7px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 4.8px 4.8px 0 0;
+    background: #d9d1c1;
+    color: #5c5246;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13.8px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translateY(2.4px);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .sheet.is-top .sheet-tab {
+    background: #f1ece1;
+    color: #141210;
+    transform: none;
+    cursor: default;
+  }
+
+  .sheet-tab:not([aria-current='true']):hover {
+    background: #e3dccd;
+  }
+
+  .sheet-tab:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  .tab-n {
+    color: #c81d15;
+    letter-spacing: 1.5px;
+  }
+
+  .tab-label {
+    letter-spacing: 1.15px;
+  }
+
+  .sheet-content {
+    position: absolute;
+    inset: 0;
+  }
+
+  .redact {
+    position: absolute;
+    left: 48px;
+    top: 43.18px;
+    width: 276px;
+    height: 36px;
+    background: #141210;
+  }
+
+  .cv-label,
+  .count {
+    font-weight: 500;
+    font-size: 13.1px;
+    letter-spacing: 0.83px;
+    color: #6b6258;
+  }
+
+  .cv-label {
+    position: absolute;
+    right: 46.8px;
+    top: 54.5px;
+  }
+
+  .role {
+    position: absolute;
+    left: 48px;
+    top: 95px;
+    font-weight: 900;
+    font-size: 25px;
+    letter-spacing: -0.76px;
+    line-height: 1;
+  }
+
+  .contact {
+    position: absolute;
+    left: 48px;
+    top: 132px;
+    font-weight: 500;
+    font-size: 11.9px;
+    letter-spacing: 1.375px;
+    color: #6b6258;
+  }
+
+  /* The sheet's body flows from the first section heading (frame y 199) down; the spacing
+     below reproduces the frame's line positions. */
+  .flow {
+    position: absolute;
+    left: 48px;
+    top: 199px;
+    width: 538px;
+  }
+
+  .sec {
+    font-weight: 800;
+    font-size: 13.1px;
+    letter-spacing: 1.75px;
+    line-height: 1;
+  }
+
+  .intro {
+    margin: 11.8px -8px 0 0; /* the frame's first line runs right up to the column's edge */
+    font-size: 14.3px;
+    letter-spacing: -0.07px;
+    line-height: 23.5px;
+    color: #3a342e;
+  }
+
+  .sec-row {
+    position: relative;
+    margin-top: 30.6px;
+  }
+
+  .count {
+    position: absolute;
+    right: -1.2px;
+    top: 0;
+  }
+
+  .entry {
+    position: relative;
+    margin-top: 29.6px;
+  }
+
+  .sec-row + .entry {
+    margin-top: 32.9px;
+  }
+
+  .entry-title {
+    margin: 0;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.15px;
+    line-height: 1;
+  }
+
+  .entry-when {
+    position: absolute;
+    right: -1.2px;
+    top: -0.7px;
+    font-weight: 800;
+    font-size: 14.8px;
+    letter-spacing: 0.15px;
+    color: #3a342e;
+  }
+
+  .entry-meta {
+    margin-top: 8.7px;
+    font-size: 15.2px;
+    letter-spacing: -0.45px;
+    color: #3a342e;
+  }
+
+  .entry-points {
+    list-style: none;
+    margin: 16.2px 0 0;
+    padding: 0;
+  }
+
+  .entry-points li {
+    position: relative;
+    padding-left: 19px;
+    font-size: 14.1px;
+    letter-spacing: 0;
+  }
+
+  .entry-points li + li {
+    margin-top: 12.9px;
+  }
+
+  .entry-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 5.5px;
+    width: 9.6px;
+    height: 1.8px;
+    background: #141210;
+  }
+
+  .foot {
+    position: absolute;
+    left: 48px;
+    top: 731.1px;
+    width: 537.6px;
+    height: 63.4px;
+    border-top: 1px solid #141210;
+  }
+
+  .sheet-no {
+    position: absolute;
+    left: 0;
+    top: 33.4px;
+    font-weight: 500;
+    font-size: 12.4px;
+    letter-spacing: 1.17px;
+    color: #6b6258;
+  }
+
+  .btn {
+    position: absolute;
+    top: 19.16px;
+    height: 43.19px;
+    display: grid;
+    place-items: center;
+    padding: 0 0 0 1.7px; /* the letter-spacing after the last letter */
+    border: 1px solid #141210;
+    background: transparent;
+    color: #141210;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13.4px;
+    letter-spacing: 1.7px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .btn-prev {
+    left: 314.79px;
+    width: 77.6px;
+  }
+
+  .btn-next {
+    left: 401.99px;
+    width: 135.6px;
+    border-color: #e2231a;
+    background: #e2231a;
+    color: #fff;
+  }
+
+  .btn-prev:hover {
+    background: #141210;
+    color: #f1ece1;
+  }
+
+  .btn-next:hover {
+    background: #c81d15;
+    border-color: #c81d15;
+  }
+
+  /* ---- Front cover ---- */
+  .cover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 643.15px;
+    height: 909.7px;
+    transform-origin: 100% 50%; /* the spine */
+    transform-style: preserve-3d;
+  }
+
+  .cover-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .cover-face.is-outside {
+    transform: rotateY(180deg);
+  }
+
+  .cover-art {
+    left: -80px;
+    top: -60px;
+    width: 810px;
+    height: 1090px;
+    background-size: 810px 1090px;
+  }
+
+  .file-label {
+    position: absolute;
+    left: 55px;
+    top: -23.5px;
+    font-weight: 800;
+    font-size: 13.1px;
+    letter-spacing: 1.66px;
+    white-space: nowrap;
+  }
+
+  /* The outside (seen only when closed) is as wide as the back cover and a little longer
+     than the papers, so the closed file holds them; the tab is at its outer edge. */
+  .cover-art.is-outside {
+    width: 885px;
+    height: 1120px;
+    background-size: 885px 1120px;
+  }
+
+  .file-label.is-outside {
+    left: 494px;
+  }
+
+  .pf,
+  .file-no {
+    position: absolute;
+    top: 45px;
+    font-weight: 800;
+    font-size: 13.6px;
+    letter-spacing: 1.4px;
+    line-height: 1;
+  }
+
+  .pf {
+    left: 47.5px;
+  }
+
+  .file-no {
+    right: 47.8px;
+  }
+
+  .fields {
+    margin: 0;
+  }
+
+  .field {
+    position: absolute;
+    left: 331px;
+  }
+
+  .field dt {
+    font-weight: 500;
+    font-size: 13.1px;
+    letter-spacing: 0.8px;
+    color: #6b6258;
+  }
+
+  .field dd {
+    margin: 7.9px 0 0;
+    font-weight: 800;
+    font-size: 16.8px;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 9.6px;
+    height: 9.6px;
+    margin: 0 9.9px 0 0.2px;
+    border-radius: 50%;
+    background: #e2231a;
+    vertical-align: 1.5px;
+  }
+
+  .rum,
+  .unc {
+    position: absolute;
+    top: 448.5px;
+    font-size: 13.1px;
+    line-height: 1;
+  }
+
+  .rum {
+    left: 47.5px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+  }
+
+  .unc {
+    right: 48px;
+    font-weight: 500;
+    letter-spacing: 0.85px;
+    color: #6b6258;
+  }
+
+  .rumours {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rumours li {
+    position: absolute;
+    left: 91px;
+    font-size: 15.3px;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+  }
+
+  .rumour-n {
+    position: absolute;
+    left: -43px;
+    top: -0.5px;
+    font-weight: 900;
+    font-size: 17.9px;
+    letter-spacing: -1px;
+    color: #c81d15;
+  }
+
+  /* Shading of the cover while it turns (dark towards the spine as it stands up). */
+  .cover-shade {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cover-shade.is-inside {
+    background: linear-gradient(to right, rgba(20, 18, 16, 0) 30%, rgba(20, 18, 16, 0.5));
+  }
+
+  .cover-shade.is-outside {
+    background: linear-gradient(to left, rgba(20, 18, 16, 0) 30%, rgba(20, 18, 16, 0.5));
+  }
+
+  /* ---- Bar ⇄ counter (html.counter-arriving / counter-leaving; see pages/about.astro) ---- */
+  :global(html.counter-arriving) .cover {
+    animation: cover-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1550ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-arriving) .cover-shade.is-inside {
+    animation: shade-out calc(700ms * var(--tempo, 1)) ease-in calc(1550ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-arriving) .cover-shade.is-outside {
+    animation: shade-in calc(700ms * var(--tempo, 1)) ease-out calc(1550ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-leaving) .cover {
+    animation: cover-close calc(500ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(60ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-leaving) .cover-shade.is-inside {
+    animation: shade-in calc(500ms * var(--tempo, 1)) ease-out calc(60ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-leaving) .cover-shade.is-outside {
+    animation: shade-out calc(500ms * var(--tempo, 1)) ease-in calc(60ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-hold) .cover,
+  :global(html.counter-hold) .cover-shade {
+    animation-play-state: paused;
+  }
+
+  @keyframes cover-open {
+    from {
+      transform: rotateY(180deg);
+    }
+    to {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes cover-close {
+    from {
+      transform: rotateY(0deg);
+    }
+    to {
+      transform: rotateY(180deg);
+    }
+  }
+
+  @keyframes shade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes shade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const stack = document.querySelector<HTMLElement>('[data-sheets]')!;
+  const sheets = [...stack.querySelectorAll<HTMLElement>('[data-sheet]')];
+
+  // Order of the stack, top first (sheet indexes).
+  let order = sheets.map((_, i) => i);
+  let busy = false;
+
+  // Out to the right of the stack, clear of it (sheet 633.6 wide), turned a little.
+  const OUT = 'translate(700px, 36px) rotate(4deg)';
+  const IN = 'translate(0px, 0px) rotate(0deg)';
+  const EASE = 'cubic-bezier(0.8, 0, 0.3, 1)'; // slow start, quick, soft landing
+
+  /** Which sheet is on top (its tab lit, its buttons usable): set as soon as a move starts. */
+  function applyTop(stackOrder: number[]) {
+    stackOrder.forEach((index, depth) => {
+      const sheet = sheets[index];
+      const top = depth === 0;
+      sheet.classList.toggle('is-top', top);
+      sheet.querySelector<HTMLElement>('[data-sheet-content]')!.inert = !top;
+      sheet.querySelector('[data-tab]')!.setAttribute('aria-current', top ? 'true' : 'false');
+    });
+  }
+
+  /** Stacking: changed only while the moving sheet is clear of the stack. */
+  function applyDepth(stackOrder: number[]) {
+    stackOrder.forEach((index, depth) => (sheets[index].style.zIndex = String(sheets.length - depth)));
+  }
+
+  async function slide(sheet: HTMLElement, from: string, to: string, duration: number) {
+    const a = sheet.animate([{ transform: from }, { transform: to }], { duration, easing: EASE, fill: 'forwards' });
+    await a.finished;
+    return a;
+  }
+
+  /** Move `index` to `depth` (0 = top, sheets.length − 1 = bottom) by sliding it out and back. */
+  async function move(index: number, depth: number, focus?: () => void) {
+    if (busy || order.indexOf(index) === depth) return;
+    const next = order.filter((i) => i !== index);
+    next.splice(depth, 0, index);
+    order = next;
+    applyTop(next);
+    if (reduceMotion.matches) {
+      applyDepth(next);
+      focus?.();
+      return;
+    }
+    busy = true;
+    stack.classList.add('is-shuffling');
+    const sheet = sheets[index];
+    const out = await slide(sheet, IN, OUT, 380);
+    applyDepth(next); // clear of the stack: change its place in it
+    const back = await slide(sheet, OUT, IN, 440);
+    out.cancel();
+    back.cancel();
+    stack.classList.remove('is-shuffling');
+    busy = false;
+    focus?.();
+  }
+
+  const last = sheets.length - 1;
+  stack.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => move(Number(tab.dataset.tab), 0));
+  });
+  const focusTop = (selector: string) => () =>
+    sheets[order[0]].querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  stack.querySelectorAll<HTMLButtonElement>('[data-sheet-next]').forEach((b) => {
+    b.addEventListener('click', () => move(order[0], last, focusTop('[data-sheet-next]')));
+  });
+  stack.querySelectorAll<HTMLButtonElement>('[data-sheet-prev]').forEach((b) => {
+    b.addEventListener('click', () => move(order[last], 0, focusTop('[data-sheet-prev]')));
+  });
+</script>

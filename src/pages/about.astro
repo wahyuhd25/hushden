@@ -1,110 +1,519 @@
 ---
-import Backroom from '../layouts/Backroom.astro';
+/**
+ * "Wanna hear some rumour?" — the keeper's file on the worker (bar choice 03).
+ * From the Figma frame "Biography": an open manila folder on the counter — the personnel file
+ * with the rumours on the left, the CV sheets on the right (components/rumour/Dossier.astro,
+ * content in lib/dossier.ts).
+ *
+ * The counter is the order page's (same art in the frame: CounterOrder, ORDER_TABLE_EDGE), lit
+ * by the same lamp light as the menu and the order pages.
+ *
+ * Arriving from the bar (RUMOUR_FLAG), the table top grows up out of the dark and the lamp
+ * flickers on (CounterCamera); then the keeper's hand slides the closed file onto it, lets go,
+ * and the cover swings open. "Back to the bar" closes it, the hand takes it away, the lamp goes
+ * out and the table sinks back down.
+ */
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import Logo from '../components/Logo.astro';
+import CounterArrival from '../components/scene/CounterArrival.astro';
+import CounterCamera from '../components/scene/CounterCamera.astro';
+import CounterOrder from '../components/scene/CounterOrder.astro';
+import Dossier from '../components/rumour/Dossier.astro';
+import { ORDER_TABLE_EDGE, RUMOUR_FLAG, TEMPO } from '../lib/scene';
+import hand1xAvif from '../assets/scene/menu/hand@1x.avif';
+import hand2xAvif from '../assets/scene/menu/hand@2x.avif';
+import hand1xWebp from '../assets/scene/menu/hand@1x.webp';
+import tailBubble from '../assets/scene/bar/tail-bubble.svg';
+import tailChoice from '../assets/scene/bar/tail-choice.svg';
 
-// TODO: replace with your real story.
-const rumours = [
-  'Placeholder — rumour #1 tentang sang keeper (latar belakang Anda).',
-  'Placeholder — rumour #2 (tools / gaya desain favorit).',
-  'Placeholder — rumour #3 (fakta unik tentang Anda).',
-];
+const handBg = [
+  `background-image:url(${hand1xWebp.src})`,
+  `background-image:image-set(url(${hand1xAvif.src}) type("image/avif") 1x, url(${hand2xAvif.src}) type("image/avif") 2x, url(${hand1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
 ---
 
-<Backroom
-  title="TAVERNE. — Rumours about the keeper"
-  description="About M. Wahyu Hidayat."
-  eyebrow="RUMOURS ABOUT THE KEEPER"
-  heading="About me"
+<Base
+  title="TAVERNE. — Rumours about the worker"
+  description="About M. Wahyu Hidayat: the keeper's file — rumours, experience, projects and skills."
 >
-  <p class="lede" slot="intro">
-    They say the keeper's name is <strong>M. Wahyu Hidayat</strong>. Placeholder — tulis
-    perkenalan singkat di sini.
-  </p>
+  <CounterArrival flag={RUMOUR_FLAG} arrivalMs={2500} />
+  <!-- Before first paint: the conversation's bubbles wait for the script below (with reduced
+       motion its pops are instant — global.css — but the lines still come one after another). -->
+  <script is:inline>
+    document.documentElement.classList.add('talk-pending');
+  </script>
+  <link rel="prefetch" href="/bar/" />
+  <Stage label="The keeper's file on the worker" background="#0b0a09">
+    <header class="header counter-header" slot="hud" style={`--header-delay:${1950 * TEMPO}ms`}>
+      <Logo tone="bone" />
+      <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
+    </header>
 
-  <ol class="rumours">
-    {
-      rumours.map((r, i) => (
-        <li>
-          <span class="tile">{String(i + 1).padStart(2, '0')}</span>
-          <p>{r}</p>
-        </li>
-      ))
-    }
-  </ol>
-</Backroom>
+    <!-- Timeline in the styles below. Leaving: the lamp goes out at 1100 ms. -->
+    <CounterCamera leaveDelay={1100} tableEdge={ORDER_TABLE_EDGE}>
+      <CounterOrder part="wall" slot="backdrop" />
+      <CounterOrder part="surface" />
+      <!-- The counter art's warm glow (as on the order page), so the lamp can come on. -->
+      <div class="table-glow counter-light" aria-hidden="true"></div>
+      <div class="dossier-slide">
+        <Dossier />
+      </div>
+      <!-- The keeper's hand (under the lamp light, so it is lit where it is). -->
+      <div class="hand" style={handBg} aria-hidden="true"></div>
+
+      <!-- Lamp light: the menu and order pages' pool of light (multiply, 72%). -->
+      <div class="light-multiply counter-light" slot="overlay" aria-hidden="true"></div>
+
+      <!-- A word over the counter, on the back wall above the file (above the lamp light:
+           unlit, like the bar's bubbles). The guest (you, this side of the counter: the bar's
+           choice-card style, tail down at you) starts on a rumour; the keeper (across the
+           counter: the bar's bubble, tail up at him) cuts in. -->
+      <div class="talk" slot="overlay">
+        <div class="talk-row">
+          <div class="bubble guest-bubble" data-talk="guest">
+            <p class="who">YOU</p>
+            <p class="said">I think I've seen this guy—</p>
+            <img class="tail" src={tailChoice.src} width={tailChoice.width} height={tailChoice.height} alt="" />
+          </div>
+          <div class="bubble keeper-bubble" data-talk="keeper">
+            <p class="who">THE KEEPER</p>
+            <p class="whisper">Shhh<em>...</em></p>
+            <img class="tail" src={tailBubble.src} width={tailBubble.width} height={tailBubble.height} alt="" />
+          </div>
+          <div class="bubble guest-bubble" data-talk="reply">
+            <p class="who">YOU</p>
+            <p class="said">Fair enough, my bad...</p>
+            <img class="tail" src={tailChoice.src} width={tailChoice.width} height={tailChoice.height} alt="" />
+            <!-- Sweat drop (the manga kind), on the middle of the card's right edge. -->
+            <svg class="sweat" viewBox="-2 -2 24 32" width="24" height="32" aria-hidden="true">
+              <path
+                d="M10 0C10 0 0 12.6 0 18a10 10 0 0 0 20 0C20 12.6 10 0 10 0Z"
+                fill="#a9dbf7"
+                stroke="#0b0a09"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              />
+              <ellipse cx="6.4" cy="18.6" rx="2" ry="3.6" fill="#fff" opacity="0.85" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </CounterCamera>
+  </Stage>
+</Base>
 
 <style>
-  .lede {
-    margin-top: 24px;
-    max-width: 620px;
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--stone-400);
+  /* ---- Serving the file (html.counter-arriving / html.counter-leaving) ----
+     Arriving (from the hold release; CounterCamera: field dims 0–200, table up 120–600,
+     the lamp flickers on 600–1000):
+       900–1450   the hand slides the closed file in from the top right
+       1550–1900  the hand lets go and leaves
+       1550–2250  the cover swings open (Dossier); 1950 header
+       then the conversation (script below)
+     Leaving (from the click):
+       60–560     the cover closes (Dossier)
+       400–750    the hand comes for the file; 750–1150 takes it away
+       1100–      lamp out, table down, field back (CounterCamera)
+     The hand pivots on its fingertips (art point 1282.87, 211.97), at 1.2x as on the other
+     counter pages; at rest they are on the closed cover's top-right corner. All × --tempo. */
+  .dossier-slide {
+    position: absolute;
+    inset: 0;
   }
 
-  .lede strong {
-    color: var(--bone);
+  .hand {
+    position: absolute;
+    left: 1160px;
+    top: -470px;
+    width: 529px;
+    height: 927px;
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+    transform-origin: 122.87px 681.97px;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  .rumours {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 20px;
-    max-width: 760px;
+  :global(html.counter-arriving) .hand,
+  :global(html.counter-leaving) .hand {
+    visibility: visible;
   }
 
-  .rumours li {
-    position: relative;
+  :global(html.counter-arriving) .dossier-slide {
+    animation: file-in calc(1450ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-arriving) .hand {
+    animation: hand-in calc(1900ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-leaving) .hand {
+    animation: hand-out calc(1150ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-leaving) .dossier-slide {
+    animation: file-out calc(1150ms * var(--tempo, 1)) both;
+  }
+
+  :global(html.counter-hold) .dossier-slide,
+  :global(html.counter-hold) .hand {
+    animation-play-state: paused;
+  }
+
+  /* file: off to the top right (700, −1450); hand at rest: translate(257px, 10px). */
+  @keyframes file-in {
+    0%,
+    62.07% {
+      transform: translate(700px, -1450px);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes hand-in {
+    0%,
+    47.37% {
+      transform: translate(700px, -1450px) translate(257px, 10px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    76.32%,
+    81.58% {
+      transform: translate(0px, 0px) translate(257px, 10px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(520px, -560px) translate(257px, 10px) scale(1.2, 1.2);
+    }
+  }
+
+  @keyframes hand-out {
+    0%,
+    34.78% {
+      transform: translate(520px, -560px) translate(257px, 10px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    65.22% {
+      transform: translate(0px, 0px) translate(257px, 10px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(700px, -1450px) translate(257px, 10px) scale(1.2, 1.2);
+    }
+  }
+
+  @keyframes file-out {
+    0%,
+    65.22% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(700px, -1450px);
+    }
+  }
+
+  /* ---- The conversation over the counter ----
+     Three bubbles in a row on the back wall above the file, left to right as they are said,
+     and they stay (the whole exchange can be read): the guest starts on a rumour, the keeper
+     cuts in, the guest takes it back with a sweat drop. Guest: bar.astro's choice card (bone,
+     ink, 800 weight). Keeper: bar.astro's bubble (ink, bone border, 900 weight). Tails: the
+     bar's, turned — the guest's down (towards you), the keeper's up (towards him, across the
+     counter). Played by the script below. */
+  .talk {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Laid out from the start (the later bubbles are only transparent), so nothing moves when
+     they come in; centred on the stage. */
+  .talk-row {
+    position: absolute;
+    left: 960px;
+    top: 30px;
     display: flex;
     align-items: center;
-    gap: 19.2px;
-    padding: 16.8px 21.6px 16.8px 19.2px;
-    background: var(--bone);
-    color: var(--ink-text);
+    gap: 46px;
+    transform: translateX(-50%);
+  }
+
+  .bubble {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     filter: drop-shadow(0 21.6px 24px rgba(0, 0, 0, 0.5));
   }
 
-  /* Speech-bubble tail, as on the bar's choice cards */
-  .rumours li::before {
-    content: '';
+  .who {
+    font-weight: 800;
+    font-size: 14.4px;
+    letter-spacing: 2.304px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tail {
     position: absolute;
-    left: -16.8px;
-    top: calc(50% - 14.4px);
-    border-style: solid;
-    border-width: 14.4px 16.8px 14.4px 0;
-    border-color: transparent var(--bone) transparent transparent;
+    width: 16.8px;
+    height: 28.8px;
   }
 
-  .rumours li:nth-child(2) {
-    margin-left: 33.6px;
+  .guest-bubble {
+    gap: 7.2px;
+    padding: 15.6px 21.6px 16.8px 19.2px;
+    background: var(--bone);
+    color: var(--ink-text);
+    transform-origin: 30% 100%;
   }
 
-  .rumours li:nth-child(3) {
-    margin-left: 67.2px;
+  .guest-bubble .who {
+    color: rgba(17, 17, 17, 0.55);
   }
 
-  .tile {
-    flex-shrink: 0;
-    width: 45.6px;
-    height: 45.6px;
-    display: grid;
-    place-items: center;
-    background: var(--red);
-    color: #fff;
+  .said {
+    font-weight: 800;
+    font-size: 21.6px;
+    line-height: 1.1;
+    letter-spacing: -0.864px;
+    white-space: nowrap;
+  }
+
+  /* tail-choice points left: turned to point down, under the left part of the card */
+  .guest-bubble .tail {
+    left: 40px;
+    bottom: -22.8px;
+    transform: rotate(-90deg);
+  }
+
+  .keeper-bubble {
+    gap: 9.6px;
+    align-items: center;
+    padding: 20.4px 26.4px 22.8px;
+    background: var(--ink-850);
+    border: 2.4px solid var(--bone);
+    transform-origin: 50% 0;
+  }
+
+  .keeper-bubble .who {
+    color: var(--stone-300);
+  }
+
+  .whisper {
     font-weight: 900;
-    font-size: 16.8px;
+    font-size: 45.6px;
+    line-height: 0.95;
+    letter-spacing: -2.736px;
+    color: var(--bone);
+    white-space: nowrap;
   }
 
-  .rumours p {
-    font-weight: 500;
-    font-size: 17px;
-    line-height: 1.45;
+  .whisper em {
+    font-style: normal;
+    color: var(--red);
   }
 
-  @media (max-width: 600px) {
-    .rumours li:nth-child(n) {
-      margin-left: 16.8px;
+  /* tail-bubble points right: turned to point up, centred on the top edge (over the border) */
+  .keeper-bubble .tail {
+    left: calc(50% - 8.4px);
+    top: -24.2px;
+    transform: rotate(-90deg);
+  }
+
+  /* Straight up, outlined in the stage's dark; it comes to rest with its middle exactly on
+     the middle of the card's right edge. */
+  .sweat {
+    position: absolute;
+    left: calc(100% - 14.4px);
+    top: calc(50% - 19.2px);
+    width: 28.8px;
+    height: 38.4px;
+    transform-origin: 50% 30%;
+  }
+
+  :global(html.talk-pending) .bubble:not(.is-said) {
+    opacity: 0;
+  }
+
+  :global(html.talk-pending) .guest-bubble.is-said {
+    animation: say-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(html.talk-pending) .keeper-bubble.is-said {
+    animation: say-down 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(html.talk-pending) .guest-bubble.is-said.is-hushed {
+    animation: flinch 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  :global(html.talk-pending) .is-said .sweat {
+    animation: sweat-slide 1400ms cubic-bezier(0.45, 0, 0.55, 1) 200ms both;
+  }
+
+  :global(html.counter-leaving) .talk {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* from the guest's side (below) */
+  @keyframes say-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
+
+  /* from the keeper's side (above), a little sharper */
+  @keyframes say-down {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* cut off: a small start back, then it settles */
+  @keyframes flinch {
+    0% {
+      transform: none;
+    }
+    30% {
+      transform: translate(-6px, 4px) rotate(-1.5deg) scale(0.97);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  /* the drop wells up a little above the middle of the edge, then slides slowly down to it */
+  @keyframes sweat-slide {
+    0% {
+      opacity: 0;
+      transform: translateY(-26px) scale(0.4);
+    }
+    18% {
+      opacity: 1;
+      transform: translateY(-26px) scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Order paint5 (the Biography frame's counter is the same): centre (921.6, 604.8),
+     radii 960×712.8, + the −5760/−3240 offset. */
+  .table-glow,
+  .light-multiply {
+    position: absolute;
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    pointer-events: none;
+  }
+
+  .table-glow {
+    background: radial-gradient(
+      960px 712.8px at 6681.6px 3844.8px,
+      rgba(255, 214, 150, 0.24) 0%,
+      rgba(255, 200, 120, 0.07) 48%,
+      rgba(255, 200, 120, 0) 76%
+    );
+  }
+
+  /* Same as /work's .lamplight and /commission's: centre (1113.59, 588.01), radii
+     844.79×695.99, + the −5760/−3240 offset; multiply at 72%. */
+  .light-multiply {
+    background: radial-gradient(
+      844.79px 695.99px at 6873.59px 3828.01px,
+      #fff6ea 0%,
+      #f2e4cf 30%,
+      #b9a893 62%,
+      #6e6153 100%
+    );
+    mix-blend-mode: multiply;
+    opacity: 0.72;
+    --light-max: 0.72; /* resting opacity, for the lamp flicker (CounterCamera) */
+  }
+
+  /* Header (pinned by the Stage's hud layer), as on the other counter pages. */
+  .header {
+    width: 100%;
+    padding: 43.7px 125.333px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .back-to-bar {
+    width: 200.2px;
+    height: 51.8px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(238, 234, 226, 0.5);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: 0.86px;
+    line-height: 1;
+    color: var(--bone);
+    white-space: nowrap;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .back-to-bar:hover {
+    background: var(--bone);
+    color: var(--ink-text);
+  }
 </style>
+
+<script>
+  // The conversation: the guest starts on a rumour once the file lies open (from the bar: after
+  // the cover has opened; otherwise shortly after load), the keeper cuts in, the guest takes it
+  // back. The bubbles stay, side by side.
+  import { TEMPO } from '../lib/scene';
+
+  const root = document.documentElement;
+  const guest = document.querySelector<HTMLElement>('[data-talk="guest"]')!;
+  const keeper = document.querySelector<HTMLElement>('[data-talk="keeper"]')!;
+  const reply = document.querySelector<HTMLElement>('[data-talk="reply"]')!;
+
+  function talk() {
+    guest.classList.add('is-said');
+    window.setTimeout(() => {
+      keeper.classList.add('is-said');
+      guest.classList.add('is-hushed'); // flinches
+    }, 1100);
+    window.setTimeout(() => reply.classList.add('is-said'), 2400);
+  }
+
+  if (root.classList.contains('counter-arriving')) {
+    // The cover is open 2250 ms (× TEMPO) after the hold is released (CounterCamera).
+    const go = () => window.setTimeout(talk, 2350 * TEMPO);
+    if (!root.classList.contains('counter-hold')) go();
+    else {
+      const watch = new MutationObserver(() => {
+        if (root.classList.contains('counter-hold')) return;
+        watch.disconnect();
+        go();
+      });
+      watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+  } else {
+    const go = () => window.setTimeout(talk, 600);
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  }
+</script>

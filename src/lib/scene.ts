@@ -87,7 +87,7 @@ export const EXIT_FLAG = 'taverne:exit';
 export const LEAVE_NAVIGATE_MS = 600;
 
 /**
- * Bar ⇄ counter-top pages (the menu book, the order waiver). A bar choice unfolds the bar's
+ * Bar ⇄ counter-top pages (the menu book, the order waiver, the keeper's file). A bar choice unfolds the bar's
  * thin counter-top strip into a flat field of its own colour (var(--counter-top)) that fills
  * the window while the rest of the bar fades out; the counter page starts on that same field
  * (CounterCamera's .handoff), which dims to the room's dark (#080706); the table top grows up from the
@@ -96,11 +96,12 @@ export const LEAVE_NAVIGATE_MS = 600;
  * the bar" plays it in reverse: the things are taken away, the lamp goes out, the table sinks,
  * the field returns, and the bar folds the field back into the strip.
  *
- * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG); the way back always
+ * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG, RUMOUR_FLAG); the way back always
  * sets BAR_FROM_COUNTER_FLAG.
  */
 export const MENU_FLAG = 'taverne:menu';
 export const ORDER_FLAG = 'taverne:order';
+export const RUMOUR_FLAG = 'taverne:rumour';
 export const BAR_FROM_COUNTER_FLAG = 'taverne:from-counter';
 /**
  * Tempo of the whole bar ⇄ counter transition: every duration and delay below, and in the
