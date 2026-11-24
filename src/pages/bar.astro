@@ -28,6 +28,7 @@ import {
   BAR_FROM_COUNTER_FLAG,
   MENU_FLAG,
   ORDER_FLAG,
+  RUMOUR_FLAG,
   STRIP_LINE,
   STRIP_HALF,
 } from '../lib/scene';
@@ -122,7 +123,8 @@ const choices = [
     n: '03',
     title: 'Wanna hear some rumour?',
     sub: 'Gossip about the keeper — about me',
-    href: '/about',
+    href: '/about/',
+    toCounter: RUMOUR_FLAG, // same camera move, then the keeper slides the file over
     left: 1191.6,
     top: 508.8 - LIFT,
   },
@@ -928,7 +930,7 @@ const breathVars = [
     }
   }
 
-  /* ---- To a counter page (html.to-counter: choice 01 menu book, choice 02 order waiver) ----
+  /* ---- To a counter page (html.to-counter: choice 01 menu book, choice 02 order waiver, choice 03 the file) ----
      The counter-top strip unfolds into the counter page: the bar fades to near-black while
      the strip (.unfold, in the strip's own colour) grows about its line until it fills the
      window. The counter page starts on that same flat field and its table grows up out of it, so the
@@ -1038,7 +1040,7 @@ const breathVars = [
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Choices 01/02: unfold the counter-top strip into a flat field, then open the counter page,
+  // Choices 01–03: unfold the counter-top strip into a flat field, then open the counter page,
   // whose table grows up out of that field (CounterCamera.astro). data-to-counter = its flag.
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-counter]').forEach((link) => {
     link.addEventListener('click', (event) => {
