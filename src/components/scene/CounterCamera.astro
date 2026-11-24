@@ -1,6 +1,6 @@
 ---
 /**
- * The camera over the counter top, for the counter pages (/work).
+ * The camera over the counter top, shared by the counter pages (/work, /commission).
  *
  * Arriving from the bar (CounterArrival.astro, placed before the Stage), the camera tilts
  * down from a view across the table to the top-down view while the dark lifts. Links marked
@@ -14,7 +14,8 @@
  * leaving.
  *
  * Slots: default = everything on the counter (tilts); `overlay` = layers that stay put over
- * it (lamp light etc.).
+ * it (lamp light etc.). An overlay layer with the class `counter-tilt` tilts with the counter
+ * (for things that must sit above the lamp light but still lie on the counter).
  */
 import { BAR_FROM_COUNTER_FLAG, TILT_UP_MS } from '../../lib/scene';
 
@@ -50,7 +51,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     perspective-origin: 50% 35%;
   }
 
-  .tilt {
+  .tilt,
+  .scene > :global(.counter-tilt) {
     position: absolute;
     inset: 0;
     transform-origin: 50% 100%;
@@ -71,7 +73,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
      0–400 ms     the dark lifts
      0–1100 ms    camera tilts down: from looking across the table to straight down (ease-out)
      --header-delay  the header fades in (400 ms) */
-  :global(html.counter-arriving) .tilt {
+  :global(html.counter-arriving) .tilt,
+  :global(html.counter-arriving) .scene > :global(.counter-tilt) {
     animation: tilt-down 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -87,7 +90,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
      --leave-delay          the page's own leave animation plays first
      +0–700 ms              camera tilts back up (ease-in)
      +200–700 ms            fade to black; navigate at --leave-delay + TILT_UP_MS */
-  :global(html.counter-leaving) .tilt {
+  :global(html.counter-leaving) .tilt,
+  :global(html.counter-leaving) .scene > :global(.counter-tilt) {
     animation: tilt-up 700ms cubic-bezier(0.64, 0, 0.78, 0) var(--leave-delay) both;
   }
 
@@ -101,6 +105,7 @@ const navigateMs = leaveDelay + TILT_UP_MS;
   }
 
   :global(html.counter-hold) .tilt,
+  :global(html.counter-hold) .scene > :global(.counter-tilt),
   :global(html.counter-hold) .blackout,
   :global(html.counter-hold .counter-header) {
     animation-play-state: paused;

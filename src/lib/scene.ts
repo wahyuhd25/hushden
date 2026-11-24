@@ -87,17 +87,18 @@ export const EXIT_FLAG = 'taverne:exit';
 export const LEAVE_NAVIGATE_MS = 600;
 
 /**
- * Bar ⇄ counter-top pages (the menu book). A bar choice pushes the camera
+ * Bar ⇄ counter-top pages (the menu book, the order waiver). A bar choice pushes the camera
  * in on the counter top in front of the bartender (COUNTER_FOCUS) and fades to black; the
  * counter page then tilts from a view across the table down to the top-down view
  * (CounterCamera.astro). "Back to the bar" plays it in reverse: the camera tilts back up, and
  * the bar pulls back out from the same counter point.
  *
- * Each counter page has its own arrival flag (MENU_FLAG); the way back always
+ * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG); the way back always
  * sets BAR_FROM_COUNTER_FLAG.
  */
 export const COUNTER_FOCUS = { x: 960, y: COUNTER_TOP + 8 };
 export const MENU_FLAG = 'taverne:menu';
+export const ORDER_FLAG = 'taverne:order';
 export const BAR_FROM_COUNTER_FLAG = 'taverne:from-counter';
 /** Bar push-in: 80 ms still pre-roll + 900 ms push + a frame of black. */
 export const TO_COUNTER_NAVIGATE_MS = 1030;

@@ -1,0 +1,415 @@
+---
+/**
+ * The receipt the keeper hands back (Figma frame "Receipt"): a 504×744 slip with a zig-zag
+ * tear, centred at (708, 148.81).
+ *
+ * The paper (zig-zag + shadow) is a bitmap (assets/scene/order/receipt-paper@*); the text is
+ * Inter fitted to the export's outlined text, the dividers and barcode are vector. The two
+ * buttons below it are not part of the slip (they don't zoom with it).
+ */
+import paper1xAvif from '../../assets/scene/order/receipt-paper@1x.avif';
+import paper2xAvif from '../../assets/scene/order/receipt-paper@2x.avif';
+import paper1xWebp from '../../assets/scene/order/receipt-paper@1x.webp';
+import { BARCODE } from './paths';
+
+interface Props {
+  number: string;
+  date: string;
+}
+
+const { number, date } = Astro.props;
+
+const paper = [
+  `background-image:url(${paper1xWebp.src})`,
+  `background-image:image-set(url(${paper1xAvif.src}) type("image/avif") 1x, url(${paper2xAvif.src}) type("image/avif") 2x, url(${paper1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+---
+
+<div class="receipt" data-receipt>
+  <div class="paper" style={paper} aria-hidden="true"></div>
+  <section class="slip" aria-labelledby="receipt-title" data-receipt-slip>
+    <span class="logo-square" aria-hidden="true"></span>
+    <p class="t r-logo">TAVERNE.</p>
+    <p class="t r-no">NO. <span data-order-no>{number}</span></p>
+    <p class="t r-kind">RECEIPT · ORDER OF THE HOUSE</p>
+    <p class="t r-date" data-order-date>{date}</p>
+
+    <svg class="rule rule-1" viewBox="36 0 432 1" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="468" y1="0.5" x2="36" y2="0.5"></line>
+    </svg>
+    <dl class="lines">
+      <dt class="t r-k1">Waiver T-02</dt>
+      <dd class="t r-v1">Signed</dd>
+      <dt class="t r-k2">Terms of the house</dt>
+      <dd class="t r-v2">Agreed</dd>
+      <dt class="t r-k3">The keeper's fee</dt>
+      <dd class="t r-v3">To be discussed</dd>
+    </dl>
+    <svg class="rule rule-2" viewBox="36 0 432 1" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="468" y1="0.5" x2="36" y2="0.5"></line>
+    </svg>
+
+    <p class="t r-status">STATUS — RECEIVED</p>
+    <h2 class="headline" id="receipt-title" tabindex="-1" data-receipt-title>
+      <span class="t r-head-1">Your assigned worker</span>
+      <span class="t r-head-2">will be in touch</span>
+      <span class="t r-head-3">soon to discuss</span>
+      <span class="t r-head-4">the matter further.</span>
+    </h2>
+    <p class="body">
+      <span class="t r-body-1">Keep this slip. Word comes to the email you left, usually within</span>
+      <span class="t r-body-2">two working days.</span>
+    </p>
+
+    <svg class="barcode" viewBox="744 0 432 48" aria-hidden="true"><path d={BARCODE}></path></svg>
+    <p class="t r-code"><span data-order-no>{number}</span> · T-02</p>
+    <p class="t r-thanks">THANK YOU. COME AGAIN.</p>
+  </section>
+</div>
+
+<div class="receipt-actions" data-receipt-actions>
+  <button class="write-another" type="button" data-write-another>
+    <span class="t r-write">WRITE ANOTHER</span>
+  </button>
+  <a class="receipt-back" href="/bar/" data-to-bar>
+    <span class="t r-back">BACK TO THE BAR</span>
+    <svg class="arrow" viewBox="0 0 243.98 52.8" aria-hidden="true">
+      <path d="M199.59 26.39H217.58M211.58 32.385L217.58 26.39L211.58 20.395"></path>
+    </svg>
+  </a>
+</div>
+
+<style>
+  /* Frame-sized box; the slip zooms and turns around its own centre (960, 520.81). */
+  .receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 960px 520.81px;
+    pointer-events: none;
+  }
+
+  .paper {
+    position: absolute;
+    left: 564px;
+    top: 52px;
+    width: 792px;
+    height: 1033px;
+    background-size: 792px 1033px;
+    background-repeat: no-repeat;
+  }
+
+  .slip {
+    position: absolute;
+    left: 708px;
+    top: 148.81px;
+    width: 504px;
+    height: 744px;
+    pointer-events: auto;
+  }
+
+  .t {
+    position: absolute;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .lines,
+  .lines dd,
+  .headline,
+  .body {
+    margin: 0;
+  }
+
+  .headline:focus {
+    outline: none;
+  }
+
+  .logo-square {
+    position: absolute;
+    left: 36px;
+    top: 42.5px;
+    width: 12px;
+    height: 12px;
+    background: #e2231a;
+  }
+
+  /* Dashed dividers: 1px, 3.01 on / 2.01 off, starting from the right edge with a 1.51 dash. */
+  .rule {
+    position: absolute;
+    left: 36px;
+    width: 432px;
+    height: 1px;
+    overflow: visible;
+  }
+
+  .rule line {
+    stroke: #141210;
+    stroke-width: 1;
+    stroke-dasharray: 3.01 2.01;
+    stroke-dashoffset: 1.5;
+  }
+
+  .rule-1 {
+    top: 106.13px;
+  }
+
+  .rule-2 {
+    top: 225.49px;
+  }
+
+  .barcode {
+    position: absolute;
+    left: 36px;
+    top: 617.77px;
+    width: 432px;
+    height: 48px;
+    fill: #141210;
+  }
+
+  /* ---- Buttons under the slip (frame coordinates) ---- */
+  .receipt-actions {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+
+  .write-another,
+  .receipt-back {
+    position: absolute;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .write-another {
+    left: 738.41px;
+    top: 926.89px;
+    width: 188.2px;
+    height: 51.8px;
+    padding: 0;
+    border: 1px solid rgba(238, 234, 226, 0.5);
+    background: transparent;
+    transition: background 0.2s ease;
+  }
+
+  /* the outline is drawn centred on the Figma box edge: 1px border inside a 188.2 box */
+  .write-another .r-write {
+    transition: color 0.2s ease;
+  }
+
+  .write-another:hover {
+    background: var(--bone);
+  }
+
+  .write-another:hover .r-write {
+    color: var(--ink-text);
+  }
+
+  .receipt-back {
+    left: 941.49px;
+    top: 926.39px;
+    width: 243.98px;
+    height: 52.8px;
+    background: #e2231a;
+    transition: background 0.2s ease;
+  }
+
+  .receipt-back:hover {
+    background: #c81d15;
+  }
+
+  .receipt-back .arrow {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.4;
+    transition: transform 0.2s ease;
+  }
+
+  .receipt-back:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .write-another:focus-visible,
+  .receipt-back:focus-visible {
+    outline: 2px solid var(--bone);
+    outline-offset: 3px;
+  }
+
+  /* ---- Text fitted to the frame (see the header comment) ---- */
+  .r-logo {
+    left: 57.5px;
+    top: 37.5px;
+    font: 900 22.112px/1 var(--font-sans);
+    letter-spacing: -2.071px;
+    color: #141210;
+  }
+
+  .r-no {
+    left: 392.5px;
+    top: 42.5px;
+    font: 800 13.793px/1 var(--font-sans);
+    letter-spacing: 1.429px;
+    color: #141210;
+  }
+
+  .r-kind {
+    left: 36px;
+    top: 72px;
+    font: 500 12.414px/1 var(--font-sans);
+    letter-spacing: 1.093px;
+    color: #6b6258;
+  }
+
+  .r-date {
+    left: 373px;
+    top: 73.5px;
+    font: 500 13.793px/1 var(--font-sans);
+    letter-spacing: 0.7px;
+    color: #6b6258;
+  }
+
+  .r-k1 {
+    left: 36px;
+    top: 128.5px;
+    font: 400 15.333px/1 var(--font-sans);
+    letter-spacing: -0.3px;
+    color: #141210;
+  }
+
+  .r-v1 {
+    left: 414px;
+    top: 129.5px;
+    font: 800 15.5px/1 var(--font-sans);
+    letter-spacing: 0px;
+    color: #141210;
+  }
+
+  .r-k2 {
+    left: 36px;
+    top: 159.5px;
+    font: 400 14.667px/1 var(--font-sans);
+    letter-spacing: -0.088px;
+    color: #141210;
+  }
+
+  .r-v2 {
+    left: 413px;
+    top: 160.5px;
+    font: 800 14.775px/1 var(--font-sans);
+    letter-spacing: 0.3px;
+    color: #141210;
+  }
+
+  .r-k3 {
+    left: 35.5px;
+    top: 188px;
+    font: 400 15.263px/1 var(--font-sans);
+    letter-spacing: -0.367px;
+    color: #141210;
+  }
+
+  .r-v3 {
+    left: 347px;
+    top: 190.5px;
+    font: 800 14.839px/1 var(--font-sans);
+    letter-spacing: 0.107px;
+    color: #141210;
+  }
+
+  .r-status {
+    left: 36px;
+    top: 257px;
+    font: 800 13.103px/1 var(--font-sans);
+    letter-spacing: 1.688px;
+    color: #e2231a;
+  }
+
+  .r-head-1 {
+    left: 36px;
+    top: 285.5px;
+    font: 900 39px/1 var(--font-sans);
+    letter-spacing: -1.947px;
+    color: #141210;
+  }
+
+  .r-head-2 {
+    left: 36.5px;
+    top: 325.5px;
+    font: 900 39px/1 var(--font-sans);
+    letter-spacing: -1.947px;
+    color: #141210;
+  }
+
+  .r-head-3 {
+    left: 36px;
+    top: 365.5px;
+    font: 900 39px/1 var(--font-sans);
+    letter-spacing: -1.947px;
+    color: #141210;
+  }
+
+  .r-head-4 {
+    left: 36px;
+    top: 405.5px;
+    font: 900 39px/1 var(--font-sans);
+    letter-spacing: -1.947px;
+    color: #141210;
+  }
+
+  .r-body-1 {
+    left: 35.5px;
+    top: 468.5px;
+    font: 400 14.737px/1 var(--font-sans);
+    letter-spacing: -0.389px;
+    color: #3a342e;
+  }
+
+  .r-body-2 {
+    left: 36.5px;
+    top: 492px;
+    font: 400 14.737px/1 var(--font-sans);
+    letter-spacing: -0.389px;
+    color: #3a342e;
+  }
+
+  .r-code {
+    left: 35.5px;
+    top: 676px;
+    font: 500 13.793px/1 var(--font-sans);
+    letter-spacing: 0.9px;
+    color: #6b6258;
+  }
+
+  .r-thanks {
+    left: 281px;
+    top: 676.5px;
+    font: 500 13.103px/1 var(--font-sans);
+    letter-spacing: 0.738px;
+    color: #6b6258;
+  }
+
+  .r-write {
+    left: 21.59px;
+    top: 17.42px;
+    font: 400 16.552px/1 var(--font-sans);
+    letter-spacing: 0.583px;
+    color: #eeeae2;
+  }
+
+  .r-back {
+    left: 24.01px;
+    top: 19.42px;
+    font: 800 15.172px/1 var(--font-sans);
+    letter-spacing: 1.571px;
+    color: #fff;
+  }
+</style>

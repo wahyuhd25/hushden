@@ -25,12 +25,26 @@ Astro 7 site built from the Figma file *Portfolio M. Wahyu Hidayat* (page "Web D
 | `/bar`          | `src/pages/bar.astro`           | Yes — "Bar Counter" (110:741) |
 | `/work`         | `src/pages/work/index.astro`    | Yes — "Counter Top" (exported SVG) — the house menu |
 | `/work/<id>`    | `src/pages/work/[id].astro`     | No |
-| `/commission`   | `src/pages/commission.astro`    | No — placeholder text/contacts |
+| `/commission`   | `src/pages/commission.astro`    | Yes — "Order" + "Receipt" (exported SVGs) — the order waiver |
 | `/about`        | `src/pages/about.astro`         | No — placeholder text |
 
 The scenes are drawn on a fixed 1920×1080 stage (`src/components/Stage.astro`) that is
 scaled to fit the window, so the composition matches Figma exactly. On portrait phones the
 scene becomes very small — a dedicated mobile design is still needed.
+
+## The order waiver (`/commission`)
+
+"Wanna order a drink?" at the bar leads here. The keeper's hand slides an order waiver across
+the counter (shown 1.2x the Figma frame so the print reads). It can be filled in, ticked and
+signed (one click on "Sign here") to try it out, but nothing is required and nothing is sent:
+"SIGN & SLIDE IT BACK" hands it over as it is. The hand takes it away and brings back a receipt,
+which is brought into focus while the counter dims.
+"WRITE ANOTHER" brings a fresh waiver with the next order number.
+
+The artwork comes from the exports in `src/assets/scene/order/*.source.svg`:
+
+- The counter, papers and hand are pre-rendered bitmaps (AVIF + WebP).
+- The text is HTML (Inter, fitted to the outlined text of the export).
 
 ## Adding a portfolio piece
 

@@ -28,6 +28,7 @@ import {
   COUNTER_FOCUS,
   BAR_FROM_COUNTER_FLAG,
   MENU_FLAG,
+  ORDER_FLAG,
 } from '../lib/scene';
 
 // Screen-space lift that brings the counter point toward the middle of the screen while the
@@ -115,7 +116,8 @@ const choices = [
     n: '02',
     title: 'Wanna order a drink?',
     sub: 'Commission a design',
-    href: '/commission',
+    href: '/commission/',
+    toCounter: ORDER_FLAG, // same camera move, then the keeper hands over the waiver
     left: 1158,
     top: 398.4 - LIFT,
   },
@@ -187,7 +189,7 @@ const breathVars = [
     try {
       const root = document.documentElement;
       root.style.setProperty('--counter-rise-screen', `calc(${counterRise}px * var(--stage-scale, 1))`);
-      // Back from a counter page (the menu book): start black and pushed in on the counter, then pull back.
+      // Back from a counter page (menu book, order waiver): start black and pushed in on the counter, then pull back.
       if (sessionStorage.getItem(BAR_FROM_COUNTER_FLAG) === '1') {
         sessionStorage.removeItem(BAR_FROM_COUNTER_FLAG);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -226,6 +228,7 @@ const breathVars = [
   </script>
   <link rel="prefetch" href="/" />
   <link rel="prefetch" href="/work/" />
+  <link rel="prefetch" href="/commission/" />
   <Stage label="At the bar counter" focus={COUNTER_FOCUS}>
     <header class="header" slot="hud">
       <Logo tone="bone" />
@@ -920,7 +923,7 @@ const breathVars = [
     }
   }
 
-  /* ---- To a counter page (html.to-counter: choice 01, the menu book) ----
+  /* ---- To a counter page (html.to-counter: choice 01 menu book, choice 02 order waiver) ----
      The camera pushes in on the counter top in front of the bartender (Stage focus =
      COUNTER_FOCUS), easing in, while the counter rises toward the middle of the screen; the
      scene fades to black and the counter page takes over (TO_COUNTER_NAVIGATE_MS).
@@ -993,7 +996,7 @@ const breathVars = [
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Choice 01: push in on the counter and fade to black, then open the counter page, which
+  // Choices 01/02: push in on the counter and fade to black, then open the counter page, which
   // tilts down onto the counter top (CounterCamera.astro). data-to-counter = that page's flag.
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-counter]').forEach((link) => {
     link.addEventListener('click', (event) => {

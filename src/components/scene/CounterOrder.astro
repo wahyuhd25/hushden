@@ -1,0 +1,33 @@
+---
+/**
+ * The counter top behind the order waiver (with the pen).
+ *
+ * Pre-rendered bitmap of the Figma frame "Order" (source: assets/scene/order/order.source.svg)
+ * with the waiver, the hand, the lamp-light overlays and the header removed — those are built
+ * separately. The art was extended past the 1920×1080 frame to x −480…2400, y −120…1200 (the
+ * frame's 12.8px dark left-edge strip was dropped, it would be a seam mid-screen), rendered in
+ * Chrome at 1x/2x and encoded as AVIF 4:4:4 q80 (+ WebP q95 fallback).
+ */
+import bg1xAvif from '../../assets/scene/order/counter-order@1x.avif';
+import bg2xAvif from '../../assets/scene/order/counter-order@2x.avif';
+import bg1xWebp from '../../assets/scene/order/counter-order@1x.webp';
+
+const background = [
+  `background-image:url(${bg1xWebp.src})`,
+  `background-image:image-set(url(${bg1xAvif.src}) type("image/avif") 1x, url(${bg2xAvif.src}) type("image/avif") 2x, url(${bg1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+---
+
+<div class="counter-order" style={background} aria-hidden="true"></div>
+
+<style>
+  .counter-order {
+    position: absolute;
+    left: -480px;
+    top: -120px;
+    width: 2880px;
+    height: 1320px;
+    background-size: 2880px 1320px;
+    background-repeat: no-repeat;
+  }
+</style>

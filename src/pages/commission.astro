@@ -1,133 +1,447 @@
 ---
-import Backroom from '../layouts/Backroom.astro';
+/**
+ * "Wanna order a drink?" — commission a design (bar choice 02).
+ * From the Figma frames "Order" and "Receipt": the keeper's hand slides an order waiver across
+ * the counter (shown 1.2x the frame's size so its print reads). It can be filled in, ticked and
+ * signed to try it out, but nothing is required or sent: its button hands it back as it is; the
+ * hand takes it away and comes back with a receipt, which is brought into focus while the
+ * counter dims.
+ *
+ * Arriving from the bar (ORDER_FLAG), the camera first tilts down onto the counter top
+ * (CounterCamera).
+ */
+import Base from '../layouts/Base.astro';
+import Stage from '../components/Stage.astro';
+import Logo from '../components/Logo.astro';
+import CounterArrival from '../components/scene/CounterArrival.astro';
+import CounterCamera from '../components/scene/CounterCamera.astro';
+import CounterOrder from '../components/scene/CounterOrder.astro';
+import OrderWaiver from '../components/order/OrderWaiver.astro';
+import OrderReceipt from '../components/order/OrderReceipt.astro';
+import { ORDER_FLAG } from '../lib/scene';
+import hand1xAvif from '../assets/scene/order/hand@1x.avif';
+import hand2xAvif from '../assets/scene/order/hand@2x.avif';
+import hand1xWebp from '../assets/scene/order/hand@1x.webp';
+import focus1xAvif from '../assets/scene/order/counter-order-focus@1x.avif';
+import focus1xWebp from '../assets/scene/order/counter-order-focus@1x.webp';
 
-// TODO: replace with your real contact details.
-const contacts = [
-  { label: 'Email', value: 'your@email.here', href: 'mailto:your@email.here' },
-  { label: 'Instagram', value: '@yourhandle', href: '#' },
-  { label: 'Behance', value: 'behance.net/yourname', href: '#' },
-];
+const imageSet = (webp: string, avif1x: string, avif2x?: string) =>
+  [
+    `background-image:url(${webp})`,
+    `background-image:image-set(url(${avif1x}) type("image/avif") 1x, ${avif2x ? `url(${avif2x}) type("image/avif") 2x, ` : ''}url(${webp}) type("image/webp") 1x)`,
+  ].join(';');
 
-const menu = ['Brand identity', 'Poster & editorial', 'Social media kit', 'Packaging'];
+const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
+const focusBg = imageSet(focus1xWebp.src, focus1xAvif.src);
+
+// What the frame shows; the page swaps in the visit's own order number and today's date.
+const number = '0007';
+const date = '22 NOV 2026';
 ---
 
-<Backroom
+<Base
   title="TAVERNE. — Order a drink"
-  description="Commission a design from M. Wahyu Hidayat."
-  eyebrow="ORDER A DRINK"
-  heading="Commission a design"
+  description="Commission a design from M. Wahyu Hidayat: sign the house's order waiver."
 >
-  <p class="lede" slot="intro">
-    Placeholder — tulis di sini jenis pekerjaan yang Anda terima, cara kerja, dan perkiraan waktu
-    pengerjaan.
-  </p>
+  <CounterArrival flag={ORDER_FLAG} arrivalMs={2300} />
+  <!-- Before first paint: the hand and the waiver start off the counter and are slid in by the
+       script below (unless the visitor prefers reduced motion). -->
+  <script is:inline>
+    try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('order-pending');
+      }
+    } catch {
+      /* no matchMedia: show the waiver in place */
+    }
+  </script>
+  <link rel="prefetch" href="/bar/" />
+  <Stage label="Ordering at the counter" background="#0b0a09">
+    <header class="header counter-header" slot="hud" style="--header-delay: 1700ms">
+      <Logo tone="bone" />
+      <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
+    </header>
 
-  <div class="cols">
-    <section>
-      <h2 class="label">ON THE MENU</h2>
-      <ol class="menu">
-        {
-          menu.map((item, i) => (
-            <li>
-              <span class="tile">{String(i + 1).padStart(2, '0')}</span>
-              {item}
-            </li>
-          ))
-        }
-      </ol>
-    </section>
+    <!-- Leaving: the camera tilts up after an 80 ms still pre-roll. -->
+    <CounterCamera leaveDelay={80}>
+      <CounterOrder />
+      <OrderWaiver number={number} date={date} />
 
-    <section>
-      <h2 class="label">FIND US</h2>
-      <ul class="contacts">
-        {
-          contacts.map((c) => (
-            <li>
-              <span class="c-label">{c.label}</span>
-              <a href={c.href}>{c.value}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-  </div>
-</Backroom>
+      <!-- Lamp light (Figma: multiply + screen over the whole frame). Static, outside the
+           tilting layer, like the menu page's lamplight. -->
+      <div class="lighting" slot="overlay" aria-hidden="true">
+        <div class="light-multiply"></div>
+        <div class="light-screen"></div>
+      </div>
+
+      <!-- Focus on the receipt: the lit counter, slightly blurred (Figma: 1.8px backdrop blur,
+           pre-rendered) and dimmed. Opacity 0 until the receipt is brought into focus. -->
+      <div class="focus" slot="overlay" data-focus aria-hidden="true">
+        <div class="focus-blur" style={focusBg}></div>
+        <div class="focus-dark"></div>
+      </div>
+
+      <div class="counter-tilt receipt-layer" slot="overlay" data-receipt-layer>
+        <OrderReceipt number={number} date={date} />
+      </div>
+
+      <!-- The keeper's hand: above everything it carries. Its lamp light is baked into the
+           bitmap (it is drawn above the live light layers). -->
+      <div class="counter-tilt hand-layer" slot="overlay" aria-hidden="true">
+        <div class="hand" data-hand style={handBg}></div>
+      </div>
+    </CounterCamera>
+  </Stage>
+</Base>
 
 <style>
-  .lede {
-    margin-top: 24px;
-    max-width: 620px;
-    font-size: 18px;
-    line-height: 1.6;
-    color: var(--stone-400);
+  .lighting > div,
+  .focus-dark {
+    position: absolute;
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    pointer-events: none;
   }
 
-  .cols {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
-    gap: clamp(32px, 5vw, 80px);
-    max-width: 1200px;
+  /* paint11: centre (921.6, 604.8), radii 806.4×626.4, + the −5760/−3240 offset */
+  .light-multiply {
+    background: radial-gradient(
+      806.4px 626.4px at 6681.6px 3844.8px,
+      #fff6ea 0%,
+      #f2e4cf 32%,
+      #b9a893 64%,
+      #6e6153 100%
+    );
+    mix-blend-mode: multiply;
   }
 
-  .label {
-    font-weight: 800;
-    font-size: 14.4px;
-    letter-spacing: 2.304px;
-    color: var(--stone-300);
-    margin-bottom: 20px;
+  /* paint12: centre (921.6, 561.6), radii 576×432 */
+  .light-screen {
+    background: radial-gradient(
+      576px 432px at 6681.6px 3801.6px,
+      rgba(255, 190, 110, 0.14) 0%,
+      rgba(255, 190, 110, 0) 70%
+    );
+    mix-blend-mode: screen;
   }
 
-  .menu,
-  .contacts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 12px;
+  .focus {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
   }
 
-  .menu li {
+  .focus-blur {
+    position: absolute;
+    left: -480px;
+    top: -120px;
+    width: 2880px;
+    height: 1320px;
+    background-size: 2880px 1320px;
+    background-repeat: no-repeat;
+  }
+
+  /* Figma uses #070605 at 8%; a little more so the dimming reads ("not too dark"). */
+  .focus-dark {
+    background: #070605;
+    opacity: 0.25;
+  }
+
+  .receipt-layer,
+  .hand-layer {
+    pointer-events: none;
+  }
+
+  .receipt-layer:not(.is-shown) {
+    visibility: hidden;
+  }
+
+  :global([data-receipt-actions]) {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0s linear 0.3s;
+  }
+
+  .receipt-layer.is-done :global([data-receipt-actions]) {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Hand art box in frame coordinates; it pivots on the waiver's corner (467.19, 234.76) so
+     the hand and the paper it holds move as one. */
+  .hand {
+    position: absolute;
+    left: 1160px;
+    top: -470px;
+    width: 529px;
+    height: 927px;
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+    transform-origin: -692.81px 704.76px;
+  }
+
+  /* Resting pose (= REST in the script): 1.2x the frame (scaled around the paper's top-left
+     corner), lifted 111px so the button stays on screen and moved 80px left so the paper sits
+     where the frame has it and the hand clears the header button. */
+  :global([data-waiver]),
+  .hand {
+    transform: translate(0px, 0px) translate(-80px, -111px) rotate(0deg) scale(1.2);
+  }
+
+  /* Off the counter, top right, until the script slides them in (= ARRIVE_FROM). */
+  :global(html.order-pending [data-waiver]),
+  :global(html.order-pending [data-hand]) {
+    transform: translate(300px, -1300px) translate(-80px, -111px) rotate(-6deg) scale(1.2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.waiver .ink),
+    :global(.waiver .ink-inner) {
+      animation-duration: 1ms !important;
+    }
+  }
+
+  /* Header (pinned by the Stage's hud layer), as on the menu page. */
+  .header {
+    width: 100%;
+    padding: 43.7px 125.333px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 12px 16px 12px 12px;
-    background: var(--bone);
-    color: var(--ink-text);
-    font-weight: 800;
-    font-size: 20px;
-    letter-spacing: -0.8px;
+    justify-content: space-between;
   }
 
-  .tile {
-    width: 40px;
-    height: 40px;
+  .back-to-bar {
+    width: 200.2px;
+    height: 51.8px;
     display: grid;
     place-items: center;
-    background: var(--red);
-    color: #fff;
-    font-weight: 900;
-    font-size: 15px;
-    letter-spacing: 0;
-  }
-
-  .contacts li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 0;
-    border-bottom: 1.2px solid var(--stone-700);
-  }
-
-  .c-label {
-    color: var(--stone-500);
-  }
-
-  .contacts a {
-    font-weight: 800;
+    border: 1px solid rgba(238, 234, 226, 0.5);
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: 0.86px;
+    line-height: 1;
     color: var(--bone);
+    white-space: nowrap;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
   }
 
-  .contacts a:hover {
-    color: var(--red);
+  .back-to-bar:hover {
+    background: var(--bone);
+    color: var(--ink-text);
   }
 </style>
+
+<script>
+  import { currentOrderNumber, advanceOrderNumber, formatOrderDate } from '../lib/order';
+
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+
+  const waiver = $<HTMLElement>('[data-waiver]');
+  const form = $<HTMLFormElement>('[data-waiver-form]');
+  const signButton = $<HTMLButtonElement>('[data-sign]');
+  const signText = $<HTMLElement>('[data-sign-text]');
+  const handOverButton = $<HTMLButtonElement>('[data-hand-over]');
+  const hand = $<HTMLElement>('[data-hand]');
+  const receiptLayer = $<HTMLElement>('[data-receipt-layer]');
+  const receipt = $<HTMLElement>('[data-receipt]');
+  const receiptTitle = $<HTMLElement>('[data-receipt-title]');
+  const focusLayer = $<HTMLElement>('[data-focus]');
+  const writeAnother = $<HTMLButtonElement>('[data-write-another]');
+
+  // ---- Poses -------------------------------------------------------------------------------
+  // The waiver and the hand share one pivot (the paper's top-left corner), so the same
+  // transform moves them together. Every pose has the same function list so they interpolate.
+  // Both are shown at SCALE x the frame (the frame's print is small on screen).
+  type XY = [number, number];
+  const SCALE = 1.2;
+  const pose = (off: XY, x: number, y: number, r: number) =>
+    `translate(${off[0]}px, ${off[1]}px) translate(${x}px, ${y}px) rotate(${r}deg) scale(${SCALE})`;
+  const OFF: XY = [260, -1300]; // up and to the right, off the counter
+  const REST = pose([0, 0], -80, -111, 0); // = the CSS resting pose
+  const ARRIVE_FROM = pose([300, -1300], -80, -111, -6); // = html.order-pending in the CSS
+  const DIP = pose([0, 8], -80, -111, 0); // the hand presses down before pulling the waiver away
+  const COLLECTED = pose([0, 0], -110, -1420, -3.4); // up off the counter, turned like the Receipt frame
+  // Fingertips on the receipt's top-right corner (1150.4, 205.4) while it lies on the counter.
+  const handOnReceipt = (off: XY) => pose(off, -294.6, 21.9, -1.4);
+  // The receipt lies a little smaller and turned, then is brought up to its frame pose.
+  const receiptLaid = (off: XY) => `translate(${off[0]}px, ${off[1]}px) rotate(-3deg) scale(0.82)`;
+  const RECEIPT_FOCUS = 'translate(0px, 0px) rotate(0deg) scale(1)';
+
+  const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  const EASE_IN = 'cubic-bezier(0.55, 0, 0.75, 0.2)';
+  const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+
+  const wait = (ms: number) => new Promise((r) => window.setTimeout(r, reduceMotion.matches ? 0 : ms));
+
+  /** Animate (compositor-only properties), then keep the end state as inline style. */
+  async function play(el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions): Promise<void> {
+    const last = frames[frames.length - 1];
+    const commit = () => {
+      if (last.transform !== undefined) el.style.transform = String(last.transform);
+      if (last.opacity !== undefined) el.style.opacity = String(last.opacity);
+    };
+    if (!reduceMotion.matches) {
+      const a = el.animate(frames, { fill: 'forwards', ...options });
+      await a.finished;
+      commit();
+      a.cancel();
+      return;
+    }
+    commit();
+  }
+
+  const setPose = (el: HTMLElement, transform: string) => (el.style.transform = transform);
+
+  // ---- Number and date -----------------------------------------------------------------------
+  function stamp(number: string) {
+    document.querySelectorAll('[data-order-no]').forEach((n) => (n.textContent = number));
+    document.querySelectorAll('[data-order-date]').forEach((n) => (n.textContent = formatOrderDate()));
+  }
+  stamp(currentOrderNumber());
+
+  // ---- Delivery: the hand slides the waiver in ---------------------------------------------
+  let busy = true;
+  waiver.inert = true;
+
+  async function deliver() {
+    setPose(waiver, ARRIVE_FROM);
+    setPose(hand, ARRIVE_FROM);
+    waiver.style.visibility = '';
+    root.classList.remove('order-pending');
+    const frames = [{ transform: ARRIVE_FROM }, { transform: REST }];
+    await Promise.all([
+      play(waiver, frames, { duration: 950, easing: EASE_OUT }),
+      play(hand, frames, { duration: 950, easing: EASE_OUT }),
+    ]);
+    waiver.inert = false;
+    busy = false;
+  }
+
+  function startWhenReady() {
+    if (reduceMotion.matches || !root.classList.contains('order-pending')) {
+      root.classList.remove('order-pending');
+      waiver.inert = false;
+      busy = false;
+      return;
+    }
+    if (root.classList.contains('counter-arriving')) {
+      // Coming from the bar: start while the camera is still settling (it moves for 1100 ms
+      // once the hold is released).
+      const go = () => window.setTimeout(deliver, 750);
+      if (!root.classList.contains('counter-hold')) return go();
+      const watch = new MutationObserver(() => {
+        if (root.classList.contains('counter-hold')) return;
+        watch.disconnect();
+        go();
+      });
+      watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+      return;
+    }
+    const go = () => window.setTimeout(deliver, 120);
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+  }
+  startWhenReady();
+
+  // ---- Signing (optional) ---------------------------------------------------------------------
+  signButton.addEventListener('click', () => {
+    // restart the pen stroke if it is signed again
+    signButton.setAttribute('aria-pressed', 'false');
+    void signButton.offsetWidth;
+    signButton.setAttribute('aria-pressed', 'true');
+    signText.textContent = 'Signed';
+  });
+
+  // ---- Hand it over as it is: taken away, the receipt comes back --------------------------------
+  async function handOver() {
+    if (busy) return;
+    busy = true;
+    waiver.inert = true;
+
+    // 1) the hand presses on the waiver, then pulls it up off the counter
+    const take = [
+      { transform: REST, easing: EASE_OUT },
+      { transform: DIP, offset: 0.16, easing: EASE_IN },
+      { transform: COLLECTED },
+    ];
+    await Promise.all([
+      play(waiver, take, { duration: 820 }),
+      play(hand, take, { duration: 820 }),
+    ]);
+    waiver.style.visibility = 'hidden';
+
+    // 2) it comes back with the receipt and lays it on the counter
+    setPose(hand, handOnReceipt(OFF));
+    setPose(receipt, receiptLaid(OFF));
+    receiptLayer.classList.add('is-shown');
+    await Promise.all([
+      play(receipt, [{ transform: receiptLaid(OFF) }, { transform: receiptLaid([0, 0]) }], { duration: 850, easing: EASE_OUT }),
+      play(hand, [{ transform: handOnReceipt(OFF) }, { transform: handOnReceipt([0, 0]) }], { duration: 850, easing: EASE_OUT }),
+    ]);
+    await wait(120);
+
+    // 3) the hand lets go, and the receipt is brought into focus while the counter dims
+    const handAway = play(hand, [{ transform: handOnReceipt([0, 0]) }, { transform: handOnReceipt([320, -1300]) }], {
+      duration: 550,
+      easing: EASE_IN,
+    });
+    await wait(200);
+    await Promise.all([
+      handAway,
+      play(receipt, [{ transform: receiptLaid([0, 0]) }, { transform: RECEIPT_FOCUS }], { duration: 750, easing: EASE_OUT }),
+      play(focusLayer, [{ opacity: 0 }, { opacity: 1 }], { duration: 750, easing: EASE_OUT }),
+    ]);
+    receiptLayer.classList.add('is-done');
+    receiptTitle.focus({ preventScroll: true });
+    busy = false;
+  }
+
+  // Nothing is required: the button (or Enter in a field) hands it over whatever is filled in.
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    handOver();
+  });
+
+  // ---- Write another: the receipt goes back, a fresh waiver comes --------------------------------
+  writeAnother.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    receiptLayer.classList.remove('is-done');
+
+    // the receipt settles back onto the counter and the light comes back up
+    setPose(hand, handOnReceipt(OFF));
+    await Promise.all([
+      play(receipt, [{ transform: RECEIPT_FOCUS }, { transform: receiptLaid([0, 0]) }], { duration: 500, easing: EASE_IN_OUT }),
+      play(focusLayer, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: EASE_IN_OUT }),
+      wait(150).then(() =>
+        play(hand, [{ transform: handOnReceipt(OFF) }, { transform: handOnReceipt([0, 0]) }], { duration: 650, easing: EASE_OUT }),
+      ),
+    ]);
+    await wait(100);
+
+    // the hand takes it away
+    await Promise.all([
+      play(receipt, [{ transform: receiptLaid([0, 0]) }, { transform: receiptLaid(OFF) }], { duration: 650, easing: EASE_IN }),
+      play(hand, [{ transform: handOnReceipt([0, 0]) }, { transform: handOnReceipt(OFF) }], { duration: 650, easing: EASE_IN }),
+    ]);
+    receiptLayer.classList.remove('is-shown');
+
+    // and brings a fresh, blank waiver with the next number
+    form.reset();
+    signButton.setAttribute('aria-pressed', 'false');
+    signText.textContent = 'Sign the waiver';
+    stamp(advanceOrderNumber());
+    await deliver();
+    handOverButton.focus({ preventScroll: true });
+  });
+</script>
