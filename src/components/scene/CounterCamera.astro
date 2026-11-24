@@ -2,11 +2,12 @@
 /**
  * The camera over the counter top, shared by the counter pages (/work, /commission).
  *
- * Arriving from the bar (CounterArrival.astro, placed before the Stage), the camera tilts
- * down from a view across the table to the top-down view while the dark lifts. Links marked
- * `data-to-bar` play it in reverse — after the page's own `leaveDelay` (e.g. the menu book
- * closing first), the camera tilts back up into the dark and the bar pulls back out from the
- * counter (BAR_FROM_COUNTER_FLAG).
+ * Arriving from the bar (CounterArrival.astro, placed before the Stage), the page starts on
+ * the flat counter field the bar's strip unfolded into (.handoff, var(--counter-top)); the
+ * field lifts while the camera tilts down from a view across the table to the top-down view.
+ * Links marked `data-to-bar` play it in reverse — after the page's own `leaveDelay` (e.g. the
+ * menu book closing first), the camera tilts back up into the field and the bar folds it back
+ * into its counter strip (BAR_FROM_COUNTER_FLAG).
  *
  * Classes on <html>: counter-arriving (+ counter-hold until the page has loaded, max 600 ms)
  * and counter-leaving. Pages hook their own animations onto the same classes; a header with
@@ -40,7 +41,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     <slot />
   </div>
   <slot name="overlay" />
-  <div class="blackout" aria-hidden="true"></div>
+  <!-- The flat counter-colour field the bar's counter-top strip unfolds into. -->
+  <div class="handoff" aria-hidden="true"></div>
 </div>
 
 <style>
@@ -58,19 +60,19 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     transform-origin: 50% 100%;
   }
 
-  .blackout {
+  .handoff {
     position: absolute;
     left: -5760px;
     top: -3240px;
     width: 13440px;
     height: 7560px;
-    background: #000;
+    background: var(--counter-top);
     opacity: 0;
     pointer-events: none;
   }
 
   /* ---- Arriving from the bar (html.counter-arriving) ----
-     0–400 ms     the dark lifts
+     0–400 ms     the counter field lifts
      0–1100 ms    camera tilts down: from looking across the table to straight down (ease-out)
      --header-delay  the header fades in (400 ms) */
   :global(html.counter-arriving) .tilt,
@@ -78,8 +80,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     animation: tilt-down 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  :global(html.counter-arriving) .blackout {
-    animation: dark-lift 400ms ease-out both;
+  :global(html.counter-arriving) .handoff {
+    animation: field-lift 400ms ease-out both;
   }
 
   :global(html.counter-arriving .counter-header) {
@@ -89,14 +91,14 @@ const navigateMs = leaveDelay + TILT_UP_MS;
   /* ---- Leaving for the bar (html.counter-leaving, set by the click handler) ----
      --leave-delay          the page's own leave animation plays first
      +0–700 ms              camera tilts back up (ease-in)
-     +200–700 ms            fade to black; navigate at --leave-delay + TILT_UP_MS */
+     +200–700 ms            the counter field closes in; navigate at --leave-delay + TILT_UP_MS */
   :global(html.counter-leaving) .tilt,
   :global(html.counter-leaving) .scene > :global(.counter-tilt) {
     animation: tilt-up 700ms cubic-bezier(0.64, 0, 0.78, 0) var(--leave-delay) both;
   }
 
-  :global(html.counter-leaving) .blackout {
-    animation: dark-fall 500ms ease-in calc(var(--leave-delay) + 200ms) both;
+  :global(html.counter-leaving) .handoff {
+    animation: field-fall 500ms ease-in calc(var(--leave-delay) + 200ms) both;
   }
 
   :global(html.counter-leaving .counter-header) {
@@ -106,7 +108,7 @@ const navigateMs = leaveDelay + TILT_UP_MS;
 
   :global(html.counter-hold) .tilt,
   :global(html.counter-hold) .scene > :global(.counter-tilt),
-  :global(html.counter-hold) .blackout,
+  :global(html.counter-hold) .handoff,
   :global(html.counter-hold .counter-header) {
     animation-play-state: paused;
   }
@@ -129,7 +131,7 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     }
   }
 
-  @keyframes dark-lift {
+  @keyframes field-lift {
     from {
       opacity: 1;
     }
@@ -138,7 +140,7 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     }
   }
 
-  @keyframes dark-fall {
+  @keyframes field-fall {
     from {
       opacity: 0;
     }
@@ -162,8 +164,8 @@ const navigateMs = leaveDelay + TILT_UP_MS;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scene = document.querySelector<HTMLElement>('[data-counter-scene]');
 
-  // Back to the bar: (page's own leave animation), tilt the camera back up, fade to black,
-  // then navigate; the bar pulls back out from the counter (bar.astro, html.from-counter).
+  // Back to the bar: (page's own leave animation), tilt the camera back up into the counter
+  // field, then navigate; the bar folds the field back into its strip (bar.astro).
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-bar]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;

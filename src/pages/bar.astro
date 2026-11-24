@@ -25,15 +25,12 @@ import {
   EYE_SIZE,
   EYE_TRAVEL,
   ENTER_FLAG,
-  COUNTER_FOCUS,
   BAR_FROM_COUNTER_FLAG,
   MENU_FLAG,
   ORDER_FLAG,
+  STRIP_LINE,
+  STRIP_HALF,
 } from '../lib/scene';
-
-// Screen-space lift that brings the counter point toward the middle of the screen while the
-// camera pushes in on it (feels like the camera tilting down onto the counter top).
-const counterRise = 540 - COUNTER_FOCUS.y;
 
 /**
  * The counter sits higher than in the Figma frame (top 780 → COUNTER_TOP). Everything that
@@ -185,14 +182,17 @@ const breathVars = [
 
 <Base title="TAVERNE. — What'll it be?">
   <!-- Runs before first paint: if we just came through the door, start in the hand-off frame. -->
-  <script is:inline define:vars={{ ENTER_FLAG, BAR_FROM_COUNTER_FLAG, counterRise }}>
+  <script is:inline define:vars={{ ENTER_FLAG, BAR_FROM_COUNTER_FLAG, STRIP_LINE, STRIP_HALF }}>
     try {
       const root = document.documentElement;
-      root.style.setProperty('--counter-rise-screen', `calc(${counterRise}px * var(--stage-scale, 1))`);
-      // Back from a counter page (menu book, order waiver): start black and pushed in on the counter, then pull back.
+      // Back from a counter page (menu book, order waiver): start on the flat counter field it
+      // left on, which folds back into the counter-top strip (same reach as lib/unfold.ts).
       if (sessionStorage.getItem(BAR_FROM_COUNTER_FLAG) === '1') {
         sessionStorage.removeItem(BAR_FROM_COUNTER_FLAG);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+          const unfold = ((STRIP_LINE - (540 - innerHeight / (2 * scale))) / STRIP_HALF) * 1.04;
+          root.style.setProperty('--unfold-s', String(unfold));
           root.classList.add('from-counter', 'from-counter-hold');
           let released = false;
           const release = () => {
@@ -229,7 +229,7 @@ const breathVars = [
   <link rel="prefetch" href="/" />
   <link rel="prefetch" href="/work/" />
   <link rel="prefetch" href="/commission/" />
-  <Stage label="At the bar counter" focus={COUNTER_FOCUS}>
+  <Stage label="At the bar counter">
     <header class="header" slot="hud">
       <Logo tone="bone" />
       <a class="step-outside" href="/" data-leave>STEP OUTSIDE</a>
@@ -350,6 +350,11 @@ const breathVars = [
       <span class="arrival-eye" style={arrivalEyeStyle(BAR_EYES.leftX)} aria-hidden="true"></span>
       <span class="arrival-eye" style={arrivalEyeStyle(BAR_EYES.rightX)} aria-hidden="true"></span>
     </div>
+
+    <!-- The counter-top strip, unfolding into the counter pages' field (bar ⇄ counter
+         transition). Over the strip, below its 1px highlight, so the first frame is unchanged;
+         outside .scene so the bar can fade out under it. -->
+    <div class="unfold" style={`top:${STRIP_LINE - STRIP_HALF}px;height:${2 * STRIP_HALF}px`} aria-hidden="true"></div>
   </Stage>
 </Base>
 
@@ -924,12 +929,13 @@ const breathVars = [
   }
 
   /* ---- To a counter page (html.to-counter: choice 01 menu book, choice 02 order waiver) ----
-     The camera pushes in on the counter top in front of the bartender (Stage focus =
-     COUNTER_FOCUS), easing in, while the counter rises toward the middle of the screen; the
-     scene fades to black and the counter page takes over (TO_COUNTER_NAVIGATE_MS).
-     0–80 ms     still: the zooming layer is set up while nothing moves yet (measured hitch)
-     80–980 ms   push-in to 2.4×
-     530–980 ms  fade to black */
+     The counter-top strip unfolds into the counter page: the bar fades to near-black while
+     the strip (.unfold, in the strip's own colour) grows about its line until it fills the
+     window. The counter page starts on that same flat field and tilts down out of it, so the
+     page swap happens on a still frame that matches on both sides.
+     0–80 ms     still: the layers are set up while nothing moves yet (measured hitch)
+     80–500 ms   the bar fades out
+     140–860 ms  the strip unfolds; navigate at TO_COUNTER_NAVIGATE_MS */
   :global(html.to-counter) .bartender,
   :global(html.to-counter) .censor,
   :global(html.to-counter) .detection,
@@ -941,12 +947,30 @@ const breathVars = [
     animation-play-state: paused;
   }
 
-  :global(html.to-counter) :global([data-stage-viewport]) {
-    animation: counter-push 900ms cubic-bezier(0.55, 0.05, 0.85, 0.4) 80ms both;
+  .unfold {
+    position: absolute;
+    left: -5760px;
+    width: 13440px;
+    background: var(--counter-top);
+    transform-origin: 50% 50%;
+    visibility: hidden;
+    pointer-events: none;
   }
 
-  :global(html.to-counter) .blackout {
-    animation: leave-dark 450ms ease-in 530ms both;
+  /* Fade to near-black, not to the wall colour (almost the strip's), so the unfolding strip
+     reads as a band of counter opening up. */
+  :global(html.to-counter [data-stage-viewport]),
+  :global(html.from-counter [data-stage-viewport]) {
+    background: #0b0a09;
+  }
+
+  :global(html.to-counter) .scene {
+    animation: bar-fade-out 420ms ease-in 80ms both;
+  }
+
+  :global(html.to-counter) .unfold {
+    visibility: visible;
+    animation: strip-unfold 720ms cubic-bezier(0.65, 0, 0.35, 1) 140ms both;
   }
 
   :global(html.to-counter) .header {
@@ -955,49 +979,64 @@ const breathVars = [
   }
 
   /* ---- Back from a counter page (html.from-counter, set before first paint) ----
-     Starts black and pushed in on the same counter point, then pulls back (ease-out). */
-  :global(html.from-counter) :global([data-stage-viewport]) {
-    animation: counter-pull 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+     Starts on the field the counter page closed into; it folds back into the strip while
+     the bar fades in. */
+  :global(html.from-counter) .scene {
+    animation: bar-fade-in 520ms ease-out 260ms both;
   }
 
-  :global(html.from-counter) .blackout {
-    animation: arrive-lift 450ms ease-out both;
+  :global(html.from-counter) .unfold {
+    visibility: visible;
+    animation: strip-fold 760ms cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 
   :global(html.from-counter) .header {
     animation: arrive-header 500ms ease-out 700ms both;
   }
 
-  :global(html.from-counter-hold) :global([data-stage-viewport]),
-  :global(html.from-counter-hold) .blackout,
+  :global(html.from-counter-hold) .scene,
+  :global(html.from-counter-hold) .unfold,
   :global(html.from-counter-hold) .header {
     animation-play-state: paused;
   }
 
-  @keyframes counter-push {
+  @keyframes bar-fade-out {
     to {
-      transform: translateY(var(--counter-rise-screen, 0px)) scale(2.4);
+      opacity: 0;
     }
   }
 
-  @keyframes counter-pull {
+  @keyframes bar-fade-in {
     from {
-      transform: translateY(var(--counter-rise-screen, 0px)) scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  @keyframes strip-unfold {
+    to {
+      transform: scaleY(var(--unfold-s, 90));
+    }
+  }
+
+  @keyframes strip-fold {
+    from {
+      transform: scaleY(var(--unfold-s, 90));
     }
     to {
-      transform: none;
+      transform: scaleY(1);
     }
   }
 </style>
 
 <script>
   import { EXIT_FLAG, LEAVE_NAVIGATE_MS, TO_COUNTER_NAVIGATE_MS } from '../lib/scene';
+  import { applyUnfoldVars } from '../lib/unfold';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Choices 01/02: push in on the counter and fade to black, then open the counter page, which
-  // tilts down onto the counter top (CounterCamera.astro). data-to-counter = that page's flag.
+  // Choices 01/02: unfold the counter-top strip into a flat field, then open the counter page,
+  // which tilts down out of that field (CounterCamera.astro). data-to-counter = its flag.
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-counter]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
@@ -1010,6 +1049,7 @@ const breathVars = [
       } catch {
         /* storage unavailable: the page simply loads without its arrival */
       }
+      applyUnfoldVars();
       root.classList.add('to-counter');
       window.setTimeout(() => window.location.assign(link.href), TO_COUNTER_NAVIGATE_MS);
     });

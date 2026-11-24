@@ -87,20 +87,27 @@ export const EXIT_FLAG = 'taverne:exit';
 export const LEAVE_NAVIGATE_MS = 600;
 
 /**
- * Bar ⇄ counter-top pages (the menu book, the order waiver). A bar choice pushes the camera
- * in on the counter top in front of the bartender (COUNTER_FOCUS) and fades to black; the
- * counter page then tilts from a view across the table down to the top-down view
- * (CounterCamera.astro). "Back to the bar" plays it in reverse: the camera tilts back up, and
- * the bar pulls back out from the same counter point.
+ * Bar ⇄ counter-top pages (the menu book, the order waiver). A bar choice unfolds the bar's
+ * thin counter-top strip into a flat field of its own colour (var(--counter-top)) that fills
+ * the window while the rest of the bar fades out; the counter page starts on that same field
+ * (CounterCamera's .handoff) and tilts down out of it, from a view across the table to the
+ * top-down view. The page swap therefore happens on a still frame that is identical on both
+ * sides. "Back to the bar" plays it in reverse: the camera tilts back up into the field, and
+ * the bar folds the field back into the strip.
  *
  * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG); the way back always
  * sets BAR_FROM_COUNTER_FLAG.
  */
-export const COUNTER_FOCUS = { x: 960, y: COUNTER_TOP + 8 };
 export const MENU_FLAG = 'taverne:menu';
 export const ORDER_FLAG = 'taverne:order';
 export const BAR_FROM_COUNTER_FLAG = 'taverne:from-counter';
-/** Bar push-in: 80 ms still pre-roll + 900 ms push + a frame of black. */
-export const TO_COUNTER_NAVIGATE_MS = 1030;
+/** Bar → counter: 80 ms still pre-roll, the strip unfolds (140–860 ms), then navigate. */
+export const TO_COUNTER_NAVIGATE_MS = 900;
 /** Counter page → bar: the camera tilt-up starts after the page's own leave delay, then 800 ms. */
 export const TILT_UP_MS = 800;
+/**
+ * The bar's unfolding strip (.unfold): it covers the counter-top strip below its 1px highlight,
+ * i.e. COUNTER_TOP + 1 … + 16.8 — centre line and half height in stage px.
+ */
+export const STRIP_HALF = (16.8 - 1) / 2;
+export const STRIP_LINE = COUNTER_TOP + 1 + STRIP_HALF;

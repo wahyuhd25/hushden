@@ -1,7 +1,7 @@
 ---
 /**
  * Pre-paint half of CounterCamera: put it BEFORE the <Stage> so it runs before any of the
- * scene is parsed. If the bar's push-in set `flag`, start black with the camera tilted
+ * scene is parsed. If the bar's push-in set `flag`, start on the flat counter field with the camera tilted
  * (html.counter-arriving) and hold that frame until the page has loaded (max 600 ms).
  */
 interface Props {
@@ -18,6 +18,7 @@ const { flag, arrivalMs, clearKeys = [] } = Astro.props;
 
 <script is:inline define:vars={{ flag, arrivalMs, clearKeys }}>
   try {
+
     if (sessionStorage.getItem(flag) === '1') {
       sessionStorage.removeItem(flag);
       clearKeys.forEach((k) => sessionStorage.removeItem(k));
