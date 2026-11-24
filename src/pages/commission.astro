@@ -18,7 +18,7 @@ import CounterCamera from '../components/scene/CounterCamera.astro';
 import CounterOrder from '../components/scene/CounterOrder.astro';
 import OrderWaiver from '../components/order/OrderWaiver.astro';
 import OrderReceipt from '../components/order/OrderReceipt.astro';
-import { ORDER_FLAG, ORDER_TABLE_EDGE } from '../lib/scene';
+import { ORDER_FLAG, ORDER_TABLE_EDGE, TEMPO } from '../lib/scene';
 import hand1xAvif from '../assets/scene/order/hand@1x.avif';
 import hand2xAvif from '../assets/scene/order/hand@2x.avif';
 import hand1xWebp from '../assets/scene/order/hand@1x.webp';
@@ -47,7 +47,7 @@ const date = '22 NOV 2026';
   title="TAVERNE. — Order a drink"
   description="Commission a design from M. Wahyu Hidayat: sign the house's order waiver."
 >
-  <CounterArrival flag={ORDER_FLAG} arrivalMs={3000} />
+  <CounterArrival flag={ORDER_FLAG} arrivalMs={2300} />
   <!-- Before first paint: the hand and the waiver start off the counter and are slid in by the
        script below (unless the visitor prefers reduced motion). -->
   <script is:inline>
@@ -61,13 +61,13 @@ const date = '22 NOV 2026';
   </script>
   <link rel="prefetch" href="/bar/" />
   <Stage label="Ordering at the counter" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style="--header-delay: 2400ms">
+    <header class="header counter-header" slot="hud" style={`--header-delay:${1700 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
 
     <!-- Leaving: the table sinks back into the counter field after an 80 ms still pre-roll. -->
-    <CounterCamera leaveDelay={80} tableEdge={ORDER_TABLE_EDGE}>
+    <CounterCamera leaveDelay={60} tableEdge={ORDER_TABLE_EDGE}>
       <CounterOrder part="wall" slot="backdrop" />
       <CounterOrder part="surface" />
       <!-- The counter art's warm glow (Figma paint5), kept apart so the lamp can come on. -->
@@ -278,6 +278,7 @@ const date = '22 NOV 2026';
 
 <script>
   import { currentOrderNumber, advanceOrderNumber, formatOrderDate } from '../lib/order';
+  import { TEMPO } from '../lib/scene';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -318,6 +319,7 @@ const date = '22 NOV 2026';
   const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const EASE_IN = 'cubic-bezier(0.55, 0, 0.75, 0.2)';
   const EASE_IN_OUT = 'cubic-bezier(0.65, 0, 0.35, 1)';
+  const EASE_SERVE = 'cubic-bezier(0.8, 0, 0.3, 1)'; // slow start, quick acceleration, soft landing
 
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, reduceMotion.matches ? 0 : ms));
 
@@ -360,14 +362,14 @@ const date = '22 NOV 2026';
     root.classList.remove('order-pending');
     const frames = [{ transform: ARRIVE_FROM }, { transform: REST }];
     await Promise.all([
-      play(waiver, frames, { duration: 950, easing: EASE_OUT }),
-      play(hand, frames, { duration: 950, easing: EASE_OUT }),
+      play(waiver, frames, { duration: 650 * TEMPO, easing: EASE_SERVE }),
+      play(hand, frames, { duration: 650 * TEMPO, easing: EASE_SERVE }),
     ]);
     waiver.inert = false; // it can be filled in while the hand leaves
     // the hand lets go and goes back off the counter (a press meanwhile waits for that)
     handLeaving = true;
-    await wait(150);
-    await play(hand, [{ transform: REST }, { transform: HAND_AWAY }], { duration: 600, easing: EASE_IN });
+    await wait(100 * TEMPO);
+    await play(hand, [{ transform: REST }, { transform: HAND_AWAY }], { duration: 400 * TEMPO, easing: EASE_SERVE });
     handLeaving = false;
     busy = false;
     if (queued) {
@@ -385,8 +387,8 @@ const date = '22 NOV 2026';
     }
     if (root.classList.contains('counter-arriving')) {
       // Coming from the bar: start as the lamp finishes coming on (CounterCamera: table up
-      // 200–900 ms, lamp 900–1500 ms after the hold is released).
-      const go = () => window.setTimeout(deliver, 1250);
+      // 120–600 ms, lamp 600–1000 ms after the hold is released).
+      const go = () => window.setTimeout(deliver, 850 * TEMPO);
       if (!root.classList.contains('counter-hold')) return go();
       const watch = new MutationObserver(() => {
         if (root.classList.contains('counter-hold')) return;

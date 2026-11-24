@@ -522,29 +522,29 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* Opening (arrival): closed → open, after the camera has mostly tilted down. */
   :global(html.counter-arriving) .menu-leaf {
-    animation: board-open 1000ms cubic-bezier(0.45, 0.05, 0.3, 1) 2450ms both;
+    animation: board-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1700ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-leaf-shade.is-front {
-    animation: shade-fade-out 1000ms ease-in 2450ms both;
+    animation: shade-fade-out calc(700ms * var(--tempo, 1)) ease-in calc(1700ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-leaf-shade.is-back {
-    animation: shade-fade-in 1000ms ease-out 2450ms both;
+    animation: shade-fade-in calc(700ms * var(--tempo, 1)) ease-out calc(1700ms * var(--tempo, 1)) both;
   }
 
   /* Closing (leaving for the bar): open → closed, after a 130 ms still pre-roll (the board
      appears identical to the open book, so the set-up hitch is invisible). */
   :global(html.counter-leaving) .menu-leaf {
-    animation: board-close 750ms cubic-bezier(0.45, 0.05, 0.3, 1) 130ms both;
+    animation: board-close calc(500ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(60ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .menu-leaf-shade.is-front {
-    animation: shade-fade-in 750ms ease-out 130ms both;
+    animation: shade-fade-in calc(500ms * var(--tempo, 1)) ease-out calc(60ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .menu-leaf-shade.is-back {
-    animation: shade-fade-out 750ms ease-in 130ms both;
+    animation: shade-fade-out calc(500ms * var(--tempo, 1)) ease-in calc(60ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-hold) .menu-leaf,

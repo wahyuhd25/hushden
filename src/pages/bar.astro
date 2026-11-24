@@ -933,9 +933,10 @@ const breathVars = [
      the strip (.unfold, in the strip's own colour) grows about its line until it fills the
      window. The counter page starts on that same flat field and its table grows up out of it, so the
      page swap happens on a still frame that matches on both sides.
-     0–80 ms     still: the layers are set up while nothing moves yet (measured hitch)
-     80–500 ms   the bar fades out
-     140–860 ms  the strip unfolds; navigate at TO_COUNTER_NAVIGATE_MS */
+     0–60 ms     still: the layers are set up while nothing moves yet (measured hitch)
+     60–360 ms   the bar fades out
+     100–600 ms  the strip unfolds (slow start, quick, soft landing); navigate at
+                 TO_COUNTER_NAVIGATE_MS */
   :global(html.to-counter) .bartender,
   :global(html.to-counter) .censor,
   :global(html.to-counter) .detection,
@@ -965,12 +966,12 @@ const breathVars = [
   }
 
   :global(html.to-counter) .scene {
-    animation: bar-fade-out 420ms ease-in 80ms both;
+    animation: bar-fade-out calc(300ms * var(--tempo, 1)) ease-in calc(60ms * var(--tempo, 1)) both;
   }
 
   :global(html.to-counter) .unfold {
     visibility: visible;
-    animation: strip-unfold 720ms cubic-bezier(0.65, 0, 0.35, 1) 140ms both;
+    animation: strip-unfold calc(500ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(100ms * var(--tempo, 1)) both;
   }
 
   :global(html.to-counter) .header {
@@ -982,16 +983,16 @@ const breathVars = [
      Starts on the field the counter page closed into; it folds back into the strip while
      the bar fades in. */
   :global(html.from-counter) .scene {
-    animation: bar-fade-in 520ms ease-out 260ms both;
+    animation: bar-fade-in calc(360ms * var(--tempo, 1)) ease-out calc(180ms * var(--tempo, 1)) both;
   }
 
   :global(html.from-counter) .unfold {
     visibility: visible;
-    animation: strip-fold 760ms cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation: strip-fold calc(520ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) both;
   }
 
   :global(html.from-counter) .header {
-    animation: arrive-header 500ms ease-out 700ms both;
+    animation: arrive-header calc(400ms * var(--tempo, 1)) ease-out calc(480ms * var(--tempo, 1)) both;
   }
 
   :global(html.from-counter-hold) .scene,
@@ -1031,7 +1032,7 @@ const breathVars = [
 </style>
 
 <script>
-  import { EXIT_FLAG, LEAVE_NAVIGATE_MS, TO_COUNTER_NAVIGATE_MS } from '../lib/scene';
+  import { EXIT_FLAG, LEAVE_NAVIGATE_MS, TO_COUNTER_NAVIGATE_MS, TEMPO } from '../lib/scene';
   import { applyUnfoldVars } from '../lib/unfold';
 
   const root = document.documentElement;
@@ -1053,7 +1054,7 @@ const breathVars = [
       }
       applyUnfoldVars();
       root.classList.add('to-counter');
-      window.setTimeout(() => window.location.assign(link.href), TO_COUNTER_NAVIGATE_MS);
+      window.setTimeout(() => window.location.assign(link.href), TO_COUNTER_NAVIGATE_MS * TEMPO);
     });
   });
 

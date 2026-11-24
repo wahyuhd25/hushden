@@ -4,6 +4,8 @@
  * scene is parsed. If the bar's push-in set `flag`, start on the flat counter field, table away
  * (html.counter-arriving) and hold that frame until the page has loaded (max 600 ms).
  */
+import { TEMPO } from '../../lib/scene';
+
 interface Props {
   /** sessionStorage key that makes this page play its arrival. */
   flag: string;
@@ -13,7 +15,8 @@ interface Props {
   clearKeys?: string[];
 }
 
-const { flag, arrivalMs, clearKeys = [] } = Astro.props;
+const { flag, arrivalMs: arrivalBase, clearKeys = [] } = Astro.props;
+const arrivalMs = arrivalBase * TEMPO; // lib/scene.ts
 ---
 
 <script is:inline define:vars={{ flag, arrivalMs, clearKeys }}>

@@ -17,7 +17,7 @@ import CounterCamera from '../../components/scene/CounterCamera.astro';
 import CounterTop from '../../components/scene/CounterTop.astro';
 import HouseMenu from '../../components/menu/HouseMenu.astro';
 import { getWorks } from '../../lib/works';
-import { MENU_FLAG, MENU_TABLE_EDGE } from '../../lib/scene';
+import { MENU_FLAG, MENU_TABLE_EDGE, TEMPO } from '../../lib/scene';
 import bottle1xAvif from '../../assets/scene/menu/bottle@1x.avif';
 import bottle2xAvif from '../../assets/scene/menu/bottle@2x.avif';
 import bottle1xWebp from '../../assets/scene/menu/bottle@1x.webp';
@@ -41,16 +41,16 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
   description="Selected design work by M. Wahyu Hidayat, picked by the keeper."
 >
   <!-- A fresh menu always opens on its first spread. -->
-  <CounterArrival flag={MENU_FLAG} arrivalMs={3700} clearKeys={['taverne:menu-spread']} />
+  <CounterArrival flag={MENU_FLAG} arrivalMs={2600} clearKeys={['taverne:menu-spread']} />
   <link rel="prefetch" href="/bar/" />
   <Stage label="The house menu" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style="--header-delay: 3150ms">
+    <header class="header counter-header" slot="hud" style={`--header-delay:${2100 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
 
-    <!-- Timeline in the styles below. Leaving: the lamp goes out at 1800 ms. -->
-    <CounterCamera leaveDelay={1800} tableEdge={MENU_TABLE_EDGE}>
+    <!-- Timeline in the styles below. Leaving: the lamp goes out at 1200 ms. -->
+    <CounterCamera leaveDelay={1200} tableEdge={MENU_TABLE_EDGE}>
       <CounterTop part="wall" slot="backdrop" />
       <CounterTop part="surface" />
       <!-- The lamp's warm glow and the dark edges of the room (Figma: part of the counter art,
@@ -74,17 +74,17 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 
 <style>
   /* ---- Serving the counter (html.counter-arriving / html.counter-leaving) ----
-     Arriving (from the hold release; CounterCamera: field dims 0–300, table up 200–900,
-     the lamp flickers on 900–1500; everything below starts at +750 ms):
-       1300–2100  right hand slides the bottle in from the left (ease-out)
-       1500–2300  left hand slides the closed book in from the top right
-       2250–2800  right hand lets go and leaves; 2450–3000 the left one
-       2450–3450  the book swings open (HouseMenu); 3150 header
+     Arriving (from the hold release; CounterCamera: field dims 0–200, table up 120–600,
+     the lamp flickers on 600–1000):
+       900–1450   right hand slides the bottle in from the left
+       1050–1600  left hand slides the closed book in from the top right
+       1550–1900  right hand lets go and leaves; 1700–2050 the left one
+       1700–2400  the book swings open (HouseMenu); 2100 header
      Leaving (from the click):
-       130–880    the book closes (HouseMenu)
-       650–1150   left hand comes for the book; 1200–1750 takes it away
-       850–1350   right hand comes for the bottle; 1400–1950 takes it away
-       1800–      lamp out, table down, field back (CounterCamera)
+       60–560     the book closes (HouseMenu)
+       400–750    left hand comes for the book; 750–1150 takes it away
+       550–900    right hand comes for the bottle; 900–1300 takes it away
+       1200–      lamp out, table down, field back (CounterCamera)
      Hands pivot on their fingertips (the frame's paper corner, art point 1282.87, 211.97),
      at 1.2x like the order page; the right hand is the left one mirrored. */
   .bottle {
@@ -121,35 +121,35 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
   }
 
   :global(html.counter-arriving) .bottle {
-    animation: bottle-in 1350ms 750ms both;
+    animation: bottle-in calc(1450ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .hand-bottle {
-    animation: hand-bottle-in 2050ms 750ms both;
+    animation: hand-bottle-in calc(1900ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-slide {
-    animation: book-in 1550ms 750ms both;
+    animation: book-in calc(1600ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .hand-book {
-    animation: hand-book-in 2250ms 750ms both;
+    animation: hand-book-in calc(2050ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .hand-book {
-    animation: hand-book-out 1750ms both;
+    animation: hand-book-out calc(1150ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .menu-slide {
-    animation: book-out 1750ms both;
+    animation: book-out calc(1150ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .hand-bottle {
-    animation: hand-bottle-out 1950ms both;
+    animation: hand-bottle-out calc(1300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .bottle {
-    animation: bottle-out 1950ms both;
+    animation: bottle-out calc(1300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-hold) .bottle,
@@ -158,95 +158,58 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
     animation-play-state: paused;
   }
 
-  /* bottle: off to the left (−900, −200); book: off to the top right (650, −1250) */
+  /* bottle: off to the left (−900, −200); book: off to the top right (650, −1250).
+     Right hand: rest = fingertips on the bottle's shoulder, mirrored. Left hand: rest =
+     fingertips on the closed book's top-right corner (1800.2, 151.65). Generated from the
+     timeline above (motion curve: slow start, quick acceleration, soft landing). */
   @keyframes bottle-in {
     0%,
-    40.7% {
+    62.07% {
       transform: translate(-900px, -200px);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     100% {
       transform: translate(0px, 0px);
     }
   }
 
-  @keyframes bottle-out {
+  @keyframes hand-bottle-in {
     0%,
-    71.8% {
-      transform: translate(0px, 0px);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    47.37% {
+      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    76.32%,
+    81.58% {
+      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     100% {
-      transform: translate(-900px, -200px);
+      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
     }
   }
 
   @keyframes book-in {
     0%,
-    48.4% {
+    65.62% {
       transform: translate(650px, -1250px);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     100% {
       transform: translate(0px, 0px);
     }
   }
 
-  @keyframes book-out {
-    0%,
-    68.6% {
-      transform: translate(0px, 0px);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
-    }
-    100% {
-      transform: translate(650px, -1250px);
-    }
-  }
-
-  /* right hand: rest = fingertips on the bottle's shoulder, mirrored */
-  @keyframes hand-bottle-in {
-    0%,
-    26.8% {
-      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    65.9%,
-    73.2% {
-      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
-    }
-    100% {
-      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
-    }
-  }
-
-  @keyframes hand-bottle-out {
-    0%,
-    43.6% {
-      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    69.2%,
-    71.8% {
-      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
-    }
-    100% {
-      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
-    }
-  }
-
-  /* left hand: rest = fingertips on the closed book's top-right corner (1800.2, 151.65) */
   @keyframes hand-book-in {
     0%,
-    33.3% {
+    51.22% {
       transform: translate(650px, -1250px) translate(517.3px, -60.3px) scale(1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
-    68.9%,
-    75.6% {
+    78.05%,
+    82.93% {
       transform: translate(0px, 0px) translate(517.3px, -60.3px) scale(1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     100% {
       transform: translate(520px, -560px) translate(517.3px, -60.3px) scale(1.2, 1.2);
@@ -255,17 +218,53 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 
   @keyframes hand-book-out {
     0%,
-    37.1% {
+    34.78% {
       transform: translate(520px, -560px) translate(517.3px, -60.3px) scale(1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
-    65.7%,
-    68.6% {
+    65.22% {
       transform: translate(0px, 0px) translate(517.3px, -60.3px) scale(1.2, 1.2);
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     100% {
       transform: translate(650px, -1250px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+    }
+  }
+
+  @keyframes book-out {
+    0%,
+    65.22% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(650px, -1250px);
+    }
+  }
+
+  @keyframes hand-bottle-out {
+    0%,
+    42.31% {
+      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    69.23% {
+      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
+    }
+  }
+
+  @keyframes bottle-out {
+    0%,
+    69.23% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
+    }
+    100% {
+      transform: translate(-900px, -200px);
     }
   }
 

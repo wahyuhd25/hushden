@@ -102,8 +102,14 @@ export const LEAVE_NAVIGATE_MS = 600;
 export const MENU_FLAG = 'taverne:menu';
 export const ORDER_FLAG = 'taverne:order';
 export const BAR_FROM_COUNTER_FLAG = 'taverne:from-counter';
-/** Bar → counter: 80 ms still pre-roll, the strip unfolds (140–860 ms), then navigate. */
-export const TO_COUNTER_NAVIGATE_MS = 900;
+/**
+ * Tempo of the whole bar ⇄ counter transition: every duration and delay below, and in the
+ * CSS (as calc(… * var(--tempo)), --tempo set on <html> by layouts/Base.astro), is multiplied
+ * by it. 1 = the quickest version tried; raise it to slow everything down evenly.
+ */
+export const TEMPO = 1.25;
+/** Bar → counter: 60 ms still pre-roll, the strip unfolds (100–600 ms), then navigate (× TEMPO). */
+export const TO_COUNTER_NAVIGATE_MS = 640;
 /**
  * Where the table top starts in each counter art (stage y of its bright front edge): above it
  * is the back wall, part of the room's background; from it down is the table that rises.
@@ -111,7 +117,7 @@ export const TO_COUNTER_NAVIGATE_MS = 900;
 export const MENU_TABLE_EDGE = 137;
 export const ORDER_TABLE_EDGE = 177;
 /** Counter page → bar, after the page's leave delay: lamp off, table down, field back, navigate. */
-export const LEAVE_TAIL_MS = 1200;
+export const LEAVE_TAIL_MS = 800;
 /**
  * The bar's unfolding strip (.unfold): it covers the counter-top strip below its 1px highlight,
  * i.e. COUNTER_TOP + 1 … + 16.8 — centre line and half height in stage px.

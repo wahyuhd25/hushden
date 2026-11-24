@@ -3,15 +3,15 @@
  * The counter top under the camera, shared by the counter pages (/work, /commission).
  *
  * Arriving from the bar (CounterArrival.astro, placed before the Stage):
- *   0–300 ms     the flat counter field the bar's strip unfolded into (.handoff,
+ *   0–200 ms     the flat counter field the bar's strip unfolded into (.handoff,
  *                var(--counter-top)) dims to the room's dark (.backdrop, #080706 — the
  *                counter art's own darkest, so the unlit table still reads as it rises)
- *   200–900 ms   the table top, unlit, grows up from the bottom of the window to its front
+ *   120–600 ms   the table top, unlit, grows up from the bottom of the window to its front
  *                edge (`tableEdge`), in front of the back wall (`backdrop` slot). A wipe:
  *                .reveal moves up while .reveal-inner moves down by the same amount, so the
  *                table itself stays still; it lets go at the end, so nothing stays isolated
  *                from the lamp light (which also falls on the wall)
- *   900–1500 ms  the lamp flickers on: every layer marked `.counter-light` (the page's glow,
+ *   600–1000 ms  the lamp flickers on: every layer marked `.counter-light` (the page's glow,
  *                vignette and lamp light; `--light-max` = its resting opacity)
  * Then the pages bring their own things onto it (the menu book and bottle, the waiver).
  *
@@ -28,10 +28,10 @@
  * Slots: default = everything on the counter; `overlay` = layers over it (lamp light etc.).
  * Both are in stage coordinates.
  */
-import { BAR_FROM_COUNTER_FLAG, LEAVE_TAIL_MS } from '../../lib/scene';
+import { BAR_FROM_COUNTER_FLAG, LEAVE_TAIL_MS, TEMPO } from '../../lib/scene';
 
-/** The table starts sinking once the lamp is fully out (lamp-off is 350 ms). */
-const SINK_AFTER_MS = 350;
+/** The table starts sinking once the lamp is fully out (lamp-off is 250 ms). */
+const SINK_AFTER_MS = 250;
 
 interface Props {
   /** When the lamp starts going out when leaving for the bar (ms after the click). */
@@ -41,16 +41,17 @@ interface Props {
 }
 
 const { leaveDelay, tableEdge } = Astro.props;
-const navigateMs = leaveDelay + LEAVE_TAIL_MS;
+// all times × TEMPO (lib/scene.ts); the CSS below does the same with var(--tempo)
+const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
 ---
 
 <div
   class="scene"
   data-counter-scene
   data-navigate-ms={navigateMs}
-  data-sink-ms={leaveDelay + SINK_AFTER_MS}
+  data-sink-ms={(leaveDelay + SINK_AFTER_MS) * TEMPO}
   data-bar-flag={BAR_FROM_COUNTER_FLAG}
-  style={`--leave-delay:${leaveDelay}ms;--table-edge:${tableEdge}px`}
+  style={`--leave-delay:${leaveDelay * TEMPO}ms;--table-edge:${tableEdge}px`}
 >
   <!-- The dark room behind the table, and the flat counter-colour field the bar's
        counter-top strip unfolds into (both only shown during the transitions). -->
@@ -118,57 +119,57 @@ const navigateMs = leaveDelay + LEAVE_TAIL_MS;
 
   /* ---- Arriving from the bar (html.counter-arriving): see the header comment ---- */
   :global(html.counter-arriving) .backdrop {
-    animation: shown-until 900ms steps(1, end) both;
+    animation: shown-until calc(600ms * var(--tempo, 1)) steps(1, end) both;
   }
 
   :global(html.counter-arriving) .handoff {
-    animation: field-dims 300ms ease-in-out both;
+    animation: field-dims calc(200ms * var(--tempo, 1)) ease-in-out both;
   }
 
   :global(html.counter-arriving) .reveal {
     overflow: hidden;
-    animation: table-up 700ms 200ms backwards;
+    animation: table-up calc(480ms * var(--tempo, 1)) calc(120ms * var(--tempo, 1)) backwards;
   }
 
   :global(html.counter-arriving) .reveal-inner {
-    animation: table-up-hold 700ms 200ms backwards;
+    animation: table-up-hold calc(480ms * var(--tempo, 1)) calc(120ms * var(--tempo, 1)) backwards;
   }
 
   :global(html.counter-arriving .counter-light) {
-    animation: lamp-on 600ms linear 900ms both;
+    animation: lamp-on calc(400ms * var(--tempo, 1)) linear calc(600ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving .counter-header) {
-    animation: counter-header-in 400ms ease-out var(--header-delay, 1700ms) both;
+    animation: counter-header-in calc(400ms * var(--tempo, 1)) ease-out var(--header-delay, 1700ms) both;
   }
 
   /* ---- Leaving for the bar (html.counter-leaving, set by the click handler) ----
-     --leave-delay       the lamp flickers out (350 ms)
-     +350–950 ms         the table sinks back down to the dark (html.counter-sinking)
-     +900–1150 ms        the counter field comes back; navigate at +LEAVE_TAIL_MS
+     --leave-delay       the lamp flickers out (250 ms)
+     +250–650 ms         the table sinks back down to the dark (html.counter-sinking)
+     +600–750 ms         the counter field comes back; navigate at +LEAVE_TAIL_MS
      The sink is a separate class, added by the script when it starts: an animation waiting
      on .reveal (even in its delay) makes it an isolated group, and then the lamp light inside
      it is no longer multiplied onto the back wall outside it — it showed as a pale band
      above the table while the hands were still clearing it. */
   :global(html.counter-leaving .counter-light) {
-    animation: lamp-off 350ms linear var(--leave-delay) both;
+    animation: lamp-off calc(250ms * var(--tempo, 1)) linear var(--leave-delay) both;
   }
 
   :global(html.counter-leaving) .backdrop {
-    animation: shown-from 1ms steps(1, start) calc(var(--leave-delay) + 350ms) both;
+    animation: shown-from 1ms steps(1, start) calc(var(--leave-delay) + 250ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-sinking) .reveal {
     overflow: hidden;
-    animation: table-down 600ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    animation: table-down calc(400ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) forwards;
   }
 
   :global(html.counter-sinking) .reveal-inner {
-    animation: table-down-hold 600ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    animation: table-down-hold calc(400ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) forwards;
   }
 
   :global(html.counter-leaving) .handoff {
-    animation: field-returns 250ms ease-in-out calc(var(--leave-delay) + 900ms) both;
+    animation: field-returns calc(150ms * var(--tempo, 1)) ease-in-out calc(var(--leave-delay) + 600ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving .counter-header) {
@@ -226,7 +227,7 @@ const navigateMs = leaveDelay + LEAVE_TAIL_MS;
   @keyframes table-up {
     0% {
       transform: translateY(var(--vis-h, 1080px));
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     99.9% {
       transform: translateY(calc(var(--table-edge, 0px) - var(--vis-top, 0px)));
@@ -239,7 +240,7 @@ const navigateMs = leaveDelay + LEAVE_TAIL_MS;
   @keyframes table-up-hold {
     0% {
       transform: translateY(calc(-1 * var(--vis-h, 1080px)));
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+      animation-timing-function: cubic-bezier(0.8, 0, 0.3, 1);
     }
     99.9% {
       transform: translateY(calc(var(--vis-top, 0px) - var(--table-edge, 0px)));
