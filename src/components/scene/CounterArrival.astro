@@ -1,7 +1,7 @@
 ---
 /**
  * Pre-paint half of CounterCamera: put it BEFORE the <Stage> so it runs before any of the
- * scene is parsed. If the bar's push-in set `flag`, start on the flat counter field with the camera tilted
+ * scene is parsed. If the bar's push-in set `flag`, start on the flat counter field, table away
  * (html.counter-arriving) and hold that frame until the page has loaded (max 600 ms).
  */
 interface Props {
@@ -18,6 +18,11 @@ const { flag, arrivalMs, clearKeys = [] } = Astro.props;
 
 <script is:inline define:vars={{ flag, arrivalMs, clearKeys }}>
   try {
+    // The visible stage rows, for the table wipe (same as applyRevealVars in lib/unfold.ts).
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const halfVisible = innerHeight / (2 * scale) + 2;
+    document.documentElement.style.setProperty('--vis-top', `${540 - halfVisible}px`);
+    document.documentElement.style.setProperty('--vis-h', `${2 * halfVisible}px`);
 
     if (sessionStorage.getItem(flag) === '1') {
       sessionStorage.removeItem(flag);

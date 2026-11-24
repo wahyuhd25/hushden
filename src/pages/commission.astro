@@ -7,8 +7,8 @@
  * hand takes it away and comes back with a receipt, which is brought into focus while the
  * counter dims.
  *
- * Arriving from the bar (ORDER_FLAG), the camera first tilts down onto the counter top
- * (CounterCamera).
+ * Arriving from the bar (ORDER_FLAG), the table top first grows up out of the dark and the
+ * lamp flickers on (CounterCamera).
  */
 import Base from '../layouts/Base.astro';
 import Stage from '../components/Stage.astro';
@@ -18,12 +18,15 @@ import CounterCamera from '../components/scene/CounterCamera.astro';
 import CounterOrder from '../components/scene/CounterOrder.astro';
 import OrderWaiver from '../components/order/OrderWaiver.astro';
 import OrderReceipt from '../components/order/OrderReceipt.astro';
-import { ORDER_FLAG } from '../lib/scene';
+import { ORDER_FLAG, ORDER_TABLE_EDGE } from '../lib/scene';
 import hand1xAvif from '../assets/scene/order/hand@1x.avif';
 import hand2xAvif from '../assets/scene/order/hand@2x.avif';
 import hand1xWebp from '../assets/scene/order/hand@1x.webp';
 import focus1xAvif from '../assets/scene/order/counter-order-focus@1x.avif';
 import focus1xWebp from '../assets/scene/order/counter-order-focus@1x.webp';
+import pen1xAvif from '../assets/scene/order/pen@1x.avif';
+import pen2xAvif from '../assets/scene/order/pen@2x.avif';
+import pen1xWebp from '../assets/scene/order/pen@1x.webp';
 
 const imageSet = (webp: string, avif1x: string, avif2x?: string) =>
   [
@@ -33,6 +36,7 @@ const imageSet = (webp: string, avif1x: string, avif2x?: string) =>
 
 const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 const focusBg = imageSet(focus1xWebp.src, focus1xAvif.src);
+const penBg = imageSet(pen1xWebp.src, pen1xAvif.src, pen2xAvif.src);
 
 // What the frame shows; the page swaps in the visit's own order number and today's date.
 const number = '0007';
@@ -43,7 +47,7 @@ const date = '22 NOV 2026';
   title="TAVERNE. — Order a drink"
   description="Commission a design from M. Wahyu Hidayat: sign the house's order waiver."
 >
-  <CounterArrival flag={ORDER_FLAG} arrivalMs={2300} />
+  <CounterArrival flag={ORDER_FLAG} arrivalMs={3000} />
   <!-- Before first paint: the hand and the waiver start off the counter and are slid in by the
        script below (unless the visitor prefers reduced motion). -->
   <script is:inline>
@@ -57,20 +61,25 @@ const date = '22 NOV 2026';
   </script>
   <link rel="prefetch" href="/bar/" />
   <Stage label="Ordering at the counter" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style="--header-delay: 1700ms">
+    <header class="header counter-header" slot="hud" style="--header-delay: 2400ms">
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
 
-    <!-- Leaving: the camera tilts up after an 80 ms still pre-roll. -->
-    <CounterCamera leaveDelay={80}>
-      <CounterOrder />
+    <!-- Leaving: the table sinks back into the counter field after an 80 ms still pre-roll. -->
+    <CounterCamera leaveDelay={80} tableEdge={ORDER_TABLE_EDGE}>
+      <CounterOrder part="wall" slot="backdrop" />
+      <CounterOrder part="surface" />
+      <!-- The counter art's warm glow (Figma paint5), kept apart so the lamp can come on. -->
+      <div class="table-glow counter-light" aria-hidden="true"></div>
+      <!-- The pen lies on the counter above that glow (as in the frame). -->
+      <div class="pen" style={penBg} aria-hidden="true"></div>
       <OrderWaiver number={number} date={date} />
 
       <!-- Lamp light: the same pool of light as the menu page (/work's lamplight), so the
            waiver and the menu book read as the same paper. Static, outside the tilting layer. -->
       <div class="lighting" slot="overlay" aria-hidden="true">
-        <div class="light-multiply"></div>
+        <div class="light-multiply counter-light"></div>
       </div>
 
       <!-- Focus on the receipt: the lit counter, slightly blurred (Figma: 1.8px backdrop blur,
@@ -80,13 +89,13 @@ const date = '22 NOV 2026';
         <div class="focus-dark"></div>
       </div>
 
-      <div class="counter-tilt receipt-layer" slot="overlay" data-receipt-layer>
+      <div class="receipt-layer" slot="overlay" data-receipt-layer>
         <OrderReceipt number={number} date={date} />
       </div>
 
       <!-- The keeper's hand: above everything it carries. Its lamp light is baked into the
            bitmap (it is drawn above the live light layers). -->
-      <div class="counter-tilt hand-layer" slot="overlay" aria-hidden="true">
+      <div class="hand-layer" slot="overlay" aria-hidden="true">
         <div class="hand" data-hand style={handBg}></div>
       </div>
     </CounterCamera>
@@ -118,6 +127,34 @@ const date = '22 NOV 2026';
     );
     mix-blend-mode: multiply;
     opacity: 0.72;
+    --light-max: 0.72; /* resting opacity, for the lamp flicker (CounterCamera) */
+  }
+
+  /* The pen with its drop shadow (Figma filter region 1291.78, 532.68). */
+  .pen {
+    position: absolute;
+    left: 1291px;
+    top: 532px;
+    width: 257px;
+    height: 362px;
+    background-size: 257px 362px;
+    background-repeat: no-repeat;
+  }
+
+  /* Order paint5: centre (921.6, 604.8), radii 960×712.8, + the −5760/−3240 offset. */
+  .table-glow {
+    position: absolute;
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    background: radial-gradient(
+      960px 712.8px at 6681.6px 3844.8px,
+      rgba(255, 214, 150, 0.24) 0%,
+      rgba(255, 200, 120, 0.07) 48%,
+      rgba(255, 200, 120, 0) 76%
+    );
+    pointer-events: none;
   }
 
   .focus {
@@ -145,6 +182,8 @@ const date = '22 NOV 2026';
 
   .receipt-layer,
   .hand-layer {
+    position: absolute;
+    inset: 0;
     pointer-events: none;
   }
 
@@ -345,9 +384,9 @@ const date = '22 NOV 2026';
       return;
     }
     if (root.classList.contains('counter-arriving')) {
-      // Coming from the bar: start while the camera is still settling (it moves for 1100 ms
-      // once the hold is released).
-      const go = () => window.setTimeout(deliver, 750);
+      // Coming from the bar: start as the lamp finishes coming on (CounterCamera: table up
+      // 200–900 ms, lamp 900–1500 ms after the hold is released).
+      const go = () => window.setTimeout(deliver, 1250);
       if (!root.classList.contains('counter-hold')) return go();
       const watch = new MutationObserver(() => {
         if (root.classList.contains('counter-hold')) return;

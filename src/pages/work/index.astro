@@ -3,9 +3,11 @@
  * "The house recommends" — the works menu (bar choice 01).
  * From the Figma frame "Counter Top": an open menu book on the counter beside the house pour.
  *
- * Arriving from the bar (MENU_FLAG), the camera tilts down onto the counter top
- * (CounterCamera) and the closed book swings open (HouseMenu); "Back to the bar" closes the
- * book first, then the camera tilts back up.
+ * Arriving from the bar (MENU_FLAG), the table top grows up out of the dark and the lamp
+ * flickers on (CounterCamera); then the keeper's hands slide the house pour and, just behind
+ * it, the closed menu book onto it, let go, and the book swings open (HouseMenu). "Back to the
+ * bar" closes the book, the hands take the book and then the bottle away, the lamp goes out
+ * and the table sinks back down.
  */
 import Base from '../../layouts/Base.astro';
 import Stage from '../../components/Stage.astro';
@@ -15,9 +17,23 @@ import CounterCamera from '../../components/scene/CounterCamera.astro';
 import CounterTop from '../../components/scene/CounterTop.astro';
 import HouseMenu from '../../components/menu/HouseMenu.astro';
 import { getWorks } from '../../lib/works';
-import { MENU_FLAG } from '../../lib/scene';
+import { MENU_FLAG, MENU_TABLE_EDGE } from '../../lib/scene';
+import bottle1xAvif from '../../assets/scene/menu/bottle@1x.avif';
+import bottle2xAvif from '../../assets/scene/menu/bottle@2x.avif';
+import bottle1xWebp from '../../assets/scene/menu/bottle@1x.webp';
+import hand1xAvif from '../../assets/scene/menu/hand@1x.avif';
+import hand2xAvif from '../../assets/scene/menu/hand@2x.avif';
+import hand1xWebp from '../../assets/scene/menu/hand@1x.webp';
 
 const works = await getWorks();
+
+const imageSet = (webp: string, avif1x: string, avif2x: string) =>
+  [
+    `background-image:url(${webp})`,
+    `background-image:image-set(url(${avif1x}) type("image/avif") 1x, url(${avif2x}) type("image/avif") 2x, url(${webp}) type("image/webp") 1x)`,
+  ].join(';');
+const bottleBg = imageSet(bottle1xWebp.src, bottle1xAvif.src, bottle2xAvif.src);
+const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 ---
 
 <Base
@@ -25,30 +41,264 @@ const works = await getWorks();
   description="Selected design work by M. Wahyu Hidayat, picked by the keeper."
 >
   <!-- A fresh menu always opens on its first spread. -->
-  <CounterArrival flag={MENU_FLAG} arrivalMs={2300} clearKeys={['taverne:menu-spread']} />
+  <CounterArrival flag={MENU_FLAG} arrivalMs={3700} clearKeys={['taverne:menu-spread']} />
   <link rel="prefetch" href="/bar/" />
   <Stage label="The house menu" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style="--header-delay: 1700ms">
+    <header class="header counter-header" slot="hud" style="--header-delay: 3150ms">
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
 
-    <!-- Arrival: tilt 0–1100 ms, the book opens 900–1900 ms (HouseMenu), header at 1700 ms.
-         Leaving: the book closes 130–880 ms, then the camera tilts up at 580 ms. -->
-    <CounterCamera leaveDelay={580}>
-      <CounterTop />
-      <HouseMenu works={works} />
-      <!-- Lamp light falling on the counter and the book (Figma layer 44): multiply, 72%.
-           Kept OUTSIDE the tilting layer on purpose: a multiply blend inside the 3D-tilting
-           layer had to be recomposited every frame (measured 25–29% dropped frames vs 3–4%
-           out here). At rest the result is identical; during the ~1s tilt the light pool
-           simply stays put on screen. -->
-      <div class="lamplight" slot="overlay" aria-hidden="true"></div>
+    <!-- Timeline in the styles below. Leaving: the lamp goes out at 1800 ms. -->
+    <CounterCamera leaveDelay={1800} tableEdge={MENU_TABLE_EDGE}>
+      <CounterTop part="wall" slot="backdrop" />
+      <CounterTop part="surface" />
+      <!-- The lamp's warm glow and the dark edges of the room (Figma: part of the counter art,
+           kept apart so the lamp can come on). -->
+      <div class="table-glow counter-light" aria-hidden="true"></div>
+      <div class="table-vignette counter-light" aria-hidden="true"></div>
+      <!-- The house pour (Figma: part of the counter art), its own layer so it can be served. -->
+      <div class="bottle" style={bottleBg} aria-hidden="true"></div>
+      <div class="menu-slide">
+        <HouseMenu works={works} />
+      </div>
+      <!-- The keeper's hands (under the lamp light, so they are lit where they are): the left
+           one brings the book, the right one — the same art, mirrored — the bottle. -->
+      <div class="hand hand-book" style={handBg} aria-hidden="true"></div>
+      <div class="hand hand-bottle" style={handBg} aria-hidden="true"></div>
+      <!-- Lamp light falling on the counter and the book (Figma layer 44): multiply, 72%. -->
+      <div class="lamplight counter-light" slot="overlay" aria-hidden="true"></div>
     </CounterCamera>
   </Stage>
 </Base>
 
 <style>
+  /* ---- Serving the counter (html.counter-arriving / html.counter-leaving) ----
+     Arriving (from the hold release; CounterCamera: field dims 0–300, table up 200–900,
+     the lamp flickers on 900–1500; everything below starts at +750 ms):
+       1300–2100  right hand slides the bottle in from the left (ease-out)
+       1500–2300  left hand slides the closed book in from the top right
+       2250–2800  right hand lets go and leaves; 2450–3000 the left one
+       2450–3450  the book swings open (HouseMenu); 3150 header
+     Leaving (from the click):
+       130–880    the book closes (HouseMenu)
+       650–1150   left hand comes for the book; 1200–1750 takes it away
+       850–1350   right hand comes for the bottle; 1400–1950 takes it away
+       1800–      lamp out, table down, field back (CounterCamera)
+     Hands pivot on their fingertips (the frame's paper corner, art point 1282.87, 211.97),
+     at 1.2x like the order page; the right hand is the left one mirrored. */
+  .bottle {
+    position: absolute;
+    left: -480px;
+    top: -120px;
+    width: 960px;
+    height: 1320px;
+    background-size: 960px 1320px;
+    background-repeat: no-repeat;
+  }
+
+  .menu-slide {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hand {
+    position: absolute;
+    left: 1160px;
+    top: -470px;
+    width: 529px;
+    height: 927px;
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+    transform-origin: 122.87px 681.97px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  :global(html.counter-arriving) .hand,
+  :global(html.counter-leaving) .hand {
+    visibility: visible;
+  }
+
+  :global(html.counter-arriving) .bottle {
+    animation: bottle-in 1350ms 750ms both;
+  }
+
+  :global(html.counter-arriving) .hand-bottle {
+    animation: hand-bottle-in 2050ms 750ms both;
+  }
+
+  :global(html.counter-arriving) .menu-slide {
+    animation: book-in 1550ms 750ms both;
+  }
+
+  :global(html.counter-arriving) .hand-book {
+    animation: hand-book-in 2250ms 750ms both;
+  }
+
+  :global(html.counter-leaving) .hand-book {
+    animation: hand-book-out 1750ms both;
+  }
+
+  :global(html.counter-leaving) .menu-slide {
+    animation: book-out 1750ms both;
+  }
+
+  :global(html.counter-leaving) .hand-bottle {
+    animation: hand-bottle-out 1950ms both;
+  }
+
+  :global(html.counter-leaving) .bottle {
+    animation: bottle-out 1950ms both;
+  }
+
+  :global(html.counter-hold) .bottle,
+  :global(html.counter-hold) .menu-slide,
+  :global(html.counter-hold) .hand {
+    animation-play-state: paused;
+  }
+
+  /* bottle: off to the left (−900, −200); book: off to the top right (650, −1250) */
+  @keyframes bottle-in {
+    0%,
+    40.7% {
+      transform: translate(-900px, -200px);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes bottle-out {
+    0%,
+    71.8% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(-900px, -200px);
+    }
+  }
+
+  @keyframes book-in {
+    0%,
+    48.4% {
+      transform: translate(650px, -1250px);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes book-out {
+    0%,
+    68.6% {
+      transform: translate(0px, 0px);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(650px, -1250px);
+    }
+  }
+
+  /* right hand: rest = fingertips on the bottle's shoulder, mirrored */
+  @keyframes hand-bottle-in {
+    0%,
+    26.8% {
+      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    65.9%,
+    73.2% {
+      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
+    }
+  }
+
+  @keyframes hand-bottle-out {
+    0%,
+    43.6% {
+      transform: translate(-520px, -560px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    69.2%,
+    71.8% {
+      transform: translate(0px, 0px) translate(-1053px, -92px) scale(-1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(-900px, -200px) translate(-1053px, -92px) scale(-1.2, 1.2);
+    }
+  }
+
+  /* left hand: rest = fingertips on the closed book's top-right corner (1800.2, 151.65) */
+  @keyframes hand-book-in {
+    0%,
+    33.3% {
+      transform: translate(650px, -1250px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    68.9%,
+    75.6% {
+      transform: translate(0px, 0px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(520px, -560px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+    }
+  }
+
+  @keyframes hand-book-out {
+    0%,
+    37.1% {
+      transform: translate(520px, -560px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    65.7%,
+    68.6% {
+      transform: translate(0px, 0px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      transform: translate(650px, -1250px) translate(517.3px, -60.3px) scale(1.2, 1.2);
+    }
+  }
+
+  /* The counter art's own light, as layers (Counter Top paint4 / paint5), drawn far past the
+     stage: a warm glow around (1113.59, 612.01) and the room's dark edges around
+     (1055.99, 600.01); + the −5760/−3240 offset. */
+  .table-glow,
+  .table-vignette {
+    position: absolute;
+    left: -5760px;
+    top: -3240px;
+    width: 13440px;
+    height: 7560px;
+    pointer-events: none;
+  }
+
+  .table-glow {
+    background: radial-gradient(
+      998.39px 815.99px at 6873.59px 3852.01px,
+      rgba(255, 214, 150, 0.26) 0%,
+      rgba(255, 200, 120, 0.08) 48%,
+      rgba(255, 200, 120, 0) 76%
+    );
+  }
+
+  .table-vignette {
+    background: radial-gradient(
+      1439.98px 1019.98px at 6815.99px 3840.01px,
+      rgba(8, 7, 6, 0) 40%,
+      rgba(8, 7, 6, 0.75) 100%
+    );
+  }
+
   /* Radial pool of warm light (paint9), drawn far past the stage so wide screens stay lit
      consistently; centre (1113.59, 588.01) + the −5760/−3240 offset. */
   .lamplight {
@@ -66,6 +316,7 @@ const works = await getWorks();
     );
     mix-blend-mode: multiply;
     opacity: 0.72;
+    --light-max: 0.72; /* resting opacity, for the lamp flicker (CounterCamera) */
     pointer-events: none;
   }
 

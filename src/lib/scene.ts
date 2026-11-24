@@ -90,10 +90,11 @@ export const LEAVE_NAVIGATE_MS = 600;
  * Bar ⇄ counter-top pages (the menu book, the order waiver). A bar choice unfolds the bar's
  * thin counter-top strip into a flat field of its own colour (var(--counter-top)) that fills
  * the window while the rest of the bar fades out; the counter page starts on that same field
- * (CounterCamera's .handoff) and tilts down out of it, from a view across the table to the
- * top-down view. The page swap therefore happens on a still frame that is identical on both
- * sides. "Back to the bar" plays it in reverse: the camera tilts back up into the field, and
- * the bar folds the field back into the strip.
+ * (CounterCamera's .handoff), which dims to the room's dark (#080706); the table top grows up from the
+ * bottom edge, unlit, the lamp flickers on, and the keeper's hands slide the things onto it.
+ * The page swap therefore happens on a still frame that is identical on both sides. "Back to
+ * the bar" plays it in reverse: the things are taken away, the lamp goes out, the table sinks,
+ * the field returns, and the bar folds the field back into the strip.
  *
  * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG); the way back always
  * sets BAR_FROM_COUNTER_FLAG.
@@ -103,8 +104,14 @@ export const ORDER_FLAG = 'taverne:order';
 export const BAR_FROM_COUNTER_FLAG = 'taverne:from-counter';
 /** Bar → counter: 80 ms still pre-roll, the strip unfolds (140–860 ms), then navigate. */
 export const TO_COUNTER_NAVIGATE_MS = 900;
-/** Counter page → bar: the camera tilt-up starts after the page's own leave delay, then 800 ms. */
-export const TILT_UP_MS = 800;
+/**
+ * Where the table top starts in each counter art (stage y of its bright front edge): above it
+ * is the back wall, part of the room's background; from it down is the table that rises.
+ */
+export const MENU_TABLE_EDGE = 137;
+export const ORDER_TABLE_EDGE = 177;
+/** Counter page → bar, after the page's leave delay: lamp off, table down, field back, navigate. */
+export const LEAVE_TAIL_MS = 1200;
 /**
  * The bar's unfolding strip (.unfold): it covers the counter-top strip below its 1px highlight,
  * i.e. COUNTER_TOP + 1 … + 16.8 — centre line and half height in stage px.

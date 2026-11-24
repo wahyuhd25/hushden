@@ -3,14 +3,33 @@
  * The counter top (and the house-pour bottle) behind the menu page.
  *
  * Pre-rendered bitmap of the Figma frame "Counter Top" (source: counter-top.source.svg), with the
- * book, its text, the lamp-light overlay and the header removed — those are built in HTML/CSS.
+ * book, its text, the lamp-light overlay, the header and the house-pour bottle removed — those
+ * are built in HTML/CSS (the bottle is its own bitmap, bottle@*, so the keeper can serve it).
  * The art was extended past the 1920×1080 frame to x −480…2400, y −120…1200 so 16:10 and 21:9
  * screens are filled without seams, then rendered in Chrome at 1x/2x and encoded as
  * AVIF 4:4:4 q80 (+ WebP q95 fallback). Re-render if the counter or bottle design changes.
+
+ * `part`: the art is shown as two layers from the same bitmap — `wall` (the back wall above the
+ * table's front edge, part of the room's background in the bar ⇄ counter transition) and
+ * `surface` (the table top from that edge down, which rises in the transition). The edge is
+ * cut on a whole pixel so the two meet without a seam.
  */
 import top1xAvif from '../../assets/scene/menu/counter-top@1x.avif';
 import top2xAvif from '../../assets/scene/menu/counter-top@2x.avif';
 import top1xWebp from '../../assets/scene/menu/counter-top@1x.webp';
+
+import { MENU_TABLE_EDGE } from '../../lib/scene';
+
+interface Props {
+  part: 'wall' | 'surface';
+}
+
+const { part } = Astro.props;
+const EDGE = MENU_TABLE_EDGE;
+const box =
+  part === 'wall'
+    ? `top:-120px;height:${EDGE + 120}px;background-position:0 0`
+    : `top:${EDGE}px;height:${1200 - EDGE}px;background-position:0 -${EDGE + 120}px`;
 
 const background = [
   `background-image:url(${top1xWebp.src})`,
@@ -18,15 +37,13 @@ const background = [
 ].join(';');
 ---
 
-<div class="counter-top" style={background} aria-hidden="true"></div>
+<div class="counter-top" style={`${background};${box}`} aria-hidden="true"></div>
 
 <style>
   .counter-top {
     position: absolute;
     left: -480px;
-    top: -120px;
     width: 2880px;
-    height: 1320px;
     background-size: 2880px 1320px;
     background-repeat: no-repeat;
   }

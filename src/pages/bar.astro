@@ -931,7 +931,7 @@ const breathVars = [
   /* ---- To a counter page (html.to-counter: choice 01 menu book, choice 02 order waiver) ----
      The counter-top strip unfolds into the counter page: the bar fades to near-black while
      the strip (.unfold, in the strip's own colour) grows about its line until it fills the
-     window. The counter page starts on that same flat field and tilts down out of it, so the
+     window. The counter page starts on that same flat field and its table grows up out of it, so the
      page swap happens on a still frame that matches on both sides.
      0–80 ms     still: the layers are set up while nothing moves yet (measured hitch)
      80–500 ms   the bar fades out
@@ -1012,6 +1012,7 @@ const breathVars = [
     }
   }
 
+
   @keyframes strip-unfold {
     to {
       transform: scaleY(var(--unfold-s, 90));
@@ -1026,6 +1027,7 @@ const breathVars = [
       transform: scaleY(1);
     }
   }
+
 </style>
 
 <script>
@@ -1036,7 +1038,7 @@ const breathVars = [
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Choices 01/02: unfold the counter-top strip into a flat field, then open the counter page,
-  // which tilts down out of that field (CounterCamera.astro). data-to-counter = its flag.
+  // whose table grows up out of that field (CounterCamera.astro). data-to-counter = its flag.
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-counter]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;

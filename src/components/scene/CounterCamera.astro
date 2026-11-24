@@ -1,87 +1,141 @@
 ---
 /**
- * The camera over the counter top, shared by the counter pages (/work, /commission).
+ * The counter top under the camera, shared by the counter pages (/work, /commission).
  *
- * Arriving from the bar (CounterArrival.astro, placed before the Stage), the page starts on
- * the flat counter field the bar's strip unfolded into (.handoff, var(--counter-top)); the
- * field lifts while the camera tilts down from a view across the table to the top-down view.
- * Links marked `data-to-bar` play it in reverse — after the page's own `leaveDelay` (e.g. the
- * menu book closing first), the camera tilts back up into the field and the bar folds it back
- * into its counter strip (BAR_FROM_COUNTER_FLAG).
+ * Arriving from the bar (CounterArrival.astro, placed before the Stage):
+ *   0–300 ms     the flat counter field the bar's strip unfolded into (.handoff,
+ *                var(--counter-top)) dims to the room's dark (.backdrop, #080706 — the
+ *                counter art's own darkest, so the unlit table still reads as it rises)
+ *   200–900 ms   the table top, unlit, grows up from the bottom of the window to its front
+ *                edge (`tableEdge`), in front of the back wall (`backdrop` slot). A wipe:
+ *                .reveal moves up while .reveal-inner moves down by the same amount, so the
+ *                table itself stays still; it lets go at the end, so nothing stays isolated
+ *                from the lamp light (which also falls on the wall)
+ *   900–1500 ms  the lamp flickers on: every layer marked `.counter-light` (the page's glow,
+ *                vignette and lamp light; `--light-max` = its resting opacity)
+ * Then the pages bring their own things onto it (the menu book and bottle, the waiver).
+ *
+ * Links marked `data-to-bar` play it in reverse: after the page's own `leaveDelay` (the book
+ * being taken away…), the lamp flickers off, the table sinks back down (html.counter-sinking),
+ * the counter field comes back, and the bar folds it into its counter strip
+ * (BAR_FROM_COUNTER_FLAG).
  *
  * Classes on <html>: counter-arriving (+ counter-hold until the page has loaded, max 600 ms)
  * and counter-leaving. Pages hook their own animations onto the same classes; a header with
  * the class `counter-header` fades in after `--header-delay` (set on the header) and out on
  * leaving.
  *
- * Slots: default = everything on the counter (tilts); `overlay` = layers that stay put over
- * it (lamp light etc.). An overlay layer with the class `counter-tilt` tilts with the counter
- * (for things that must sit above the lamp light but still lie on the counter).
+ * Slots: default = everything on the counter; `overlay` = layers over it (lamp light etc.).
+ * Both are in stage coordinates.
  */
-import { BAR_FROM_COUNTER_FLAG, TILT_UP_MS } from '../../lib/scene';
+import { BAR_FROM_COUNTER_FLAG, LEAVE_TAIL_MS } from '../../lib/scene';
+
+/** The table starts sinking once the lamp is fully out (lamp-off is 350 ms). */
+const SINK_AFTER_MS = 350;
 
 interface Props {
-  /** Delay before the camera tilts back up when leaving for the bar (ms). */
+  /** When the lamp starts going out when leaving for the bar (ms after the click). */
   leaveDelay: number;
+  /** Stage y of the table's front edge: the rising table top stops there. */
+  tableEdge: number;
 }
 
-const { leaveDelay } = Astro.props;
-const navigateMs = leaveDelay + TILT_UP_MS;
+const { leaveDelay, tableEdge } = Astro.props;
+const navigateMs = leaveDelay + LEAVE_TAIL_MS;
 ---
-
 
 <div
   class="scene"
   data-counter-scene
   data-navigate-ms={navigateMs}
+  data-sink-ms={leaveDelay + SINK_AFTER_MS}
   data-bar-flag={BAR_FROM_COUNTER_FLAG}
-  style={`--leave-delay:${leaveDelay}ms`}
+  style={`--leave-delay:${leaveDelay}ms;--table-edge:${tableEdge}px`}
 >
-  <div class="tilt">
-    <slot />
-  </div>
-  <slot name="overlay" />
-  <!-- The flat counter-colour field the bar's counter-top strip unfolds into. -->
+  <!-- The dark room behind the table, and the flat counter-colour field the bar's
+       counter-top strip unfolds into (both only shown during the transitions). -->
+  <div class="backdrop" aria-hidden="true"></div>
+  <!-- The back wall above the table (the room's background, never moves). -->
+  <slot name="backdrop" />
   <div class="handoff" aria-hidden="true"></div>
+  <div class="reveal">
+    <div class="reveal-inner">
+      <div class="surface">
+        <slot />
+      </div>
+      <slot name="overlay" />
+    </div>
+  </div>
 </div>
 
 <style>
   .scene {
     position: absolute;
     inset: 0;
-    perspective: 1400px;
-    perspective-origin: 50% 35%;
   }
 
-  .tilt,
-  .scene > :global(.counter-tilt) {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 100%;
-  }
-
+  .backdrop,
   .handoff {
     position: absolute;
     left: -5760px;
     top: -3240px;
     width: 13440px;
     height: 7560px;
-    background: var(--counter-top);
     opacity: 0;
     pointer-events: none;
   }
 
-  /* ---- Arriving from the bar (html.counter-arriving) ----
-     0–400 ms     the counter field lifts
-     0–1100 ms    camera tilts down: from looking across the table to straight down (ease-out)
-     --header-delay  the header fades in (400 ms) */
-  :global(html.counter-arriving) .tilt,
-  :global(html.counter-arriving) .scene > :global(.counter-tilt) {
-    animation: tilt-down 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  .backdrop {
+    background: #080706;
+  }
+
+  .handoff {
+    background: var(--counter-top);
+  }
+
+  /* The wipe window = the visible stage rows (--vis-top / --vis-h, set by CounterArrival and
+     the leave handler); full-bleed across. At rest it has no effect. */
+  .reveal {
+    position: absolute;
+    left: -5760px;
+    width: 13440px;
+    top: var(--vis-top, 0px);
+    height: var(--vis-h, 1080px);
+  }
+
+  .reveal-inner {
+    position: absolute;
+    left: 5760px;
+    top: calc(-1 * var(--vis-top, 0px));
+    width: 1920px;
+    height: 1080px;
+  }
+
+  .surface {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---- Arriving from the bar (html.counter-arriving): see the header comment ---- */
+  :global(html.counter-arriving) .backdrop {
+    animation: shown-until 900ms steps(1, end) both;
   }
 
   :global(html.counter-arriving) .handoff {
-    animation: field-lift 400ms ease-out both;
+    animation: field-dims 300ms ease-in-out both;
+  }
+
+  :global(html.counter-arriving) .reveal {
+    overflow: hidden;
+    animation: table-up 700ms 200ms backwards;
+  }
+
+  :global(html.counter-arriving) .reveal-inner {
+    animation: table-up-hold 700ms 200ms backwards;
+  }
+
+  :global(html.counter-arriving .counter-light) {
+    animation: lamp-on 600ms linear 900ms both;
   }
 
   :global(html.counter-arriving .counter-header) {
@@ -89,16 +143,32 @@ const navigateMs = leaveDelay + TILT_UP_MS;
   }
 
   /* ---- Leaving for the bar (html.counter-leaving, set by the click handler) ----
-     --leave-delay          the page's own leave animation plays first
-     +0–700 ms              camera tilts back up (ease-in)
-     +200–700 ms            the counter field closes in; navigate at --leave-delay + TILT_UP_MS */
-  :global(html.counter-leaving) .tilt,
-  :global(html.counter-leaving) .scene > :global(.counter-tilt) {
-    animation: tilt-up 700ms cubic-bezier(0.64, 0, 0.78, 0) var(--leave-delay) both;
+     --leave-delay       the lamp flickers out (350 ms)
+     +350–950 ms         the table sinks back down to the dark (html.counter-sinking)
+     +900–1150 ms        the counter field comes back; navigate at +LEAVE_TAIL_MS
+     The sink is a separate class, added by the script when it starts: an animation waiting
+     on .reveal (even in its delay) makes it an isolated group, and then the lamp light inside
+     it is no longer multiplied onto the back wall outside it — it showed as a pale band
+     above the table while the hands were still clearing it. */
+  :global(html.counter-leaving .counter-light) {
+    animation: lamp-off 350ms linear var(--leave-delay) both;
+  }
+
+  :global(html.counter-leaving) .backdrop {
+    animation: shown-from 1ms steps(1, start) calc(var(--leave-delay) + 350ms) both;
+  }
+
+  :global(html.counter-sinking) .reveal {
+    overflow: hidden;
+    animation: table-down 600ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  :global(html.counter-sinking) .reveal-inner {
+    animation: table-down-hold 600ms cubic-bezier(0.65, 0, 0.35, 1) forwards;
   }
 
   :global(html.counter-leaving) .handoff {
-    animation: field-fall 500ms ease-in calc(var(--leave-delay) + 200ms) both;
+    animation: field-returns 250ms ease-in-out calc(var(--leave-delay) + 900ms) both;
   }
 
   :global(html.counter-leaving .counter-header) {
@@ -106,32 +176,16 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     transition: opacity 0.3s ease;
   }
 
-  :global(html.counter-hold) .tilt,
-  :global(html.counter-hold) .scene > :global(.counter-tilt),
+  :global(html.counter-hold) .backdrop,
   :global(html.counter-hold) .handoff,
+  :global(html.counter-hold) .reveal,
+  :global(html.counter-hold) .reveal-inner,
+  :global(html.counter-hold .counter-light),
   :global(html.counter-hold .counter-header) {
     animation-play-state: paused;
   }
 
-  @keyframes tilt-down {
-    from {
-      transform: rotateX(45deg) scale(1.1);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  @keyframes tilt-up {
-    from {
-      transform: none;
-    }
-    to {
-      transform: rotateX(45deg) scale(1.1);
-    }
-  }
-
-  @keyframes field-lift {
+  @keyframes shown-until {
     from {
       opacity: 1;
     }
@@ -140,12 +194,123 @@ const navigateMs = leaveDelay + TILT_UP_MS;
     }
   }
 
-  @keyframes field-fall {
+  @keyframes shown-from {
     from {
       opacity: 0;
     }
     to {
       opacity: 1;
+    }
+  }
+
+  @keyframes field-dims {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes field-returns {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* The window's top travels from the bottom of the screen up to the table edge, then lets go
+     (nothing above the edge is showing yet). */
+  @keyframes table-up {
+    0% {
+      transform: translateY(var(--vis-h, 1080px));
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    99.9% {
+      transform: translateY(calc(var(--table-edge, 0px) - var(--vis-top, 0px)));
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes table-up-hold {
+    0% {
+      transform: translateY(calc(-1 * var(--vis-h, 1080px)));
+      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    99.9% {
+      transform: translateY(calc(var(--vis-top, 0px) - var(--table-edge, 0px)));
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  /* … and back: from the table edge down past the bottom of the screen. */
+  @keyframes table-down {
+    from {
+      transform: translateY(calc(var(--table-edge, 0px) - var(--vis-top, 0px)));
+    }
+    to {
+      transform: translateY(var(--vis-h, 1080px));
+    }
+  }
+
+  @keyframes table-down-hold {
+    from {
+      transform: translateY(calc(var(--vis-top, 0px) - var(--table-edge, 0px)));
+    }
+    to {
+      transform: translateY(calc(-1 * var(--vis-h, 1080px)));
+    }
+  }
+
+  /* An old lamp catching: two stutters, a weak glow, then up to full. */
+  @keyframes lamp-on {
+    0% {
+      opacity: 0;
+    }
+    7% {
+      opacity: calc(var(--light-max, 1) * 0.85);
+    }
+    13% {
+      opacity: calc(var(--light-max, 1) * 0.08);
+    }
+    27% {
+      opacity: calc(var(--light-max, 1) * 0.95);
+    }
+    33% {
+      opacity: calc(var(--light-max, 1) * 0.2);
+    }
+    45% {
+      opacity: calc(var(--light-max, 1) * 0.55);
+    }
+    55% {
+      opacity: calc(var(--light-max, 1) * 0.3);
+    }
+    100% {
+      opacity: var(--light-max, 1);
+    }
+  }
+
+  @keyframes lamp-off {
+    0% {
+      opacity: var(--light-max, 1);
+    }
+    20% {
+      opacity: calc(var(--light-max, 1) * 0.15);
+    }
+    35% {
+      opacity: calc(var(--light-max, 1) * 0.8);
+    }
+    55% {
+      opacity: calc(var(--light-max, 1) * 0.1);
+    }
+    100% {
+      opacity: 0;
     }
   }
 
@@ -160,12 +325,14 @@ const navigateMs = leaveDelay + TILT_UP_MS;
 </style>
 
 <script>
+  import { applyRevealVars } from '../../lib/unfold';
+
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const scene = document.querySelector<HTMLElement>('[data-counter-scene]');
 
-  // Back to the bar: (page's own leave animation), tilt the camera back up into the counter
-  // field, then navigate; the bar folds the field back into its strip (bar.astro).
+  // Back to the bar: (page's own leave animation), the lamp goes out, the table sinks, the
+  // counter field returns, then navigate; the bar folds the field back into its strip.
   document.querySelectorAll<HTMLAnchorElement>('a[data-to-bar]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
@@ -178,12 +345,14 @@ const navigateMs = leaveDelay + TILT_UP_MS;
       } catch {
         /* storage unavailable: the bar simply loads without its return */
       }
+      applyRevealVars();
       root.classList.add('counter-leaving');
+      window.setTimeout(() => root.classList.add('counter-sinking'), Number(scene.dataset.sinkMs));
       window.setTimeout(() => window.location.assign(link.href), Number(scene.dataset.navigateMs));
     });
   });
 
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) root.classList.remove('counter-leaving', 'counter-arriving', 'counter-hold');
+    if (event.persisted) root.classList.remove('counter-leaving', 'counter-sinking', 'counter-arriving', 'counter-hold');
   });
 </script>
