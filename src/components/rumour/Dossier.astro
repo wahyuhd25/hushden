@@ -653,15 +653,15 @@ const TAB_LEFT = [28.8, 196.8, 348];
 
   /* ---- Bar ⇄ counter (html.counter-arriving / counter-leaving; see pages/about.astro) ---- */
   :global(html.counter-arriving) .cover {
-    animation: cover-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1550ms * var(--tempo, 1)) both;
+    animation: cover-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1250ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .cover-shade.is-inside {
-    animation: shade-out calc(700ms * var(--tempo, 1)) ease-in calc(1550ms * var(--tempo, 1)) both;
+    animation: shade-out calc(700ms * var(--tempo, 1)) ease-in calc(1250ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .cover-shade.is-outside {
-    animation: shade-in calc(700ms * var(--tempo, 1)) ease-out calc(1550ms * var(--tempo, 1)) both;
+    animation: shade-in calc(700ms * var(--tempo, 1)) ease-out calc(1250ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .cover {

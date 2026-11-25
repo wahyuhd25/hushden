@@ -45,7 +45,7 @@ const handBg = [
   </script>
   <link rel="prefetch" href="/bar/" />
   <Stage label="The keeper's file on the worker" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style={`--header-delay:${1950 * TEMPO}ms`}>
+    <header class="header counter-header" slot="hud" style={`--header-delay:${1650 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
@@ -126,10 +126,11 @@ const handBg = [
 <style>
   /* ---- Serving the file (html.counter-arriving / html.counter-leaving) ----
      Arriving (from the hold release; CounterCamera: field dims 0–200, table up 120–600,
-     the lamp flickers on 600–1000):
-       900–1450   the hand slides the closed file in from the top right
-       1550–1900  the hand lets go and leaves
-       1550–2250  the cover swings open (Dossier); 1950 header
+     the lamp flickers on 600–1400):
+       600–1150   the hand slides the closed file in from the top right (no wait for the lamp)
+       1250–1600  the hand lets go and leaves
+       1250–1950  the cover swings open (Dossier); 1650 header
+     (the keyframes below were laid out from 900; a −300 ms delay starts them at 600)
        then the conversation (script below)
      Leaving (from the click):
        60–560     the cover closes (Dossier)
@@ -161,11 +162,11 @@ const handBg = [
   }
 
   :global(html.counter-arriving) .dossier-slide {
-    animation: file-in calc(1450ms * var(--tempo, 1)) both;
+    animation: file-in calc(1450ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .hand {
-    animation: hand-in calc(1900ms * var(--tempo, 1)) both;
+    animation: hand-in calc(1900ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .hand {
@@ -581,8 +582,8 @@ const handBg = [
   }
 
   if (root.classList.contains('counter-arriving')) {
-    // The cover is open 2250 ms (× TEMPO) after the hold is released (CounterCamera).
-    const go = () => window.setTimeout(talk, 2350 * TEMPO);
+    // The cover is open 1950 ms (× TEMPO) after the hold is released (CounterCamera).
+    const go = () => window.setTimeout(talk, 2050 * TEMPO);
     if (!root.classList.contains('counter-hold')) go();
     else {
       const watch = new MutationObserver(() => {

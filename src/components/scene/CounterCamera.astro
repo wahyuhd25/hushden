@@ -11,12 +11,12 @@
  *                .reveal moves up while .reveal-inner moves down by the same amount, so the
  *                table itself stays still; it lets go at the end, so nothing stays isolated
  *                from the lamp light (which also falls on the wall)
- *   600–1000 ms  the lamp flickers on: every layer marked `.counter-light` (the page's glow,
+ *   600–1400 ms  the lamp flickers on: every layer marked `.counter-light` (the page's glow,
  *                vignette and lamp light; `--light-max` = its resting opacity)
  * Then the pages bring their own things onto it (the menu book and bottle, the waiver).
  *
  * Links marked `data-to-bar` play it in reverse: after the page's own `leaveDelay` (the book
- * being taken away…), the lamp flickers off, the table sinks back down (html.counter-sinking),
+ * being taken away…), the lamp fades out, the table sinks back down (html.counter-sinking),
  * the counter field comes back, and the bar folds it into its counter strip
  * (BAR_FROM_COUNTER_FLAG).
  *
@@ -136,7 +136,7 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
   }
 
   :global(html.counter-arriving .counter-light) {
-    animation: lamp-on calc(400ms * var(--tempo, 1)) linear calc(600ms * var(--tempo, 1)) both;
+    animation: lamp-on calc(800ms * var(--tempo, 1)) linear calc(600ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving .counter-header) {
@@ -144,7 +144,7 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
   }
 
   /* ---- Leaving for the bar (html.counter-leaving, set by the click handler) ----
-     --leave-delay       the lamp flickers out (250 ms)
+     --leave-delay       the lamp fades out (250 ms, no flicker)
      +250–650 ms         the table sinks back down to the dark (html.counter-sinking)
      +600–750 ms         the counter field comes back; navigate at +LEAVE_TAIL_MS
      The sink is a separate class, added by the script when it starts: an animation waiting
@@ -298,22 +298,14 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
   }
 
   @keyframes lamp-off {
-    0% {
+    from {
       opacity: var(--light-max, 1);
     }
-    20% {
-      opacity: calc(var(--light-max, 1) * 0.15);
-    }
-    35% {
-      opacity: calc(var(--light-max, 1) * 0.8);
-    }
-    55% {
-      opacity: calc(var(--light-max, 1) * 0.1);
-    }
-    100% {
+    to {
       opacity: 0;
     }
   }
+
 
   @keyframes counter-header-in {
     from {

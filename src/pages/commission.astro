@@ -61,7 +61,7 @@ const date = '22 NOV 2026';
   </script>
   <link rel="prefetch" href="/bar/" />
   <Stage label="Ordering at the counter" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style={`--header-delay:${1700 * TEMPO}ms`}>
+    <header class="header counter-header" slot="hud" style={`--header-delay:${1450 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
@@ -386,9 +386,9 @@ const date = '22 NOV 2026';
       return;
     }
     if (root.classList.contains('counter-arriving')) {
-      // Coming from the bar: start as the lamp finishes coming on (CounterCamera: table up
-      // 120–600 ms, lamp 600–1000 ms after the hold is released).
-      const go = () => window.setTimeout(deliver, 850 * TEMPO);
+      // Coming from the bar: start as soon as the table is up (CounterCamera: table up
+      // 120–600 ms after the hold is released; the lamp flickers on meanwhile, 600–1400).
+      const go = () => window.setTimeout(deliver, 600 * TEMPO);
       if (!root.classList.contains('counter-hold')) return go();
       const watch = new MutationObserver(() => {
         if (root.classList.contains('counter-hold')) return;

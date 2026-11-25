@@ -44,7 +44,7 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
   <CounterArrival flag={MENU_FLAG} arrivalMs={2600} clearKeys={['taverne:menu-spread']} />
   <link rel="prefetch" href="/bar/" />
   <Stage label="The house menu" background="#0b0a09">
-    <header class="header counter-header" slot="hud" style={`--header-delay:${2100 * TEMPO}ms`}>
+    <header class="header counter-header" slot="hud" style={`--header-delay:${1800 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
     </header>
@@ -75,11 +75,12 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 <style>
   /* ---- Serving the counter (html.counter-arriving / html.counter-leaving) ----
      Arriving (from the hold release; CounterCamera: field dims 0–200, table up 120–600,
-     the lamp flickers on 600–1000):
-       900–1450   right hand slides the bottle in from the left
-       1050–1600  left hand slides the closed book in from the top right
-       1550–1900  right hand lets go and leaves; 1700–2050 the left one
-       1700–2400  the book swings open (HouseMenu); 2100 header
+     the lamp flickers on 600–1400):
+       600–1150   right hand slides the bottle in from the left (no wait for the lamp)
+       750–1300   left hand slides the closed book in from the top right
+       1250–1600  right hand lets go and leaves; 1400–1750 the left one
+       1400–2100  the book swings open (HouseMenu); 1800 header
+     (the keyframes below were laid out from 900; a −300 ms delay starts them at 600)
      Leaving (from the click):
        60–560     the book closes (HouseMenu)
        400–750    left hand comes for the book; 750–1150 takes it away
@@ -121,19 +122,19 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
   }
 
   :global(html.counter-arriving) .bottle {
-    animation: bottle-in calc(1450ms * var(--tempo, 1)) both;
+    animation: bottle-in calc(1450ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .hand-bottle {
-    animation: hand-bottle-in calc(1900ms * var(--tempo, 1)) both;
+    animation: hand-bottle-in calc(1900ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-slide {
-    animation: book-in calc(1600ms * var(--tempo, 1)) both;
+    animation: book-in calc(1600ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .hand-book {
-    animation: hand-book-in calc(2050ms * var(--tempo, 1)) both;
+    animation: hand-book-in calc(2050ms * var(--tempo, 1)) calc(-300ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-leaving) .hand-book {

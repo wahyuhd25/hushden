@@ -522,15 +522,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   /* Opening (arrival): closed → open, after the camera has mostly tilted down. */
   :global(html.counter-arriving) .menu-leaf {
-    animation: board-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1700ms * var(--tempo, 1)) both;
+    animation: board-open calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(1400ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-leaf-shade.is-front {
-    animation: shade-fade-out calc(700ms * var(--tempo, 1)) ease-in calc(1700ms * var(--tempo, 1)) both;
+    animation: shade-fade-out calc(700ms * var(--tempo, 1)) ease-in calc(1400ms * var(--tempo, 1)) both;
   }
 
   :global(html.counter-arriving) .menu-leaf-shade.is-back {
-    animation: shade-fade-in calc(700ms * var(--tempo, 1)) ease-out calc(1700ms * var(--tempo, 1)) both;
+    animation: shade-fade-in calc(700ms * var(--tempo, 1)) ease-out calc(1400ms * var(--tempo, 1)) both;
   }
 
   /* Closing (leaving for the bar): open → closed, after a 130 ms still pre-roll (the board
