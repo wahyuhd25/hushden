@@ -540,18 +540,15 @@ const breathVars = [
     border-top: 1px solid rgba(238, 234, 226, 0.4);
   }
 
-  /* 2px flutes every 12px, starting at x = 10 */
+  /* 2px flutes every 12px, starting at x = 10 (5760 is a multiple of 12). One 12px tile,
+     repeated: a repeating-linear-gradient this wide drew them unevenly spaced once scaled. */
   .counter-front {
     left: -5760px;
     top: calc(var(--counter-y) + 16.8px);
     width: 13440px;
     height: calc(1080px - var(--counter-y) - 16.8px + 3240px);
     background:
-      repeating-linear-gradient(
-        to right,
-        transparent 0 10px,
-        rgba(0, 0, 0, 0.4) 10px 12px
-      ),
+      linear-gradient(to right, transparent 10px, rgba(0, 0, 0, 0.4) 10px) 0 0 / 12px 100% repeat-x,
       var(--counter-front);
   }
 
