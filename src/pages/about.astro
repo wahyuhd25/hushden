@@ -26,11 +26,17 @@ import hand2xAvif from '../assets/scene/menu/hand@2x.avif';
 import hand1xWebp from '../assets/scene/menu/hand@1x.webp';
 import tailBubble from '../assets/scene/bar/tail-bubble.svg';
 import tailChoice from '../assets/scene/bar/tail-choice.svg';
+import point1xAvif from '../assets/scene/rumour/hand-point@1x.avif';
+import point2xAvif from '../assets/scene/rumour/hand-point@2x.avif';
+import point1xWebp from '../assets/scene/rumour/hand-point@1x.webp';
 
-const handBg = [
-  `background-image:url(${hand1xWebp.src})`,
-  `background-image:image-set(url(${hand1xAvif.src}) type("image/avif") 1x, url(${hand2xAvif.src}) type("image/avif") 2x, url(${hand1xWebp.src}) type("image/webp") 1x)`,
-].join(';');
+const imageSet = (webp: string, avif1x: string, avif2x: string) =>
+  [
+    `background-image:url(${webp})`,
+    `background-image:image-set(url(${avif1x}) type("image/avif") 1x, url(${avif2x}) type("image/avif") 2x, url(${webp}) type("image/webp") 1x)`,
+  ].join(';');
+const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
+const pointBg = imageSet(point1xWebp.src, point1xAvif.src, point2xAvif.src);
 ---
 
 <Base
@@ -61,6 +67,8 @@ const handBg = [
       </div>
       <!-- The keeper's hand (under the lamp light, so it is lit where it is). -->
       <div class="hand" style={handBg} aria-hidden="true"></div>
+      <!-- While he shushes, the keeper reaches over and taps the CONFIDENTIAL stamp. -->
+      <div class="point-hand" style={pointBg} data-point-hand aria-hidden="true"></div>
 
       <!-- Lamp light: the menu and order pages' pool of light (multiply, 72%). -->
       <div class="light-multiply counter-light" slot="overlay" aria-hidden="true"></div>
@@ -159,6 +167,73 @@ const handBg = [
   :global(html.counter-arriving) .hand,
   :global(html.counter-leaving) .hand {
     visibility: visible;
+  }
+
+  /* The pointing hand (hand-point@*, the same arm): its index fingertip, art point
+     (130.15, 780.05), rests on the middle of the CONFIDENTIAL stamp (stage 740.7, 956.7) at
+     1.2x. It comes in along its arm from across the counter, taps three times, and goes back
+     quickly. */
+  .point-hand {
+    position: absolute;
+    left: 610.55px;
+    top: 176.65px;
+    width: 529px;
+    height: 927px;
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+    transform-origin: 130.15px 780.05px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* The sleeve carried on up past the top of any screen, so the arm never ends mid-air: on from
+     the art's sleeve top edge ((276, 61) → (461, 108), 14.6°), its shaded fifth on the right. */
+  .point-hand::before {
+    content: '';
+    position: absolute;
+    left: 276px;
+    top: 61px;
+    width: 191px;
+    height: 2400px;
+    transform-origin: 0 0;
+    transform: rotate(14.6deg) translateY(calc(-100% + 4px));
+    background: linear-gradient(90deg, #f8f8f8 0 79.4%, #e0e0e0 79.4%);
+    box-shadow: 8px 0 18px rgba(33, 28, 24, 0.35);
+    clip-path: inset(-60px -60px 0 -60px); /* no shadow onto the sleeve it joins */
+  }
+
+  .point-hand.is-pointing {
+    visibility: visible;
+    animation: point-tap 1500ms both;
+  }
+
+  /* in 0–420, taps 420–1065 (each: pressed = a touch smaller, further from the eye), out 1065–1500 */
+  @keyframes point-tap {
+    0% {
+      visibility: visible;
+      transform: translate(400px, -1550px) scale(1.2);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    28% {
+      transform: translate(0px, -12px) scale(1.2);
+      animation-timing-function: ease-in-out;
+    }
+    35%,
+    49%,
+    63% {
+      transform: translate(0px, 0px) scale(1.17);
+      animation-timing-function: ease-in-out;
+    }
+    42%,
+    56%,
+    71% {
+      transform: translate(0px, -12px) scale(1.2);
+      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.2);
+    }
+    100% {
+      visibility: hidden; /* gone, also on screens taller than the stage */
+      transform: translate(400px, -1550px) scale(1.2);
+    }
   }
 
   :global(html.counter-arriving) .dossier-slide {
@@ -572,18 +647,22 @@ const handBg = [
   const keeper = document.querySelector<HTMLElement>('[data-talk="keeper"]')!;
   const reply = document.querySelector<HTMLElement>('[data-talk="reply"]')!;
 
+  const pointHand = document.querySelector<HTMLElement>('[data-point-hand]')!;
+
+  // guest at 0; the keeper shushes (and taps the stamp, 1.5 s) at 1800; the guest backs down at 4000
   function talk() {
     guest.classList.add('is-said');
     window.setTimeout(() => {
       keeper.classList.add('is-said');
       guest.classList.add('is-hushed'); // flinches
-    }, 1100);
-    window.setTimeout(() => reply.classList.add('is-said'), 2400);
+      pointHand.classList.add('is-pointing');
+    }, 1800);
+    window.setTimeout(() => reply.classList.add('is-said'), 4000);
   }
 
   if (root.classList.contains('counter-arriving')) {
-    // The cover is open 1950 ms (× TEMPO) after the hold is released (CounterCamera).
-    const go = () => window.setTimeout(talk, 2050 * TEMPO);
+    // The cover is open 1950 ms (× TEMPO) after the hold is released (CounterCamera); a pause first.
+    const go = () => window.setTimeout(talk, 2700 * TEMPO);
     if (!root.classList.contains('counter-hold')) go();
     else {
       const watch = new MutationObserver(() => {
@@ -594,7 +673,7 @@ const handBg = [
       watch.observe(root, { attributes: true, attributeFilter: ['class'] });
     }
   } else {
-    const go = () => window.setTimeout(talk, 600);
+    const go = () => window.setTimeout(talk, 1500);
     if (document.readyState === 'complete') go();
     else window.addEventListener('load', go, { once: true });
   }
