@@ -80,6 +80,26 @@ const handBg = [
             <p class="who">THE KEEPER</p>
             <p class="whisper">Shhh<em>...</em></p>
             <img class="tail" src={tailBubble.src} width={tailBubble.width} height={tailBubble.height} alt="" />
+            <!-- Anger mark (the manga 💢 vein): four bent strokes bulging towards a centre (turned 45°, the hollow filled dark), on the
+                 bubble's right edge, a little above the middle; red over a dark outline, like the sweat drop. -->
+            <svg class="anger" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+              <g transform="rotate(45 20 20)">
+                <!-- the hollow between the strokes, filled in the outline's dark -->
+                <path class="anger-core" d="M17 6Q17 17 6 17L6 23Q17 23 17 34L23 34Q23 23 34 23L34 17Q23 17 23 6Z" />
+                <g class="anger-outline">
+                  <path d="M6 17Q17 17 17 6" />
+                  <path d="M23 6Q23 17 34 17" />
+                  <path d="M34 23Q23 23 23 34" />
+                  <path d="M17 34Q17 23 6 23" />
+                </g>
+                <g class="anger-vein">
+                  <path d="M6 17Q17 17 17 6" />
+                  <path d="M23 6Q23 17 34 17" />
+                  <path d="M34 23Q23 23 23 34" />
+                  <path d="M17 34Q17 23 6 23" />
+                </g>
+              </g>
+            </svg>
           </div>
           <div class="bubble guest-bubble" data-talk="reply">
             <p class="who">YOU</p>
@@ -351,6 +371,67 @@ const handBg = [
 
   :global(html.talk-pending) .is-said .sweat {
     animation: sweat-slide 1400ms cubic-bezier(0.45, 0, 0.55, 1) 200ms both;
+  }
+
+  /* Anger mark on the keeper's bubble: centred on its right edge, a little above the middle. */
+  .anger {
+    position: absolute;
+    right: -20px;
+    top: calc(42% - 20px);
+    width: 40px;
+    height: 40px;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .anger-core {
+    fill: #0b0a09;
+  }
+
+  .anger-outline {
+    stroke: #0b0a09;
+    stroke-width: 9.6;
+  }
+
+  .anger-vein {
+    stroke: var(--red);
+    stroke-width: 4.2;
+  }
+
+  /* pops just after the bubble, then throbs a few times */
+  :global(html.talk-pending) .keeper-bubble.is-said .anger {
+    animation:
+      anger-pop 360ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+      anger-throb 560ms ease-in-out 700ms 3;
+  }
+
+  @keyframes anger-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.25);
+    }
+    70% {
+      transform: scale(0.92);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes anger-throb {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.14);
+    }
   }
 
   :global(html.counter-leaving) .talk {
