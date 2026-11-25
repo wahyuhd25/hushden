@@ -64,11 +64,6 @@ const panes = [
   <Stage label="Outside the bar" focus={DOOR_FOCUS}>
     <header class="header" slot="hud">
       <Logo tone="stone" />
-      <nav class="nav" aria-label="Main">
-        <a href="/work">MENU</a>
-        <a href="/about">HOURS</a>
-        <a href="/commission">FIND US</a>
-      </nav>
     </header>
 
     <div class="scene">
@@ -295,23 +290,6 @@ const panes = [
     justify-content: space-between;
   }
 
-  .nav {
-    display: flex;
-    gap: 52.8px;
-    font-weight: 500;
-    font-size: 19.2px;
-    letter-spacing: 0.768px;
-    color: var(--stone-400);
-    white-space: nowrap;
-  }
-
-  .nav a {
-    transition: color 0.2s ease;
-  }
-
-  .nav a:hover {
-    color: var(--bone);
-  }
 
   /* Title */
   .title {
