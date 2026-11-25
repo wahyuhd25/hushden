@@ -88,6 +88,19 @@ a {
   navigation: auto;
 }
 
+/* The scene hand-offs (door ⇄ bar ⇄ counter pages; their pre-paint scripts set these classes)
+   end and start on identical frames: no cross-fade there, the new page simply replaces the
+   old (the transition still holds the old frame until the new one is ready). The default
+   plus-lighter cross-fade of two equal frames flashed a frame lighter or darker. */
+:root:is(.counter-arriving, .from-counter, .arriving, .returning)::view-transition-old(root) {
+  display: none;
+}
+
+:root:is(.counter-arriving, .from-counter, .arriving, .returning)::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;

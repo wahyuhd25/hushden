@@ -45,6 +45,8 @@ const focusVars = [
     <slot name="overlay" />
   </div>
 </div>
+<!-- The page's first frame waits until the parser is here (Base.astro: rel="expect"). -->
+<span id="stage-parsed" hidden></span>
 
 <style>
   .viewport {
