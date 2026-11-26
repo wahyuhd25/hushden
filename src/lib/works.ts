@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 
-/** Published works, sorted by `order`, then newest year first. */
+/** Published works, newest first. */
 export async function getWorks() {
   const works = await getCollection('works', ({ data }) => import.meta.env.DEV || !data.draft);
-  return works.sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+  return works.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }

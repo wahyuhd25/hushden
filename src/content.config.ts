@@ -14,7 +14,8 @@ const works = defineCollection({
     z.object({
       title: z.string(),
       category: z.string(),
-      year: z.number().int(),
+      /** When it was done (YYYY-MM-DD): the menu lists works newest first and shows its year. */
+      date: z.coerce.date(),
       client: z.string().optional(),
       summary: z.string(),
       cover: image(),
@@ -30,8 +31,6 @@ const works = defineCollection({
           }),
         )
         .default([]),
-      /** Lower numbers are listed first. */
-      order: z.number().default(100),
       draft: z.boolean().default(false),
     }),
 });

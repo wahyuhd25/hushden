@@ -26,8 +26,8 @@ interface Props {
   open?: string;
 }
 
-const PER_SPREAD = 6;
-const ROW_PITCH = 90.7; // px between list rows (measured from the frame)
+const PER_SPREAD = 9;
+const ROW_PITCH = 80; // px between list rows (the frame had six, 90.7 apart; nine fit at 80)
 const { works, open } = Astro.props;
 const bodies = await Promise.all(works.map(async (work) => (await render(work)).Content));
 /** A work's pictures: its cover, then its gallery. */
@@ -46,7 +46,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <section class="page page-left" data-page="left">
     <h1 class="title" data-menu-left hidden={!!open}>The house<br />recommends<span class="dot">.</span></h1>
-    <p class="intro" data-menu-left hidden={!!open}>Six pours, picked by the keeper. Choose one,<br />or turn the page.</p>
+    <p class="intro" data-menu-left hidden={!!open}>{works.length} pours, picked by the keeper.<br />{spreads.length > 1 ? 'Choose one, or turn the page.' : 'Choose one.'}</p>
 
     <div class="preview" aria-hidden="true">
       {
@@ -103,7 +103,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
                 <span class="num">{pad(s * PER_SPREAD + i + 1)}</span>
                 <span class="name">{work.data.title}</span>
                 <span class="cat">{work.data.category}</span>
-                <span class="year">{work.data.year}</span>
+                <span class="year">{work.data.date.getFullYear()}</span>
               </a>
             </li>
           ))}
@@ -115,7 +115,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       works.map((work, i) => {
         const Body = bodies[i];
         const next = works[(i + 1) % works.length];
-        const { title, category, year, client, summary } = work.data;
+        const { title, category, date, client, summary } = work.data;
         return (
           <article class="proj proj-right" data-proj-right={work.id} data-title={title} hidden={open !== work.id} aria-labelledby={`work-${work.id}`}>
             <span class="p-num">{pad(i + 1)}</span>
@@ -130,7 +130,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
               </div>
               <div>
                 <dt>YEAR</dt>
-                <dd>{year}</dd>
+                <dd>{date.getFullYear()}</dd>
               </div>
               {client && (
                 <div>
@@ -172,7 +172,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="menu-leaf-face is-front">
       <div class="page page-left leaf-page">
         <div class="title">The house<br />recommends<span class="dot">.</span></div>
-        <p class="intro">Six pours, picked by the keeper. Choose one,<br />or turn the page.</p>
+        <p class="intro">{works.length} pours, picked by the keeper.<br />{spreads.length > 1 ? 'Choose one, or turn the page.' : 'Choose one.'}</p>
       </div>
       <div class="menu-leaf-shade is-front"></div>
     </div>
@@ -332,6 +332,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin: 0;
     display: grid;
     place-items: center;
+    grid-template: 100% / 100%; /* definite cells, so the picture's max-height: 100% applies */
     opacity: 0;
     transform: translateY(6px) scale(0.985);
     transition:
@@ -368,7 +369,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     position: absolute;
     left: 67.81px;
     width: 566px;
-    height: 80px;
+    height: 72px;
   }
 
   .row a {
@@ -384,44 +385,44 @@ const pad = (n: number) => String(n).padStart(2, '0');
     white-space: nowrap;
   }
 
-  /* Number: Inter 900, 22px, red. */
+  /* Number: Inter 900, 20px, red. */
   .num {
     left: 9.5px;
-    top: 28px;
+    top: 25px;
     font-weight: 900;
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: -0.3px;
     color: var(--red);
   }
 
-  /* Project name: Inter 800, 31px. */
+  /* Project name: Inter 800, 27px (the frame's 31px, smaller so nine rows fit). */
   .name {
     left: 93px;
-    top: 10px;
-    max-width: 360px;
+    top: 9px;
+    max-width: 380px;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: 800;
-    font-size: 31px;
-    letter-spacing: -0.9px;
+    font-size: 27px;
+    letter-spacing: -0.8px;
     color: #141210;
     transition: color 0.2s ease;
   }
 
-  /* Category: Inter 400, 18px. */
+  /* Category: Inter 400, 16px. */
   .cat {
     left: 92px;
-    top: 49.5px;
-    font-size: 18px;
+    top: 43px;
+    font-size: 16px;
     color: #6b6258;
   }
 
-  /* Year: Inter 500, 20px, right-aligned to the page's text edge. */
+  /* Year: Inter 500, 18px, right-aligned to the page's text edge. */
   .year {
     right: 12px;
-    top: 28px;
+    top: 26px;
     font-weight: 500;
-    font-size: 20px;
+    font-size: 18px;
     letter-spacing: 0.1px;
     color: #3a342e;
   }
@@ -469,6 +470,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     margin: 0;
     display: grid;
     place-items: center;
+    grid-template: 100% / 100%; /* definite cells, so the picture's max-height: 100% applies */
   }
 
   .p-shot[hidden] {
