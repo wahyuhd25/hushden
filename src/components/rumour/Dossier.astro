@@ -77,7 +77,6 @@ const TAB_LEFT = [28.8, 196.8, 348];
             <span class="tab-label">{sheet.tab.toUpperCase()}</span>
           </button>
           <div class="sheet-content" data-sheet-content inert={i !== 0}>
-            <div class="redact" aria-label="Name redacted" role="img" />
             <p class="cv-label">CURRICULUM VITAE</p>
             <h2 class="role">{CV.role}</h2>
             <p class="contact">{CV.contact}</p>
@@ -286,15 +285,6 @@ const TAB_LEFT = [28.8, 196.8, 348];
     inset: 0;
   }
 
-  .redact {
-    position: absolute;
-    left: 48px;
-    top: 43.18px;
-    width: 276px;
-    height: 36px;
-    background: #141210;
-  }
-
   .cv-label,
   .count {
     font-weight: 500;
@@ -312,7 +302,7 @@ const TAB_LEFT = [28.8, 196.8, 348];
   .role {
     position: absolute;
     left: 48px;
-    top: 95px;
+    top: 48px;
     font-weight: 900;
     font-size: 25px;
     letter-spacing: -0.76px;
@@ -322,19 +312,19 @@ const TAB_LEFT = [28.8, 196.8, 348];
   .contact {
     position: absolute;
     left: 48px;
-    top: 132px;
+    top: 85px;
     font-weight: 500;
     font-size: 11.9px;
     letter-spacing: 1.375px;
     color: #6b6258;
   }
 
-  /* The sheet's body flows from the first section heading (frame y 199) down; the spacing
-     below reproduces the frame's line positions. */
+  /* The sheet's body flows from the first section heading down (frame y 199; 152 since the name
+     bar went). The spacing follows the frame's, a little tighter so four entries fit. */
   .flow {
     position: absolute;
     left: 48px;
-    top: 199px;
+    top: 152px;
     width: 538px;
   }
 
@@ -355,7 +345,7 @@ const TAB_LEFT = [28.8, 196.8, 348];
 
   .sec-row {
     position: relative;
-    margin-top: 30.6px;
+    margin-top: 24px;
   }
 
   .count {
@@ -366,7 +356,7 @@ const TAB_LEFT = [28.8, 196.8, 348];
 
   .entry {
     position: relative;
-    margin-top: 29.6px;
+    margin-top: 21.6px;
   }
 
   .sec-row + .entry {
