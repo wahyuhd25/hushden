@@ -2,7 +2,7 @@
 title: "OKIF Social Feed"
 category: "Social media"
 date: 2025-04-05
-client: "OKIF [cek: full name]"
+client: "OKIF, Hasanuddin University"
 summary: "One visual system for a year of Instagram posts: holidays, scholarship info, research publications and a sports day, all built on the same blue layout and heavy type."
 cover: ../../assets/works/okif-social-feed/01-idul-fitri.webp
 coverAlt: "OKIF Social Feed — Idul Fitri"
@@ -38,3 +38,4 @@ gallery:
     alt: "OKIF Social Feed — Infinity documentation"
     caption: "Infinity documentation"
 ---
+OKIF (Organisasi Kemahasiswaan Informatika) is the informatics student organisation of Hasanuddin University.

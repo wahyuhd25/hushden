@@ -1,16 +1,16 @@
 ---
-title: "Edelweiss Design"
+title: "Edelweiss Portfolio Website"
 category: "Web design"
-date: 2025-11-25
-client: "[cek: personal or client?]"
-summary: "A portfolio site for a marketing & content designer: a quiet dark layout with one loud yellow, built around the work list."
+date: 2026-11-25
+client: "Personal"
+summary: "A portfolio site for a marketing and content designer, built on Swiss-style typography and a clean layout."
 cover: ../../assets/works/edelweiss-design/01-home.webp
-coverAlt: "Edelweiss Design — Home"
+coverAlt: "Edelweiss Portfolio Website — Home"
 gallery:
   - src: ../../assets/works/edelweiss-design/02-work-list.webp
-    alt: "Edelweiss Design — Work list"
+    alt: "Edelweiss Portfolio Website — Work list"
     caption: "Work list"
   - src: ../../assets/works/edelweiss-design/03-contact.webp
-    alt: "Edelweiss Design — Contact"
+    alt: "Edelweiss Portfolio Website — Contact"
     caption: "Contact"
 ---

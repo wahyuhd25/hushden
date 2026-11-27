@@ -1,7 +1,8 @@
 ---
 title: "Schedule Wallpapers"
-category: "Personal"
+category: "Wallpaper design"
 date: 2025-04-19
+client: "Personal"
 summary: "Class schedules turned into desktop wallpapers, each semester a different object: a printed sheet, a CRT screen, a monitor with a sidekick."
 cover: ../../assets/works/schedule-wallpapers/01-semester-v.webp
 coverAlt: "Schedule Wallpapers — Semester V"
