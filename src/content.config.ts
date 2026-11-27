@@ -31,6 +31,8 @@ const works = defineCollection({
           }),
         )
         .default([]),
+      /** Listed first on the menu, whatever its date. */
+      pinned: z.boolean().default(false),
       draft: z.boolean().default(false),
     }),
 });
