@@ -13,16 +13,17 @@ export const PERSONNEL = {
   number: 'NO. 03-117',
   fields: [
     { label: 'CODENAME', value: 'The Worker' },
-    { label: 'DISCIPLINE', value: 'Brand & digital design' },
-    { label: 'BASED IN', value: '[City], [Country]' },
-    { label: 'ACTIVE SINCE', value: '2018' },
+    { label: 'DISCIPLINE', value: 'Graphic & web design' },
+    { label: 'BASED IN', value: 'Makassar, Indonesia [cek]' },
+    { label: 'ACTIVE SINCE', value: '2021' },
   ],
   /** Last field: shown with the red status dot. */
   status: { label: 'STATUS', value: 'Taking commissions' },
+  // Each one comes from a work on the menu (schedule wallpapers, the food sale, OKIF).
   rumours: [
-    'Kerned an entire bar menu by hand. Twice.',
-    'Has never shipped a logo without a grid underneath it.',
-    'Answers a brief faster than the keeper pours.',
+    'Turns every class schedule into a wallpaper.',
+    'Made nine food-sale menus in nine weeks.',
+    'Kept one blue layout for a whole year of posts.',
     'Was once a regular here. Nobody remembers which seat.',
   ],
 };
@@ -43,39 +44,45 @@ export interface CvSheet {
 }
 
 export const CV = {
-  role: 'Brand & digital designer',
+  role: 'Graphic & web designer',
   contact: '[CITY] · [EMAIL@DOMAIN.COM] · [PORTFOLIO.URL]',
   sheets: [
     {
       tab: 'Experience',
       intro: {
         heading: 'Summary',
-        text: 'Designer working across identity, web and print. Builds systems first, then makes them feel like somewhere. [Two lines about you, your focus and the kind of work you want more of.]',
+        text: 'Designer working across print, social media, identity and front-end web, from student-association feeds to company sites.',
       },
       entries: [
         {
-          title: 'Senior Designer',
-          when: '2023 — Now',
-          meta: '[Studio name] · [City / Remote]',
+          title: 'Hartindo Surya Medika',
+          when: '2026',
+          meta: 'Front-end internship · Makassar',
+          points: ['Built the front end of the company site and its product catalogue.'],
+        },
+        {
+          title: 'OKIF',
+          when: '2023 — 2025',
+          meta: 'Informatics student organisation · Hasanuddin University',
           points: [
-            'Led identity and web systems for [n] clients, from strategy to launch.',
-            "Set up the studio's type and grid standards.",
+            'One visual system for a year of Instagram posts.',
+            'Nine weekly menus for a food sale funding MMIF VIII.',
           ],
         },
         {
-          title: 'Visual Designer',
-          when: '2020 — 2023',
-          meta: '[Agency name] · [City]',
+          title: 'Coder Institute',
+          when: '2023 — 2024',
+          meta: 'HMIF FT-UH · Hasanuddin University',
           points: [
-            'Designed campaigns, packaging and editorial for [client types].',
-            'Built UI kits used across [n] product launches.',
+            'Event kit for the Exploring Tech Trends seminar.',
+            'Social feed promoting bootcamps, educational seminars and more.',
           ],
         },
         {
-          title: 'Junior Designer',
-          when: '2018 — 2020',
-          meta: '[Studio name] · [City]',
-          points: ['Production, layout and pre-press for print work.'],
+          title: 'Harian Ujungpandang Ekspres',
+          when: '2022',
+          meta: 'Internship · Daily newspaper',
+          points: ["The paper's 22nd-anniversary mark, its twibbon and profile cover."],
         },
       ],
     },
@@ -83,26 +90,26 @@ export const CV = {
       tab: 'Projects',
       intro: {
         heading: 'Selected',
-        text: '[One or two lines on the projects below: what they have in common, and what you were responsible for on each of them.]',
+        text: 'Three picks from the menu: a website, game art and a full identity. The rest are on the menu.',
       },
       entries: [
         {
-          title: '[Project name]',
-          when: '[2025]',
-          meta: '[Client] · [Identity, web]',
-          points: ['[What you made, in one line.]', '[The result: a launch, a number, a reaction.]'],
+          title: 'Edelweiss Portfolio Website',
+          when: '2026',
+          meta: 'Personal · Web design',
+          points: ['A portfolio site for a marketing and content designer.', 'Swiss-style typography on a clean layout.'],
         },
         {
-          title: '[Project name]',
-          when: '[2024]',
-          meta: '[Client] · [Packaging, print]',
-          points: ['[What you made, in one line.]', '[The result: a launch, a number, a reaction.]'],
+          title: 'Game GFX & YT Thumbnails',
+          when: '2026',
+          meta: 'Personal, fan work · GFX & thumbnails',
+          points: ['Character key art and video thumbnails for gaming content.'],
         },
         {
-          title: '[Project name]',
-          when: '[2022]',
-          meta: '[Client] · [Product UI]',
-          points: ['[What you made, in one line.]'],
+          title: 'Historia Brand Identity',
+          when: '2021',
+          meta: 'Gamelab Indonesia [cek] · Brand identity',
+          points: ['Logo, business card, proposal, slides and print in one system.'],
         },
       ],
     },
@@ -114,22 +121,22 @@ export const CV = {
       },
       entries: [
         {
-          title: 'Identity & type',
+          title: 'Social media & print',
           when: 'Core',
-          meta: 'Logo systems · Typography · Guidelines',
-          points: ['[Tools: Figma, Illustrator, Glyphs]', '[A line on what you are known for here.]'],
+          meta: 'Feeds · Posters · Event kits · Certificates',
+          points: ['[Tools: e.g. Illustrator, Photoshop]'],
         },
         {
-          title: 'Web & product',
+          title: 'Identity',
           when: 'Core',
-          meta: 'UI design · Design systems · Prototyping',
-          points: ['[Tools: Figma, Framer, HTML & CSS]', '[A line on what you are known for here.]'],
+          meta: 'Logo marks · Stationery · Proposals',
+          points: ['[Tools: e.g. Illustrator, Figma]'],
         },
         {
-          title: 'Print & editorial',
+          title: 'Web & GFX',
           when: 'Also',
-          meta: 'Layout · Packaging · Pre-press',
-          points: ['[Tools: InDesign, Photoshop]'],
+          meta: 'Portfolio sites · Front-end · Key art · Thumbnails',
+          points: ['[Tools: e.g. Figma, HTML & CSS, Astro]'],
         },
       ],
     },
