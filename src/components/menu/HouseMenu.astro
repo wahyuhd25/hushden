@@ -28,7 +28,7 @@ interface Props {
 
 const PER_SPREAD = 10;
 const ROW_PITCH = 72; // px between list rows (the frame had six, 90.7 apart; ten fit at 72)
-/** Titles longer than this are set smaller (menu row and spread), so they fit. */
+/** Titles longer than this are set smaller on their spread, so they fit. */
 const LONG_TITLE = 22;
 const { works, open } = Astro.props;
 const bodies = await Promise.all(works.map(async (work) => (await render(work)).Content));
@@ -115,7 +115,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <li class="row" style={`top:${70 + i * ROW_PITCH}px`}>
               <a href={`/work/${work.id}/`} data-work={work.id}>
                 <span class="num">{pad(s * PER_SPREAD + i + 1)}</span>
-                <span class:list={['name', { 'is-long': work.data.title.length > LONG_TITLE }]}>{work.data.title}</span>
+                <span class="name">{work.data.title}</span>
                 <span class="cat">{work.data.category}</span>
                 <span class="year">{work.data.date.getFullYear()}</span>
               </a>
@@ -447,27 +447,22 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--red);
   }
 
-  /* Project name: Inter 800, 27px (the frame's 31px, smaller so nine rows fit). */
+  /* Project name: Inter 800, 23px for every row (the frame's 31px, smaller so ten rows and
+     the longest titles fit). */
   .name {
     left: 93px;
-    top: 9px;
+    top: 11px;
     max-width: 380px;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: 800;
-    font-size: 27px;
-    letter-spacing: -0.8px;
+    font-size: 23px;
+    letter-spacing: -0.6px;
     color: #141210;
     transition: color 0.2s ease;
   }
 
   /* Category: Inter 400, 16px. */
-  .name.is-long {
-    top: 11px;
-    font-size: 23px;
-    letter-spacing: -0.6px;
-  }
-
   .cat {
     left: 92px;
     top: 43px;
