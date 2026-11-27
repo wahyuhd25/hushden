@@ -28,6 +28,8 @@ interface Props {
 
 const PER_SPREAD = 9;
 const ROW_PITCH = 80; // px between list rows (the frame had six, 90.7 apart; nine fit at 80)
+/** Titles longer than this are set smaller (menu row and spread), so they fit. */
+const LONG_TITLE = 22;
 const { works, open } = Astro.props;
 const bodies = await Promise.all(works.map(async (work) => (await render(work)).Content));
 /** A work's pictures: its cover, then its gallery. */
@@ -101,7 +103,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
             <li class="row" style={`top:${70 + i * ROW_PITCH}px`}>
               <a href={`/work/${work.id}/`} data-work={work.id}>
                 <span class="num">{pad(s * PER_SPREAD + i + 1)}</span>
-                <span class="name">{work.data.title}</span>
+                <span class:list={['name', { 'is-long': work.data.title.length > LONG_TITLE }]}>{work.data.title}</span>
                 <span class="cat">{work.data.category}</span>
                 <span class="year">{work.data.date.getFullYear()}</span>
               </a>
@@ -119,7 +121,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         return (
           <article class="proj proj-right" data-proj-right={work.id} data-title={title} hidden={open !== work.id} aria-labelledby={`work-${work.id}`}>
             <span class="p-num">{pad(i + 1)}</span>
-            <h2 class="p-title" id={`work-${work.id}`}>
+            <h2 class:list={['p-title', { 'is-long': title.length > LONG_TITLE }]} id={`work-${work.id}`}>
               {title}
               <span class="dot">.</span>
             </h2>
@@ -410,6 +412,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 
   /* Category: Inter 400, 16px. */
+  .name.is-long {
+    top: 11px;
+    font-size: 23px;
+    letter-spacing: -0.6px;
+  }
+
   .cat {
     left: 92px;
     top: 43px;
@@ -609,6 +617,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     line-height: 58px;
     letter-spacing: -3.6px;
     color: #141210;
+  }
+
+  .p-title.is-long {
+    font-size: 50px;
+    line-height: 46px;
+    letter-spacing: -2.6px;
   }
 
   .p-facts {
