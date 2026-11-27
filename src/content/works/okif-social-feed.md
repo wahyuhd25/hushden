@@ -4,15 +4,15 @@ category: "Social media"
 date: 2025-04-05
 client: "OKIF, Hasanuddin University"
 summary: "One visual system for a year of Instagram posts: holidays, scholarship info, research publications and a sports day, all built on the same blue layout and heavy type."
-cover: ../../assets/works/okif-social-feed/01-idul-fitri.webp
-coverAlt: "OKIF Social Feed — Idul Fitri"
+cover: ../../assets/works/okif-social-feed/03-imlek.webp
+coverAlt: "OKIF Social Feed — Imlek"
 gallery:
+  - src: ../../assets/works/okif-social-feed/01-idul-fitri.webp
+    alt: "OKIF Social Feed — Idul Fitri"
+    caption: "Idul Fitri"
   - src: ../../assets/works/okif-social-feed/02-ramadhan.webp
     alt: "OKIF Social Feed — Ramadhan"
     caption: "Ramadhan"
-  - src: ../../assets/works/okif-social-feed/03-imlek.webp
-    alt: "OKIF Social Feed — Imlek"
-    caption: "Imlek"
   - src: ../../assets/works/okif-social-feed/04-isra-miraj.webp
     alt: "OKIF Social Feed — Isra Miraj"
     caption: "Isra Miraj"

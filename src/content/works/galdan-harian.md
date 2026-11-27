@@ -4,15 +4,15 @@ category: "Print"
 date: 2023-08-06
 client: "HMIF FT-UH, for MMIF VIII"
 summary: "Nine weekly menus for a student food sale funding MMIF VIII. Fast to produce, loud enough to read from across a campus corridor. (Contact numbers redacted.)"
-cover: ../../assets/works/galdan-harian/01-week-1.webp
-coverAlt: "Event Fundraiser — Week 1"
+cover: ../../assets/works/galdan-harian/03-week-3.webp
+coverAlt: "Event Fundraiser — Week 3"
 gallery:
+  - src: ../../assets/works/galdan-harian/01-week-1.webp
+    alt: "Event Fundraiser — Week 1"
+    caption: "Week 1"
   - src: ../../assets/works/galdan-harian/02-week-2.webp
     alt: "Event Fundraiser — Week 2"
     caption: "Week 2"
-  - src: ../../assets/works/galdan-harian/03-week-3.webp
-    alt: "Event Fundraiser — Week 3"
-    caption: "Week 3"
   - src: ../../assets/works/galdan-harian/04-week-4.webp
     alt: "Event Fundraiser — Week 4"
     caption: "Week 4"
