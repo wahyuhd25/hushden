@@ -18,7 +18,7 @@
  */
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 
 interface Props {
   works: CollectionEntry<'works'>[];
@@ -37,6 +37,12 @@ const pictures = (work: CollectionEntry<'works'>) => [
   { src: work.data.cover, alt: work.data.coverAlt, caption: 'Cover' },
   ...work.data.gallery.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption ?? g.alt })),
 ];
+/** Each work's pictures at up to 1800px wide, for the full view (loaded only when opened). */
+const fulls = await Promise.all(
+  works.map((work) =>
+    Promise.all(pictures(work).map(async (pic) => (await getImage({ src: pic.src, width: Math.min(1800, pic.src.width) })).src)),
+  ),
+);
 const spreads = Array.from({ length: Math.max(1, Math.ceil(works.length / PER_SPREAD)) }, (_, s) =>
   works.slice(s * PER_SPREAD, (s + 1) * PER_SPREAD),
 );
@@ -54,22 +60,28 @@ const pad = (n: number) => String(n).padStart(2, '0');
       {
         works.map((work) => (
           <figure class="shot" data-preview={work.id}>
-            <Image src={work.data.cover} alt="" width={552} densities={[1, 2]} loading="lazy" />
+            <span class="polaroid">
+              <Image src={work.data.cover} alt="" width={552} densities={[1, 2]} loading="lazy" />
+            </span>
           </figure>
         ))
       }
     </div>
 
     {
-      works.map((work) => {
+      works.map((work, w) => {
         const pics = pictures(work);
         const label = (k: number) => `${pad(k + 1)} / ${pad(pics.length)} — ${pics[k].caption}`;
         return (
           <div class="proj proj-left" data-proj-left={work.id} hidden={open !== work.id}>
             <div class="p-stage">
               {pics.map((pic, k) => (
-                <figure class="p-shot" data-shot={k} data-caption={label(k)} hidden={k !== 0}>
-                  <Image src={pic.src} alt={pic.alt} width={557} densities={[1, 2]} loading={open === work.id && k === 0 ? 'eager' : 'lazy'} />
+                <figure class="p-shot" data-shot={k} data-caption={label(k)} data-full={fulls[w][k]} hidden={k !== 0}>
+                  <button class="p-zoom" type="button" data-zoom aria-label={`View full size: ${pic.caption}`}>
+                    <span class="polaroid">
+                      <Image src={pic.src} alt={pic.alt} width={557} densities={[1, 2]} loading={open === work.id && k === 0 ? 'eager' : 'lazy'} />
+                    </span>
+                  </button>
                 </figure>
               ))}
             </div>
@@ -186,6 +198,17 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="menu-leaf-shade is-back"></div>
     </div>
   </div>
+
+  <!-- Full view of a work's picture (opened from its spread). -->
+  <dialog class="lightbox" data-lightbox aria-label="Picture, full size">
+    <figure class="lb-figure">
+      <img class="lb-img" data-lb-img alt="" />
+      <figcaption class="lb-caption" data-lb-caption></figcaption>
+    </figure>
+    <button class="lb-btn lb-close" type="button" data-lb-close aria-label="Close">✕</button>
+    <button class="lb-btn lb-prev" type="button" data-lb-step="-1" aria-label="Previous picture">←</button>
+    <button class="lb-btn lb-next" type="button" data-lb-step="1" aria-label="Next picture">→</button>
+  </dialog>
 </div>
 
 <!-- Before first paint: reopen the spread remembered for this session. -->
@@ -347,15 +370,42 @@ const pad = (n: number) => String(n).padStart(2, '0');
     transform: none;
   }
 
-  .shot :global(img) {
-    max-width: 100%;
-    max-height: 100%;
+  /* The cover as a polaroid: an off-white print with a deep bottom margin, a little askew,
+     taped to the page at its top-left corner. The picture keeps its proportions inside
+     (box 552×476 minus the frame: 14px sides and top, 58px below). */
+  .polaroid {
+    position: relative;
+    display: block;
+    padding: 14px 14px 58px;
+    background: #f7f4ee;
+    box-shadow:
+      0 18px 30px rgba(20, 18, 16, 0.35),
+      0 0 0 1px rgba(20, 18, 16, 0.1);
+    transform: rotate(-4deg);
+  }
+
+  .polaroid :global(img) {
+    display: block;
+    max-width: 496px;
+    max-height: 380px;
     width: auto;
     height: auto;
     object-fit: contain;
-    box-shadow:
-      0 18px 30px rgba(20, 18, 16, 0.35),
-      0 0 0 1px rgba(20, 18, 16, 0.12);
+  }
+
+  /* tape across the corner: translucent, a slightly ragged look from two soft stripes */
+  .polaroid::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: -6px;
+    width: 104px;
+    height: 32px;
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0 6%, transparent 6% 94%, rgba(255, 255, 255, 0.25) 94%),
+      rgba(226, 214, 186, 0.72);
+    box-shadow: 0 1px 3px rgba(20, 18, 16, 0.18);
+    transform: rotate(-38deg);
   }
 
   /* ---- Right page: the list ---- */
@@ -485,33 +535,166 @@ const pad = (n: number) => String(n).padStart(2, '0');
     display: none;
   }
 
-  .p-shot :global(img) {
-    max-width: 100%;
-    max-height: 100%;
+  .p-zoom {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .p-zoom:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 6px;
+  }
+
+  /* ---- Full view: in real window px (the dialog sits in the top layer, outside the stage) ---- */
+  .lightbox {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--bone);
+  }
+
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+    animation: lb-in 0.22s ease-out;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(7, 6, 5, 0.9);
+  }
+
+  .lb-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .lb-img {
+    display: block;
+    max-width: calc(100vw - 180px);
+    max-height: calc(100vh - 140px);
     width: auto;
     height: auto;
     object-fit: contain;
-    box-shadow:
-      0 18px 30px rgba(20, 18, 16, 0.35),
-      0 0 0 1px rgba(20, 18, 16, 0.12);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .lb-caption {
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: var(--stone-300);
+  }
+
+  /* the bar's outlined buttons */
+  .lb-btn {
+    position: fixed;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(238, 234, 226, 0.5);
+    background: rgba(7, 6, 5, 0.4);
+    color: var(--bone);
+    font: inherit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .lb-btn:hover {
+    background: var(--bone);
+    color: var(--ink-text);
+  }
+
+  .lb-btn:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  .lb-btn[hidden] {
+    display: none;
+  }
+
+  .lb-close {
+    top: 24px;
+    right: 24px;
+    font-size: 18px;
+  }
+
+  .lb-prev,
+  .lb-next {
+    top: calc(50% - 26px);
+  }
+
+  .lb-prev {
+    left: 24px;
+  }
+
+  .lb-next {
+    right: 24px;
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  /* the polaroid (see .polaroid) sized for this box: 557×420 minus its frame */
+  .p-shot .polaroid :global(img) {
+    max-width: 529px;
+    max-height: 348px;
   }
 
   .p-thumbs {
     position: absolute;
     left: 69.5px;
-    top: 510px;
+    top: 540px;
     width: 557px;
     display: flex;
     gap: 18px;
     padding: 4px;
     margin: -4px;
     overflow-x: auto;
-    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 4px;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .p-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p-thumbs.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  /* drifting on its own (the script): no snapping, or it would pull back every frame */
+  .p-thumbs.is-idle {
+    scroll-snap-type: none;
   }
 
   .p-thumb {
-    flex: 0 0 173px;
-    height: 120px;
+    flex: 0 0 150px;
+    height: 104px;
+    scroll-snap-align: start;
     padding: 0;
     border: 0;
     background: #d6cfc2;
@@ -543,7 +726,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .p-caption {
     position: absolute;
     left: 69.5px;
-    top: 652px;
+    top: 666px;
     margin: 0;
     font-weight: 500;
     font-size: 14px;
@@ -1186,20 +1369,147 @@ const pad = (n: number) => String(n).padStart(2, '0');
         else if (link.dataset.back !== undefined && view.kind === 'work') visit({ kind: 'list', spread: listSpread }, -1);
         return;
       }
-      // Thumbnails switch the large picture.
+      if (dragged) {
+        dragged = false; // the end of a drag over the thumbnails, not a click
+        return;
+      }
+      // The large picture opens the full view; thumbnails switch the large picture.
+      const zoom = target.closest('[data-zoom]');
+      const zoomWork = zoom?.closest<HTMLElement>('[data-proj-left]');
+      if (zoom && zoomWork) return openFull(zoomWork, Number(zoom.closest<HTMLElement>('[data-shot]')!.dataset.shot));
       const thumb = target.closest<HTMLButtonElement>('[data-thumb]');
       const work = thumb?.closest<HTMLElement>('[data-proj-left]');
-      if (!thumb || !work) return;
-      const k = thumb.dataset.thumb;
+      if (thumb && work) showShot(work, Number(thumb.dataset.thumb));
+    });
+
+    /** Show picture k of a work's spread (and its caption, and its thumbnail pressed). */
+    const showShot = (work: HTMLElement, k: number) => {
       work.querySelectorAll<HTMLElement>('[data-shot]').forEach((shot) => {
-        shot.hidden = shot.dataset.shot !== k;
+        shot.hidden = Number(shot.dataset.shot) !== k;
         if (!shot.hidden) {
           shot.querySelector('img')?.setAttribute('loading', 'eager');
           work.querySelector('[data-caption-line]')!.textContent = shot.dataset.caption ?? '';
         }
       });
-      work.querySelectorAll('[data-thumb]').forEach((t) => t.setAttribute('aria-pressed', String(t === thumb)));
+      work.querySelectorAll<HTMLElement>('[data-thumb]').forEach((t) => {
+        const on = Number(t.dataset.thumb) === k;
+        t.setAttribute('aria-pressed', String(on));
+        if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    };
+
+    // ---- Full view ----
+    const lightbox = book.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const lbImg = lightbox.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const lbCaption = lightbox.querySelector<HTMLElement>('[data-lb-caption]')!;
+    let lbWork: HTMLElement | null = null;
+    let lbIndex = 0;
+    const lbShots = () => [...(lbWork?.querySelectorAll<HTMLElement>('[data-shot]') ?? [])];
+    const showFull = (k: number) => {
+      const shots = lbShots();
+      if (!shots.length) return;
+      lbIndex = (k + shots.length) % shots.length;
+      const shot = shots[lbIndex];
+      const small = shot.querySelector('img');
+      lbImg.alt = small?.alt ?? '';
+      lbImg.src = small?.currentSrc || shot.dataset.full!; // the small one at once, then the large
+      const large = new Image();
+      large.onload = () => {
+        if (lbShots()[lbIndex] === shot) lbImg.src = large.src;
+      };
+      large.src = shot.dataset.full!;
+      lbCaption.textContent = shot.dataset.caption ?? '';
+      lightbox.querySelectorAll<HTMLElement>('[data-lb-step]').forEach((b) => (b.hidden = shots.length < 2));
+      showShot(lbWork!, lbIndex); // the spread follows, so it is on the same picture after closing
+    };
+    const openFull = (work: HTMLElement, k: number) => {
+      lbWork = work;
+      showFull(k);
+      lightbox.showModal();
+    };
+    lightbox.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      const step = t.closest<HTMLElement>('[data-lb-step]');
+      if (step) return showFull(lbIndex + Number(step.dataset.lbStep));
+      if (t.closest('[data-lb-close]') || t === lightbox || t.classList.contains('lb-figure')) lightbox.close();
     });
+    lightbox.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') showFull(lbIndex + 1);
+      else if (e.key === 'ArrowLeft') showFull(lbIndex - 1);
+      else return;
+      e.preventDefault();
+      e.stopPropagation(); // not the menu's page turn
+    });
+
+    // Thumbnail strips: touch and trackpads swipe them natively; a mouse drags them.
+    let drag: { strip: HTMLElement; x: number; left: number; scale: number } | null = null;
+    let dragged = false;
+    book.addEventListener('pointerdown', (e) => {
+      const strip = (e.target as Element).closest<HTMLElement>('.p-thumbs');
+      if (!strip || e.pointerType !== 'mouse' || e.button !== 0) return;
+      // the stage is scaled: pointer px → the strip's own px
+      const scale = strip.getBoundingClientRect().width / strip.offsetWidth || 1;
+      drag = { strip, x: e.clientX, left: strip.scrollLeft, scale };
+      dragged = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = (e.clientX - drag.x) / drag.scale;
+      if (!dragged && Math.abs(dx) < 5) return;
+      dragged = true;
+      drag.strip.classList.add('is-dragging');
+      drag.strip.scrollLeft = drag.left - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!drag) return;
+      drag.strip.classList.remove('is-dragging'); // snaps to the nearest thumbnail again
+      drag = null;
+    });
+
+    // Idle drift: the open work's thumbnail strip, when it holds more than fits, slides slowly
+    // to one end, rests, and back, while nobody is using it (pointer over it, a touch, a drag,
+    // the wheel, keyboard focus stop it; it starts again IDLE_AFTER ms later).
+    const IDLE_SPEED = 18; // strip px per second
+    const IDLE_AFTER = 2500;
+    const IDLE_REST = 1200; // at each end
+    let lastUsed = 0;
+    let restUntil = 0;
+    let driftDir = 1;
+    let driftPos = -1; // float position (scrollLeft alone would round the slow steps away)
+    let lastFrame = 0;
+    const used = (e: Event) => {
+      const strip = (e.target as Element).closest?.('.p-thumbs');
+      if (!strip) return;
+      lastUsed = performance.now();
+      strip.classList.remove('is-idle'); // snapping back on for the person using it
+      driftPos = -1;
+    };
+    for (const type of ['pointerdown', 'wheel', 'touchstart', 'focusin', 'keydown']) {
+      book.addEventListener(type, used, { passive: true });
+    }
+    const drift = (now: number) => {
+      requestAnimationFrame(drift);
+      const dt = Math.min(64, now - lastFrame);
+      lastFrame = now;
+      if (reduceMotion.matches || turning || drag || view.kind !== 'work') return;
+      const strip = workLefts.get(view.id)?.querySelector<HTMLElement>('.p-thumbs');
+      const max = strip ? strip.scrollWidth - strip.clientWidth : 0;
+      if (!strip || max <= 1 || now - lastUsed < IDLE_AFTER || strip.matches(':hover, :focus-within')) {
+        driftPos = -1;
+        return;
+      }
+      if (now < restUntil) return;
+      if (driftPos < 0) driftPos = strip.scrollLeft;
+      strip.classList.add('is-idle');
+      driftPos += (driftDir * IDLE_SPEED * dt) / 1000;
+      if (driftPos >= max || driftPos <= 0) {
+        driftPos = Math.min(max, Math.max(0, driftPos));
+        driftDir = driftPos >= max ? -1 : 1;
+        restUntil = now + IDLE_REST;
+      }
+      strip.scrollLeft = driftPos;
+    };
+    requestAnimationFrame(drift);
 
     // Back/forward through the address history turn the page as well.
     window.addEventListener('popstate', () => {
