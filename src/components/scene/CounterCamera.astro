@@ -94,8 +94,8 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
     background: var(--counter-top);
   }
 
-  /* The wipe window = the visible stage rows (--vis-top / --vis-h, set by CounterArrival and
-     the leave handler); full-bleed across. At rest it has no effect. */
+  /* The wipe window = the visible stage rows (--vis-top / --vis-h, set by Stage with its
+     scale and camera); full-bleed across. At rest it has no effect. */
   .reveal {
     position: absolute;
     left: -5760px;
@@ -318,7 +318,6 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
 </style>
 
 <script>
-  import { applyRevealVars } from '../../lib/unfold';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -338,7 +337,6 @@ const navigateMs = (leaveDelay + LEAVE_TAIL_MS) * TEMPO;
       } catch {
         /* storage unavailable: the bar simply loads without its return */
       }
-      applyRevealVars();
       root.classList.add('counter-leaving');
       window.setTimeout(() => root.classList.add('counter-sinking'), Number(scene.dataset.sinkMs));
       window.setTimeout(() => window.location.assign(link.href), Number(scene.dataset.navigateMs));

@@ -21,12 +21,7 @@ const arrivalMs = arrivalBase * TEMPO; // lib/scene.ts
 
 <script is:inline define:vars={{ flag, arrivalMs, clearKeys }}>
   try {
-    // The visible stage rows, for the table wipe (same as applyRevealVars in lib/unfold.ts).
-    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
-    const halfVisible = innerHeight / (2 * scale) + 2;
-    document.documentElement.style.setProperty('--vis-top', `${540 - halfVisible}px`);
-    document.documentElement.style.setProperty('--vis-h', `${2 * halfVisible}px`);
-
+    // (The table wipe's window, --vis-top / --vis-h, is set by Stage with its scale.)
     if (sessionStorage.getItem(flag) === '1') {
       sessionStorage.removeItem(flag);
       clearKeys.forEach((k) => sessionStorage.removeItem(k));

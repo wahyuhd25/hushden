@@ -22,6 +22,7 @@ import {
   COUNTER_TOP,
   MOSAIC_CELLS,
   BAR_EYES,
+  BAR_PHONE_CAMERA,
   EYE_SIZE,
   EYE_TRAVEL,
   ENTER_FLAG,
@@ -184,17 +185,14 @@ const breathVars = [
 
 <Base title="HUSHDEN. — What'll it be?">
   <!-- Runs before first paint: if we just came through the door, start in the hand-off frame. -->
-  <script is:inline define:vars={{ ENTER_FLAG, BAR_FROM_COUNTER_FLAG, STRIP_LINE, STRIP_HALF }}>
+  <script is:inline define:vars={{ ENTER_FLAG, BAR_FROM_COUNTER_FLAG }}>
     try {
       const root = document.documentElement;
       // Back from a counter page (menu book, order waiver): start on the flat counter field it
-      // left on, which folds back into the counter-top strip (same reach as lib/unfold.ts).
+      // left on, which folds back into the counter-top strip (its reach, --unfold-s: Stage).
       if (sessionStorage.getItem(BAR_FROM_COUNTER_FLAG) === '1') {
         sessionStorage.removeItem(BAR_FROM_COUNTER_FLAG);
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
-          const unfold = ((STRIP_LINE - (540 - innerHeight / (2 * scale))) / STRIP_HALF) * 1.04;
-          root.style.setProperty('--unfold-s', String(unfold));
           root.classList.add('from-counter', 'from-counter-hold');
           let released = false;
           const release = () => {
@@ -231,7 +229,7 @@ const breathVars = [
   <link rel="prefetch" href="/" />
   <link rel="prefetch" href="/work/" />
   <link rel="prefetch" href="/commission/" />
-  <Stage label="At the bar counter">
+  <Stage label="At the bar counter" phone={BAR_PHONE_CAMERA}>
     <header class="header" slot="hud">
       <Logo tone="bone" />
       <a class="step-outside" href="/" data-leave>STEP OUTSIDE</a>
@@ -357,6 +355,28 @@ const breathVars = [
          transition). Over the strip, below its 1px highlight, so the first frame is unchanged;
          outside .scene so the bar can fade out under it. -->
     <div class="unfold" style={`top:${STRIP_LINE - STRIP_HALF}px;height:${2 * STRIP_HALF}px`} aria-hidden="true"></div>
+
+    <!-- Phones: the keeper's question at the top, the three choices as cards at the thumb. -->
+    <div class="bar-phone" slot="phone">
+      <div class="phone-ask">
+        <p class="ph-label">The keeper</p>
+        <h1 class="phone-ask-line">What'll it be<em>?</em></h1>
+      </div>
+      <nav class="phone-choices" aria-label="What'll it be?">
+        {
+          choices.map((c) => (
+            <a class="phone-choice" href={c.href} data-to-counter={c.toCounter}>
+              <span class="ph-num">{c.n}</span>
+              <span>
+                <span class="ph-title">{c.title}</span>
+                <span class="ph-meta">{c.sub}</span>
+              </span>
+              <span class="ph-arrow" aria-hidden="true">→</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </Stage>
 </Base>
 
@@ -619,6 +639,68 @@ const breathVars = [
     color: var(--ink-text);
   }
 
+  /* ---- Phones: the bubble and the choices move to the phone layer ---- */
+  .bar-phone {
+    position: absolute;
+    inset: 0;
+    padding: 16px var(--phone-edge) 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .phone-ask {
+    align-self: flex-start;
+    padding: 16px 20px;
+    background: var(--ink-850);
+    border: 1px solid rgba(238, 234, 226, 0.75);
+  }
+
+  .phone-ask .ph-label {
+    color: var(--stone-300);
+  }
+
+  .phone-ask-line {
+    margin-top: 8px;
+    font-weight: 900;
+    font-size: 26px;
+    letter-spacing: -1px;
+    color: var(--bone);
+  }
+
+  .phone-ask-line em {
+    font-style: normal;
+    color: var(--red);
+  }
+
+  .phone-choices {
+    display: grid;
+    gap: 8px;
+  }
+
+  .phone-choice {
+    display: grid;
+    grid-template-columns: 28px 1fr 18px;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: linear-gradient(180deg, #efe9df, #e7ddcd);
+    color: var(--ink-text);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
+  }
+
+  .phone-choice .ph-title {
+    display: block;
+    font-size: 16px;
+  }
+
+  .phone-choice .ph-meta {
+    display: block;
+    margin-top: 2px;
+  }
+
   /* Keeper's bubble */
   .bubble {
     left: 418.8px;
@@ -839,14 +921,16 @@ const breathVars = [
     animation-play-state: running, paused;
   }
 
-  :global(html.arriving) .header {
+  :global(html.arriving) .header,
+  :global(html.arriving) .bar-phone {
     animation: arrive-header 500ms ease-out 800ms both;
   }
 
   /* Hand-off frame held (paused at its first keyframe) until the page has loaded. */
   :global(html.arrival-hold) .blackout,
   :global(html.arrival-hold) .arrival-eye,
-  :global(html.arrival-hold) .header {
+  :global(html.arrival-hold) .header,
+  :global(html.arrival-hold) .bar-phone {
     animation-play-state: paused;
   }
 
@@ -904,7 +988,8 @@ const breathVars = [
     animation: leave-dark 450ms ease-in 50ms both;
   }
 
-  :global(html.leaving) .header {
+  :global(html.leaving) .header,
+  :global(html.leaving) .bar-phone {
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -973,7 +1058,8 @@ const breathVars = [
     animation: strip-unfold calc(500ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) calc(100ms * var(--tempo, 1)) both;
   }
 
-  :global(html.to-counter) .header {
+  :global(html.to-counter) .header,
+  :global(html.to-counter) .bar-phone {
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -990,13 +1076,15 @@ const breathVars = [
     animation: strip-fold calc(520ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) both;
   }
 
-  :global(html.from-counter) .header {
+  :global(html.from-counter) .header,
+  :global(html.from-counter) .bar-phone {
     animation: arrive-header calc(400ms * var(--tempo, 1)) ease-out calc(480ms * var(--tempo, 1)) both;
   }
 
   :global(html.from-counter-hold) .scene,
   :global(html.from-counter-hold) .unfold,
-  :global(html.from-counter-hold) .header {
+  :global(html.from-counter-hold) .header,
+  :global(html.from-counter-hold) .bar-phone {
     animation-play-state: paused;
   }
 
@@ -1028,11 +1116,18 @@ const breathVars = [
     }
   }
 
+
+  /* Phones: these give way to the phone layer (last, so they win over the rules above). */
+  @media (max-width: 899px) and (orientation: portrait) {
+    .bubble,
+    .choices-nav {
+      display: none;
+    }
+  }
 </style>
 
 <script>
   import { EXIT_FLAG, LEAVE_NAVIGATE_MS, TO_COUNTER_NAVIGATE_MS, TEMPO } from '../lib/scene';
-  import { applyUnfoldVars } from '../lib/unfold';
 
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1051,7 +1146,6 @@ const breathVars = [
       } catch {
         /* storage unavailable: the page simply loads without its arrival */
       }
-      applyUnfoldVars();
       root.classList.add('to-counter');
       window.setTimeout(() => window.location.assign(link.href), TO_COUNTER_NAVIGATE_MS * TEMPO);
     });

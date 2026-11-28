@@ -7,7 +7,23 @@
  * far beyond the stage edges, so whatever space is left over on any screen ratio is filled
  * with scenery instead of black bars. The `hud` slot (the header) is pinned to the top of
  * the window.
+ *
+ * Phones (lib/scene.ts PHONE_QUERY) get a closer camera instead (`phone`):
+ * - `span` stage px across the screen's width, the stage point `focus` placed at the screen
+ *   fraction `at` (or `atTop` px from the top); or
+ * - `fit`: the stage rect fitted into the screen between `fit.top` and `fit.bottom` px (kept
+ *   clear for the page's words), centred — so it suits any phone's height;
+ * - `mark` + `next`: a stage point here (the door's eyes) and the next page's camera and point
+ *   (the bar's, and its eyes): the page gets --mark-dx / --mark-rise (stage px from its mark to
+ *   where the next camera shows the next point) and --mark-k (the next scale over its own),
+ *   for what travels from one camera to the other;
+ * - `follow`: the camera moves down the scene as the phone layer scrolls (the counter runs on
+ *   with the page's objects).
+ * The page's content for phones goes in the `phone` slot: an unscaled layer under the header
+ * that scrolls, shown on phones only.
  */
+import { PHONE_QUERY, STRIP_HALF, STRIP_LINE } from '../lib/scene';
+
 interface Props {
   label: string;
   /**
@@ -18,19 +34,31 @@ interface Props {
   focus?: { x: number; y: number };
   /** Colour shown where the full-bleed scenery ends (defaults to the concrete wall colour). */
   background?: string;
+  /** The camera on phones (see above); without it phones get the whole stage, as desktops. */
+  phone?: {
+    span?: number;
+    focus?: { x: number; y: number };
+    at?: { x: number; y: number };
+    atTop?: number;
+    fit?: { x: number; y: number; width: number; height: number; top: number; bottom: number };
+    mark?: { x: number; y: number };
+    next?: { camera: object; mark: { x: number; y: number } };
+    follow?: boolean;
+  };
 }
 
-const { label, focus = { x: 960, y: 540 }, background } = Astro.props;
+const { label, focus = { x: 960, y: 540 }, background, phone } = Astro.props;
 const focusVars = [
-  `--focus-x:calc(50% + ${focus.x - 960}px * var(--stage-scale, 1))`,
-  `--focus-y:calc(50% + ${focus.y - 540}px * var(--stage-scale, 1))`,
+  `--focus-x:calc(50% + var(--stage-dx, 0px) + ${focus.x - 960}px * var(--stage-scale, 1))`,
+  `--focus-y:calc(50% + var(--stage-dy, 0px) + ${focus.y - 540}px * var(--stage-scale, 1))`,
   background ? `background:${background}` : '',
 ]
   .filter(Boolean)
   .join(';');
+const camera = phone ? JSON.stringify({ at: { x: 0.5, y: 0.5 }, ...phone }) : '';
 ---
 
-<main class="viewport" data-stage-viewport style={focusVars}>
+<main class="viewport" data-stage-viewport data-phone-camera={camera} style={focusVars}>
   <div class="stage" role="region" aria-label={label}>
     <slot />
   </div>
@@ -45,6 +73,13 @@ const focusVars = [
     <slot name="overlay" />
   </div>
 </div>
+{
+  Astro.slots.has('phone') && (
+    <div class="phone" data-phone-layer>
+      <slot name="phone" />
+    </div>
+  )
+}
 <!-- The page's first frame waits until the parser is here (Base.astro: rel="expect"). -->
 <span id="stage-parsed" hidden></span>
 
@@ -63,7 +98,7 @@ const focusVars = [
     top: 50%;
     width: 1920px;
     height: 1080px;
-    transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+    transform: translate(-50%, -50%) translate(var(--stage-dx, 0px), var(--stage-dy, 0px)) scale(var(--stage-scale, 1));
     transform-origin: center;
   }
 
@@ -80,7 +115,7 @@ const focusVars = [
     top: 50%;
     width: 1920px;
     height: 1080px;
-    transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+    transform: translate(-50%, -50%) translate(var(--stage-dx, 0px), var(--stage-dy, 0px)) scale(var(--stage-scale, 1));
     transform-origin: center;
   }
 
@@ -93,23 +128,116 @@ const focusVars = [
     transform: translateX(-50%) scale(var(--hud-scale, 1));
     transform-origin: top center;
   }
+
+  /* The phone layer: content set for phones, under the header, scrolling; phones only. */
+  .phone {
+    display: none;
+  }
+
+  @media (max-width: 899px) and (orientation: portrait) {
+    .phone {
+      display: block;
+      position: fixed;
+      inset: var(--phone-head) 0 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* The header: 72px tall, its edges at --phone-edge (the hud is scaled by --hud-scale). */
+    .hud :global(header) {
+      height: calc(var(--phone-head) / var(--hud-scale));
+      padding: 0 calc(var(--phone-edge) / var(--hud-scale));
+      background: linear-gradient(#0b0a09 60%, rgba(11, 10, 9, 0));
+    }
+
+    .hud :global(header > a:not(.logo)) {
+      width: auto;
+      height: auto;
+      padding: calc(12px / var(--hud-scale)) calc(14px / var(--hud-scale));
+      font-size: calc(11px / var(--hud-scale));
+      letter-spacing: calc(1.3px / var(--hud-scale));
+    }
+  }
 </style>
 
 <!-- Inline so the scale is applied before first paint (no flash at 100%). -->
-<script is:inline>
+<script is:inline define:vars={{ phoneQuery: PHONE_QUERY, STRIP_LINE, STRIP_HALF }}>
   (() => {
     const root = document.documentElement.style;
+    const viewport = document.querySelector('[data-stage-viewport]');
+    const camera = viewport?.dataset.phoneCamera ? JSON.parse(viewport.dataset.phoneCamera) : null;
+    const phone = matchMedia(phoneQuery);
+    const layer = document.querySelector('[data-phone-layer]');
+    let stage = 1;
+    let baseDy = 0;
+    const edge = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--phone-edge')) || 20;
+    /** A phone camera on a w × h screen: its scale and offsets. */
+    const solve = (cam, w, h) => {
+      if (cam.fit) {
+        const f = cam.fit;
+        const s = Math.min((w - 2 * edge()) / f.width, (h - f.top - f.bottom) / f.height, 1.2);
+        const cy = (f.top + h - f.bottom) / 2; // the box's middle on screen
+        return { s, dx: (960 - (f.x + f.width / 2)) * s, dy: cy - h / 2 + (540 - (f.y + f.height / 2)) * s };
+      }
+      const s = w / cam.span;
+      const sy = cam.atTop ?? cam.at.y * h;
+      return { s, dx: cam.at.x * w - w / 2 + (960 - cam.focus.x) * s, dy: sy - h / 2 + (540 - cam.focus.y) * s };
+    };
+    // The vertical offset, after the phone layer's scroll if the camera follows it.
+    const place = () => {
+      const h = window.innerHeight;
+      const dy = baseDy - (phone.matches && camera?.follow && layer ? layer.scrollTop : 0);
+      root.setProperty('--stage-dy', `${dy}px`);
+      // The stage rows on screen, for the bar ⇄ counter transition: the counter pages' table
+      // wipe (--vis-*, CounterCamera) and how far the bar's counter-top strip grows to cover
+      // the window (--unfold-s, bar.astro).
+      const visTop = 540 - (h / 2 + dy) / stage;
+      const visBottom = 540 + (h / 2 - dy) / stage;
+      root.setProperty('--vis-top', `${visTop - 2}px`);
+      root.setProperty('--vis-h', `${visBottom - visTop + 4}px`);
+      const reach = Math.max(STRIP_LINE - visTop, visBottom - STRIP_LINE);
+      root.setProperty('--unfold-s', String((reach / STRIP_HALF) * 1.04));
+    };
     const fit = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const stage = Math.min(w / 1920, h / 1080);
+      stage = Math.min(w / 1920, h / 1080);
+      let dx = 0;
+      baseDy = 0;
       // On very small screens keep the header readable instead of shrinking with the scene.
-      const hud = Math.max(stage, Math.min(0.5, w / 1000));
+      let hud = Math.max(stage, Math.min(0.5, w / 1000));
+      if (phone.matches) {
+        hud = 0.62; // the logo at about 19px
+        if (camera) ({ s: stage, dx, dy: baseDy } = solve(camera, w, h));
+        if (camera?.mark && camera.next) {
+          // where the next page's camera shows its point, from here
+          const n = solve(camera.next.camera, w, h);
+          const at = (c, p) => [w / 2 + c.dx + (p.x - 960) * c.s, h / 2 + c.dy + (p.y - 540) * c.s];
+          const [x0, y0] = at({ s: stage, dx, dy: baseDy }, camera.mark);
+          const [x1, y1] = at(n, camera.next.mark);
+          root.setProperty('--mark-dx', `${(x1 - x0) / stage}px`);
+          root.setProperty('--mark-rise', `${(y1 - y0) / stage}px`);
+          root.setProperty('--mark-k', String(n.s / stage));
+        }
+      }
       root.setProperty('--stage-scale', String(stage));
+      root.setProperty('--stage-dx', `${dx}px`);
       root.setProperty('--hud-scale', String(hud));
       root.setProperty('--hud-width', `${Math.min(1920, w / hud)}px`);
+      place();
     };
     fit();
     window.addEventListener('resize', fit);
+    // following the phone layer's scroll: once a frame at most
+    let frame = 0;
+    layer?.addEventListener(
+      'scroll',
+      () => {
+        if (!frame) frame = requestAnimationFrame(() => ((frame = 0), place()));
+      },
+      { passive: true },
+    );
   })();
 </script>

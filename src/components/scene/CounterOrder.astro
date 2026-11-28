@@ -37,8 +37,21 @@ const background = [
 ---
 
 <div class="counter-order" style={`${background};${box}`} aria-hidden="true"></div>
+{
+  /* the table runs on below the art (phones walk down it as the page scrolls): its last row's colour */
+  part === 'surface' && <div class="counter-run" aria-hidden="true" />
+}
 
 <style>
+  .counter-run {
+    position: absolute;
+    left: -480px;
+    top: 1200px;
+    width: 2880px;
+    height: 8000px;
+    background: #1b1918;
+  }
+
   .counter-order {
     position: absolute;
     left: -480px;

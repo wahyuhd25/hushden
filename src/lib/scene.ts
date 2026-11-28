@@ -99,6 +99,22 @@ export const LEAVE_NAVIGATE_MS = 600;
  * Each counter page has its own arrival flag (MENU_FLAG, ORDER_FLAG, RUMOUR_FLAG); the way back always
  * sets BAR_FROM_COUNTER_FLAG.
  */
+/**
+ * Phones: a narrow portrait screen gets its own layout. The scene is shown through a closer
+ * camera (Stage's `phone` prop) and the page's content is set in a separate, unscaled layer
+ * (Stage's `phone` slot). The same query is written out in the CSS (search "899px").
+ */
+export const PHONE_QUERY = '(max-width: 899px) and (orientation: portrait)';
+/**
+ * The bar's phone camera (Stage's `phone`): the keeper, from just above the censor box to the
+ * counter, fitted between the keeper's bubble (top) and the three choices (bottom) of the phone
+ * layer, so they never cover him. The door's camera works it out too, to send its eyes there.
+ */
+export const BAR_PHONE_CAMERA = {
+  // bottom: the choices' height when their titles wrap (narrow phones), and a gap
+  fit: { x: 956.4 - 240, y: 210, width: 480, height: 502, top: 186, bottom: 320 },
+};
+
 export const MENU_FLAG = 'taverne:menu';
 export const ORDER_FLAG = 'taverne:order';
 export const RUMOUR_FLAG = 'taverne:rumour';

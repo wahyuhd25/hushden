@@ -28,6 +28,10 @@
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
 
+  /* Phones (lib/scene.ts PHONE_QUERY): the side margin and the header's height. */
+  --phone-edge: 20px;
+  --phone-head: 72px;
+
   /* Door → bar transition: how far the camera pushes in on the door page. */
   --enter-zoom: 2.8;
 
@@ -111,5 +115,227 @@ a {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ---- Phones: the shared pieces of the phone layer (Stage's `phone` slot) ----------------
+   Five text styles (display, title, body, meta, label), one button pattern (the label at the
+   left, an arrow at the right that shows the way), one spacing scale (8 · 16 · 24 · 32 · 48)
+   and one paper. Used only inside the phone layer, which shows on phones only. */
+.ph-display {
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 0.98;
+  letter-spacing: -1.6px;
+  color: var(--ink-text);
+  text-wrap: balance;
+}
+
+.ph-display em {
+  font-style: normal;
+  color: var(--red);
+}
+
+.ph-title {
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.25;
+  letter-spacing: -0.3px;
+}
+
+.ph-body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #3a342e;
+}
+
+.ph-meta {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #6b6258;
+}
+
+.ph-label {
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #6b6258;
+}
+
+.ph-num {
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+
+.ph-rule {
+  border-top: 1px solid rgba(20, 18, 16, 0.14);
+}
+
+/* The paper on the counter: straight, its edges at --phone-edge, 24px inside. */
+.ph-paper {
+  margin: 16px var(--phone-edge) 48px;
+  padding: 32px 24px;
+  background: linear-gradient(180deg, #efe9df, #e7ddcd);
+  color: var(--ink-text);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+
+.ph-btn {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ph-btn .ph-arrow {
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.ph-btn--primary {
+  background: var(--red);
+  color: #fff;
+}
+
+.ph-btn--line {
+  border-color: currentColor;
+  color: var(--ink-text);
+}
+
+.ph-btn--dark {
+  border-color: rgba(238, 234, 226, 0.7);
+  background: rgba(11, 10, 9, 0.55);
+  color: var(--bone);
+}
+
+/* ---- Phones: the objects on the counter --------------------------------------------------
+   The phone layer's content lies on the counter as the objects themselves: the leather menu
+   book (HouseMenu's leather), papers, the manila file. */
+.ph-book {
+  position: relative;
+  margin: 16px 16px 72px 22px;
+  padding: 8px 10px 8px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  background:
+    radial-gradient(130% 120% at 52% 30%, #86291c, #6b1e16 55%) padding-box,
+    radial-gradient(55% 70% at 52% 0%, rgba(255, 214, 170, 0.75), rgba(255, 214, 170, 0.2) 60%, rgba(255, 214, 170, 0)) border-box,
+    linear-gradient(to right, rgba(255, 214, 170, 0.65), rgba(255, 214, 170, 0.15) 6%, rgba(255, 214, 170, 0) 30%, rgba(255, 214, 170, 0) 70%, rgba(255, 214, 170, 0.15) 94%, rgba(255, 214, 170, 0.65)) border-box;
+  background-color: #3e0f0b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 190, 0.3),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 30px 60px rgba(0, 0, 0, 0.65);
+  transform: rotate(-0.6deg);
+}
+
+/* a page: darker at the spine (left), the pages under it showing at the fore-edge */
+.ph-page {
+  padding: 32px 22px 32px 26px;
+  background: linear-gradient(to right, #d6cfc2, #eeeae2 7%, #eeeae2 96%, #e2dbcf);
+  color: var(--ink-text);
+  box-shadow:
+    2px 0 0 #e4ddd0,
+    4px 0 0 #d8d0c2,
+    6px 0 0 #e1dacd;
+}
+
+.ph-ribbon {
+  position: absolute;
+  right: 46px;
+  bottom: -34px;
+  width: 14px;
+  height: 52px;
+  background: linear-gradient(90deg, #a51d15, #c8281e 50%, #a51d15);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* a sheet of paper lying on the counter */
+.ph-sheet {
+  margin: 16px 22px 48px 18px;
+  padding: 32px 24px;
+  background: linear-gradient(180deg, #efe9df, #e6dccb);
+  color: var(--ink-text);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transform: rotate(0.6deg);
+}
+
+/* ---- Served (html.counter-arriving): the keeper's hand brings it from the top edge — his side
+   of the counter — sets it down and goes back; leaving, it fades with the header. --serve-delay
+   is set on the element (after the table is up). At rest neither animates and the hand is gone. */
+.ph-served {
+  position: relative;
+  display: flow-root; /* its content's margins stay inside it: -100% then lifts all of it */
+}
+
+.ph-hand {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  left: calc(100% - var(--phone-edge) - 126px); /* its fingertips (art 175, 845) on the corner */
+  top: -340px;
+  width: 230px;
+  height: 403px;
+  background-size: 230px 403px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+:root.counter-arriving .ph-served {
+  animation: ph-serve calc(700ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1) var(--serve-delay, 900ms) both;
+}
+
+:root.counter-arriving .ph-hand {
+  display: block;
+  animation: ph-hand-away calc(450ms * var(--tempo, 1)) cubic-bezier(0.8, 0, 0.3, 1)
+    calc(var(--serve-delay, 900ms) + 800ms * var(--tempo, 1)) both;
+}
+
+:root.counter-hold .ph-served,
+:root.counter-hold .ph-hand {
+  animation-play-state: paused;
+}
+
+:root.counter-leaving .ph-served {
+  opacity: 0;
+  transition: opacity calc(250ms * var(--tempo, 1)) ease;
+}
+
+/* from fully above the screen, however tall the object is (its own height, and its shadow) */
+@keyframes ph-serve {
+  from {
+    transform: translateY(calc(-100% - 15vh)) rotate(-3deg);
+  }
+}
+
+@keyframes ph-hand-away {
+  to {
+    transform: translateY(-120vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-hand {
+    display: none !important;
   }
 }
