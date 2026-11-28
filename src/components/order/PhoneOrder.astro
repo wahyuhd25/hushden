@@ -1,0 +1,511 @@
+---
+/**
+ * Ordering on phones (the commission page's `phone` slot; the waiver on the counter, the hands
+ * and the receipt in focus stay desktop-only): the waiver lying on the counter with the pen put
+ * down below it, with the same rules as every phone page (global.css, `ph-`), then the receipt
+ * in its place.
+ *
+ * Nothing is sent, as on desktop: "Sign & slide it back" swaps the waiver for the receipt;
+ * "Write another" brings a fresh waiver with the next number. The number and the date are
+ * printed by the page's script (every [data-order-no] / [data-order-date]).
+ */
+import { BARCODE, SIGNATURE } from './paths';
+import { TERMS } from '../../lib/order';
+import pen1xAvif from '../../assets/scene/order/pen@1x.avif';
+import pen2xAvif from '../../assets/scene/order/pen@2x.avif';
+import pen1xWebp from '../../assets/scene/order/pen@1x.webp';
+
+interface Props {
+  number: string;
+  date: string;
+}
+
+const { number, date } = Astro.props;
+const penBg = [
+  `background-image:url(${pen1xWebp.src})`,
+  `background-image:image-set(url(${pen1xAvif.src}) type("image/avif") 1x, url(${pen2xAvif.src}) type("image/avif") 2x, url(${pen1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+---
+
+<div class="phone-order" data-phone-order>
+  <form class="ph-sheet waiver" data-phone-waiver novalidate>
+    <p class="ph-label">Form H-02 · No. <span data-order-no>{number}</span></p>
+    <h1 class="ph-display title">Order waiver<em>.</em></h1>
+    <p class="ph-body intro">
+      The undersigned wishes to speak with the house, and agrees to the terms below. Read carefully. Or don't. The keeper
+      will know.
+    </p>
+
+    <div class="fields">
+      <div>
+        <label class="ph-label label" for="phone-name">Name</label>
+        <input class="field" id="phone-name" name="name" type="text" autocomplete="name" placeholder="Who's asking?" maxlength="80" />
+      </div>
+      <div>
+        <label class="ph-label label" for="phone-email">Email</label>
+        <input class="field" id="phone-email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" maxlength="120" spellcheck="false" />
+      </div>
+      <div>
+        <label class="ph-label label" for="phone-message">Message</label>
+        <textarea class="field message" id="phone-message" name="message" rows="4" placeholder="What do you have in mind?" maxlength="400"></textarea>
+      </div>
+    </div>
+
+    <fieldset class="terms">
+      <legend class="ph-label label">Terms of the house</legend>
+      {
+        TERMS.map((term, i) => (
+          <label class="term">
+            <input type="checkbox" name={`term-${i + 1}`} />
+            <span class="check" aria-hidden="true" />
+            <span class="ph-body">{term}</span>
+          </label>
+        ))
+      }
+    </fieldset>
+    <p class="ph-meta fine">Binding in spirit only. The house keeps the good fonts.</p>
+
+    <!-- One tap signs it. -->
+    <button class="sign" type="button" data-phone-sign aria-pressed="false" aria-describedby="phone-sig-label">
+      <span class="sign-here" aria-hidden="true">Sign here</span>
+      <span class="ink" aria-hidden="true"><span class="ink-inner"><svg class="signature" viewBox="62.4 724.7 375.19 33"><path d={SIGNATURE}></path></svg></span></span>
+      <span class="sr-only" data-phone-sign-text>Sign the waiver</span>
+    </button>
+    <div class="sig-row">
+      <span class="ph-label" id="phone-sig-label">Signature of the guest</span>
+      <span class="ph-label" data-order-date>{date}</span>
+    </div>
+
+    <button class="ph-btn ph-btn--primary send" type="submit">
+      <span>Sign &amp; slide it back</span>
+      <span class="ph-arrow" aria-hidden="true">→</span>
+    </button>
+    <!-- the pen, put down on the counter below the waiver -->
+    <span class="pen" style={penBg} aria-hidden="true"></span>
+  </form>
+
+  <section class="receipt" data-phone-receipt hidden aria-labelledby="phone-receipt-title">
+    <div class="slip">
+      <div class="row">
+        <span class="mark"><i></i>HUSHDEN.</span>
+        <span class="ph-label ink-label">No. <span data-order-no>{number}</span></span>
+      </div>
+      <div class="row date-row">
+        <span class="ph-label">Receipt</span>
+        <span class="ph-label" data-order-date>{date}</span>
+      </div>
+      <dl class="lines">
+        <div class="ph-rule"><dt class="ph-meta">Waiver T-02</dt><dd>Signed</dd></div>
+        <div class="ph-rule"><dt class="ph-meta">Terms of the house</dt><dd>Agreed</dd></div>
+        <div class="ph-rule"><dt class="ph-meta">The keeper's fee</dt><dd>To be discussed</dd></div>
+      </dl>
+      <p class="ph-label status">Status — received</p>
+      <h2 class="ph-display headline" id="phone-receipt-title" tabindex="-1">
+        Your assigned worker will be in touch soon to discuss the matter further.
+      </h2>
+      <p class="ph-body note">Keep this slip. Word comes to the email you left, usually within two working days.</p>
+      <svg class="barcode" viewBox="744 0 432 48" preserveAspectRatio="none" aria-hidden="true"><path d={BARCODE}></path></svg>
+      <div class="row">
+        <span class="ph-meta"><span data-order-no>{number}</span> · T-02</span>
+        <span class="ph-label">Thank you. Come again.</span>
+      </div>
+    </div>
+    <div class="ways">
+      <button class="ph-btn ph-btn--dark" type="button" data-phone-again>
+        <span>Write another</span>
+        <span class="ph-arrow" aria-hidden="true">→</span>
+      </button>
+      <a class="ph-btn ph-btn--dark" href="/bar/" data-to-bar>
+        <span>Back to the bar</span>
+        <span class="ph-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .waiver {
+    position: relative;
+    margin-bottom: 150px;
+  }
+
+  /* lying across the counter below the waiver (the art runs corner to corner of its box) */
+  .pen {
+    position: absolute;
+    right: 46px;
+    bottom: -232px;
+    width: 220px;
+    height: 310px;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    transform: rotate(82deg);
+    pointer-events: none;
+  }
+
+  .waiver[hidden] {
+    display: none;
+  }
+
+  .title {
+    margin-top: 12px;
+  }
+
+  .intro {
+    margin-top: 16px;
+  }
+
+  .fields {
+    display: grid;
+    gap: 24px;
+    margin-top: 32px;
+  }
+
+  .label {
+    display: block;
+    color: var(--ink-text);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    margin-top: 2px;
+    padding: 10px 0 12px;
+    border: 0;
+    border-bottom: 1.5px solid rgba(20, 18, 16, 0.3);
+    border-radius: 0;
+    background: none;
+    color: var(--ink-text);
+    font: inherit;
+    font-size: 16px; /* 16px or more: phones don't zoom in on focus */
+    resize: none;
+  }
+
+  .field::placeholder {
+    color: #8a8076;
+  }
+
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--ink-text);
+  }
+
+  .terms {
+    margin: 40px 0 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  .terms legend {
+    margin-bottom: 16px;
+    padding: 0;
+  }
+
+  .term {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    align-items: start;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .term .ph-body {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .term input {
+    position: absolute;
+    opacity: 0;
+    width: 20px;
+    height: 20px;
+  }
+
+  .check {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border: 1.5px solid #6b6258;
+    position: relative;
+  }
+
+  /* a pen tick */
+  .term input:checked + .check::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    width: 6px;
+    height: 12px;
+    border: solid var(--ink-text);
+    border-width: 0 2.4px 2.4px 0;
+    transform: rotate(40deg);
+  }
+
+  .term input:focus-visible + .check {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  .fine {
+    margin-top: 24px;
+    font-size: 12px;
+  }
+
+  /* the signature line: "Sign here" until tapped, then the ink is written left to right */
+  .sign {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-top: 40px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1.5px solid rgba(20, 18, 16, 0.3);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sign-here {
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 600;
+    color: #9a9086;
+    transition: opacity 0.2s ease;
+  }
+
+  .ink {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .ink-inner {
+    position: absolute;
+    inset: 0;
+  }
+
+  .signature {
+    position: absolute;
+    left: -10px;
+    bottom: 4px;
+    width: 300px;
+    height: 26px;
+    overflow: visible;
+  }
+
+  .signature path {
+    fill: none;
+    stroke: #1d2433;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sign[aria-pressed='true'] .sign-here {
+    opacity: 0;
+  }
+
+  .sign[aria-pressed='true'] .ink {
+    visibility: visible;
+    animation: sign-window 650ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+  }
+
+  .sign[aria-pressed='true'] .ink-inner {
+    animation: sign-ink 650ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both;
+  }
+
+  @keyframes sign-window {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes sign-ink {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  .sig-row,
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sig-row {
+    margin-top: 8px;
+  }
+
+  .send {
+    margin-top: 32px;
+  }
+
+  /* ---- The receipt (in the waiver's place; the counter dims behind it) ---- */
+  .phone-order:has(.receipt:not([hidden]))::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 6, 5, 0.55);
+    pointer-events: none;
+  }
+
+  .receipt {
+    position: relative;
+    margin: 16px var(--phone-edge) 48px;
+    animation: receipt-in 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .receipt[hidden] {
+    display: none;
+  }
+
+  .slip {
+    padding: 32px 24px 44px;
+    background: #f4efe6;
+    color: var(--ink-text);
+    /* the torn bottom edge: 10px teeth */
+    --tooth: 12px;
+    -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 10px repeat-x;
+    mask: linear-gradient(#000 0 0) top / 100% calc(100% - 10px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 10px repeat-x;
+  }
+
+  .mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: -0.6px;
+  }
+
+  .mark i {
+    width: 10px;
+    height: 10px;
+    background: var(--red);
+  }
+
+  .ink-label {
+    color: var(--ink-text);
+  }
+
+  .date-row {
+    margin-top: 16px;
+  }
+
+  .lines {
+    margin: 24px 0 0;
+    border-bottom: 1px solid rgba(20, 18, 16, 0.14);
+  }
+
+  .lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+  }
+
+  .lines dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .status {
+    margin-top: 24px;
+    color: var(--red);
+  }
+
+  .headline {
+    margin-top: 12px;
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .headline:focus {
+    outline: none;
+  }
+
+  .note {
+    margin-top: 16px;
+  }
+
+  .barcode {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 32px;
+    fill: var(--ink-text);
+  }
+
+  .barcode + .row {
+    margin-top: 8px;
+  }
+
+  .ways {
+    display: grid;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  @keyframes receipt-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+</style>
+
+<script>
+  import { advanceOrderNumber } from '../../lib/order';
+
+  const root = document.querySelector<HTMLElement>('[data-phone-order]');
+  const form = root?.querySelector<HTMLFormElement>('[data-phone-waiver]');
+  const receipt = root?.querySelector<HTMLElement>('[data-phone-receipt]');
+  const sign = root?.querySelector<HTMLButtonElement>('[data-phone-sign]');
+  const signText = root?.querySelector<HTMLElement>('[data-phone-sign-text]');
+  const layer = document.querySelector<HTMLElement>('[data-phone-layer]');
+
+  if (root && form && receipt && sign) {
+    sign.addEventListener('click', () => {
+      // restart the stroke if it is signed again
+      sign.setAttribute('aria-pressed', 'false');
+      void sign.offsetWidth;
+      sign.setAttribute('aria-pressed', 'true');
+      if (signText) signText.textContent = 'Signed';
+    });
+
+    // Nothing is required or sent: the waiver is handed over as it is.
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      form.hidden = true;
+      receipt.hidden = false;
+      layer?.scrollTo({ top: 0 });
+      receipt.querySelector<HTMLElement>('#phone-receipt-title')?.focus({ preventScroll: true });
+    });
+
+    // A fresh waiver with the next number.
+    receipt.querySelector('[data-phone-again]')?.addEventListener('click', () => {
+      const number = advanceOrderNumber();
+      document.querySelectorAll('[data-order-no]').forEach((n) => (n.textContent = number));
+      form.reset();
+      sign.setAttribute('aria-pressed', 'false');
+      if (signText) signText.textContent = 'Sign the waiver';
+      receipt.hidden = true;
+      form.hidden = false;
+      layer?.scrollTo({ top: 0 });
+      form.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+    });
+  }
+</script>

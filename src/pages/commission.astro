@@ -18,6 +18,7 @@ import CounterCamera from '../components/scene/CounterCamera.astro';
 import CounterOrder from '../components/scene/CounterOrder.astro';
 import OrderWaiver from '../components/order/OrderWaiver.astro';
 import OrderReceipt from '../components/order/OrderReceipt.astro';
+import PhoneOrder from '../components/order/PhoneOrder.astro';
 import { ORDER_FLAG, ORDER_TABLE_EDGE, TEMPO } from '../lib/scene';
 import hand1xAvif from '../assets/scene/order/hand@1x.avif';
 import hand2xAvif from '../assets/scene/order/hand@2x.avif';
@@ -60,7 +61,7 @@ const date = '22 NOV 2026';
     }
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="Ordering at the counter" background="#0b0a09">
+  <Stage label="Ordering at the counter" background="#0b0a09" phone={{ span: 650, focus: { x: 921, y: ORDER_TABLE_EDGE }, at: { x: 0.5, y: 0 }, atTop: 40, follow: true }}>
     <header class="header counter-header" slot="hud" style={`--header-delay:${1450 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
@@ -103,6 +104,14 @@ const date = '22 NOV 2026';
         <div class="pen-hand" data-pen-hand style={handBg}></div>
       </div>
     </CounterCamera>
+
+    <!-- Phones: the waiver on the counter with its pen, then the receipt in its place (the
+         desktop waiver, pen, hands and focus stay off); arriving, the keeper's hand brings the
+         waiver in from the top edge, his side (global.css: ph-served). -->
+    <div class="ph-served" slot="phone" style={`--serve-delay:${700 * TEMPO}ms`}>
+      <div class="ph-hand" style={handBg} aria-hidden="true"></div>
+      <PhoneOrder number={number} date={date} />
+    </div>
   </Stage>
 </Base>
 
@@ -333,6 +342,18 @@ const date = '22 NOV 2026';
   .back-to-bar:hover {
     background: var(--bone);
     color: var(--ink-text);
+  }
+
+  /* Phones: the waiver, its pen, the receipt and the hands give way to the phone layer's (which
+     has its own pen, below the waiver). */
+  @media (max-width: 899px) and (orientation: portrait) {
+    :global([data-waiver]),
+    .pen,
+    .receipt-layer,
+    .hand-layer,
+    .focus {
+      display: none;
+    }
   }
 </style>
 

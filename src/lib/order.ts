@@ -33,3 +33,10 @@ const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', '
 export function formatOrderDate(d = new Date()): string {
   return `${String(d.getDate()).padStart(2, '0')} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/** The terms of the house, ticked on the waiver (desktop and phone). */
+export const TERMS = [
+  "The guest will not ask the keeper's name.",
+  'Two rounds of revisions are poured. Further rounds are on the guest.',
+  'What is said at the counter stays at the counter.',
+];
