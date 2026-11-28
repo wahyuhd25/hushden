@@ -242,17 +242,17 @@ const date = '22 NOV 2026';
     transform: translate(-300px, -1300px) translate(-80px, -181px) rotate(6deg) scale(1.2);
   }
 
-  /* The waiver hand: .hand mirrored about the sheet's middle (x 875.19), so its fingertips hold
-     the top-left corner; 23px lower, as the sheet's left edge is (it is turned −1.6°). It pivots
-     on the same corner as the waiver (467.19, 234.76) and stays off the counter (=
-     WAIVER_HAND_AWAY) until it brings one. */
+  /* The waiver hand: .hand mirrored about the sheet's middle (x 875.19), then 80px in, so its
+     fingers press on the top-left corner; 23px lower, as the sheet's left edge is (it is turned
+     −1.6°). It pivots on the same corner as the waiver (467.19, 234.76) and stays off the
+     counter (= WAIVER_HAND_AWAY) until it brings one. */
   .waiver-hand {
     position: absolute;
-    left: 61.38px;
+    left: 141.38px;
     top: -447px;
     width: 529px;
     height: 927px;
-    transform-origin: 405.81px 681.76px;
+    transform-origin: 325.81px 681.76px;
     transform: translate(-320px, -1300px) translate(-80px, -181px) rotate(0deg) scale(1.2);
     background-size: 0 0; /* the art is drawn by ::before, mirrored */
   }
@@ -277,15 +277,15 @@ const date = '22 NOV 2026';
     width: 529px;
     height: 927px;
     transform-origin: 175px 845px;
-    transform: translate(420px, -1300px) rotate(0deg) scale(1.2);
+    transform: translate(420px, -1300px) rotate(20deg) scale(1.2);
     background-size: 529px 927px;
     background-repeat: no-repeat;
   }
 
   .pen,
   .pen-hand {
-    --grip-x: 1590px; /* the pen's middle, where the fingers hold it (stage px) */
-    --grip-y: 790px;
+    --grip-x: 1572px; /* on the pen, a little past its middle: where the fingertips press it (stage px) */
+    --grip-y: 800px;
   }
 
   .pen {
@@ -384,7 +384,7 @@ const date = '22 NOV 2026';
   // turn move them together; the hand's own turn is added to the pen's.
   const PEN_OFF: XY = [420, -1300];
   const penPose = (off: XY, r: number) => `translate(${off[0]}px, ${off[1]}px) rotate(${r}deg)`;
-  const PEN_HAND_R = 0; // = .pen-hand's turn in the CSS
+  const PEN_HAND_R = 20; // = .pen-hand's turn in the CSS: the fingertips along the pen
   const penHandPose = (off: XY, r: number) =>
     `translate(${off[0]}px, ${off[1]}px) rotate(${PEN_HAND_R + r}deg) scale(${SCALE})`;
   const PEN_ARRIVE = penPose(PEN_OFF, -6); // = html.order-pending in the CSS

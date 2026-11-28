@@ -1,0 +1,40 @@
+<!-- Source of hand@* (menu: white sleeve; order: the same hand tinted by the order lamp and the grey sleeve). The keeper's left hand from above, back up; the fingers just apart, the sides of the hand running into the index and little fingers. The sleeve and cuff are the earlier art (hand-sleeve@2x.png, embedded as a data URI when rendering). Rendered in Chrome at 1x/2x, AVIF 4:4:4 q80 + WebP q90. The order version: the hand alone, multiplied by the lamp (r,g,b 0.811/0.766/0.709 at its top to 0.875/0.834/0.779 at its fingertips), under the grey sleeve. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="529" height="927" viewBox="0 0 529 927">
+  <defs>
+    <filter id="sh-hand" x="-50%" y="-50%" width="200%" height="200%">
+      <feDropShadow dx="9" dy="11" stdDeviation="9" flood-color="#211c18" flood-opacity="0.42"/>
+    </filter>
+    <clipPath id="cl-hand"><g><path d="M-56,-16 L46,-16 C60,24 73.7,49.3 71.7,79.3 L69.0,113.2 L54.0,112.0 L21.0,118.0 L-14.5,120.0 L-50.0,116.0 L-67.0,117.2 L-69.3,83.3 C-70.3,53.3 -64,4 -56,-16 Z"/>
+      <path d="M-67.0,108.0 L-62.0,214.0 A12.0,12.0 0 0 0 -38.0,214.0 L-33.0,108.0 Z" transform="rotate(-4.0 -50.0 116.0)"/>
+      <path d="M-32.0,112.0 L-27.0,237.5 A12.5,12.5 0 0 0 -2.0,237.5 L3.0,112.0 Z" transform="rotate(-1.2 -14.5 120.0)"/>
+      <path d="M4.0,110.0 L9.0,224.0 A12.0,12.0 0 0 0 33.0,224.0 L38.0,110.0 Z" transform="rotate(1.6 21.0 118.0)"/>
+      <path d="M39.0,104.0 L43.5,193.5 A10.5,10.5 0 0 0 64.5,193.5 L69.0,104.0 Z" transform="rotate(4.6 54.0 112.0)"/>
+      <path d="M-57,0 C-82,12 -102,42 -112,76 C-118,96 -124,114 -120,126 C-116,136 -102,138 -97,126 C-92,112 -84,98 -66,90 Z"/></g></clipPath>
+    <linearGradient id="lg-hand" x1="-80" y1="0" x2="74" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="0.55" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="#CE8C6A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#CE8C6A" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(240 573) rotate(14.5) scale(1.22)">
+    <g fill="#F6B98B" filter="url(#sh-hand)">
+      <path d="M-56,-16 L46,-16 C60,24 73.7,49.3 71.7,79.3 L69.0,113.2 L54.0,112.0 L21.0,118.0 L-14.5,120.0 L-50.0,116.0 L-67.0,117.2 L-69.3,83.3 C-70.3,53.3 -64,4 -56,-16 Z"/>
+      <path d="M-67.0,108.0 L-62.0,214.0 A12.0,12.0 0 0 0 -38.0,214.0 L-33.0,108.0 Z" transform="rotate(-4.0 -50.0 116.0)"/>
+      <path d="M-32.0,112.0 L-27.0,237.5 A12.5,12.5 0 0 0 -2.0,237.5 L3.0,112.0 Z" transform="rotate(-1.2 -14.5 120.0)"/>
+      <path d="M4.0,110.0 L9.0,224.0 A12.0,12.0 0 0 0 33.0,224.0 L38.0,110.0 Z" transform="rotate(1.6 21.0 118.0)"/>
+      <path d="M39.0,104.0 L43.5,193.5 A10.5,10.5 0 0 0 64.5,193.5 L69.0,104.0 Z" transform="rotate(4.6 54.0 112.0)"/>
+      <path d="M-57,0 C-82,12 -102,42 -112,76 C-118,96 -124,114 -120,126 C-116,136 -102,138 -97,126 C-92,112 -84,98 -66,90 Z"/>
+    </g>
+    <rect x="-160" y="-40" width="320" height="320" fill="url(#lg-hand)" clip-path="url(#cl-hand)"/>
+    <ellipse cx="-50.0" cy="211.1" rx="7.2" ry="8.6" transform="rotate(-4.0 -50.0 116.0)" fill="#FACBA7"/>
+    <ellipse cx="-14.5" cy="234.5" rx="7.5" ry="9.0" transform="rotate(-1.2 -14.5 120.0)" fill="#FACBA7"/>
+    <ellipse cx="21.0" cy="221.1" rx="7.2" ry="8.6" transform="rotate(1.6 21.0 118.0)" fill="#FACBA7"/>
+    <ellipse cx="54.0" cy="191.0" rx="6.3" ry="7.6" transform="rotate(4.6 54.0 112.0)" fill="#FACBA7"/>
+    <ellipse cx="-110" cy="124" rx="7" ry="8.5" transform="rotate(24 -110 124)" fill="#FACBA7"/>
+    <g stroke="#E2A37A" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M-62,22 Q-60,56 -56,80"/>
+    </g>
+  </g>
+  <image href="hand-sleeve@2x.png" x="0" y="0" width="529" height="927"/>
+</svg>
