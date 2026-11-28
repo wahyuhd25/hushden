@@ -9,7 +9,7 @@ import pendant from '../assets/scene/door/pendant.svg';
 import arrow from '../assets/scene/door/arrow.svg';
 import leftLeaf from '../assets/scene/door/left-leaf.svg';
 import rightLeaf from '../assets/scene/door/right-leaf.svg';
-import { DOORWAY, DOOR_EYES, DOOR_FOCUS, EYE_SIZE, EYE_TRAVEL, EXIT_FLAG } from '../lib/scene';
+import { BAR_FOCUS, BAR_PHONE_CAMERA, DOORWAY, DOOR_EYES, DOOR_FOCUS, EYE_SIZE, EYE_TRAVEL, EXIT_FLAG } from '../lib/scene';
 
 // Eye squares inside the doorway, positioned from the shared geometry (centres → top-left).
 const eyeStyle = (centreX: number) =>
@@ -23,6 +23,9 @@ const travelEyeStyle = (centreX: number) =>
     `--travel-rise:${EYE_TRAVEL.rise}px`,
     `--travel-sx:${EYE_TRAVEL.scaleX}`,
     `--travel-sy:${EYE_TRAVEL.scaleY}`,
+    `--cell-x:${EYE_TRAVEL.scaleX}`, // the same scales, for the phones' rule to build on
+    `--cell-y:${EYE_TRAVEL.scaleY}`,
+    `--eye-off:${centreX - DOOR_FOCUS.x}`, // from between the eyes (phones: the bar's camera spreads them)
   ].join(';');
 
 const panes = [
@@ -61,7 +64,7 @@ const panes = [
     }
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="Outside the bar" focus={DOOR_FOCUS}>
+  <Stage label="Outside the bar" focus={DOOR_FOCUS} phone={{ fit: { x: DOOR_FOCUS.x - 200, y: 226, width: 400, height: 772, top: 208, bottom: 104 }, mark: DOOR_FOCUS, next: { camera: BAR_PHONE_CAMERA, mark: BAR_FOCUS } }}>
     <header class="header" slot="hud">
       <Logo tone="stone" />
     </header>
@@ -165,6 +168,14 @@ const panes = [
     <!-- The eyes during the entrance: outside the zoom, so they keep their size and can travel. -->
     <span slot="overlay" class="travel-eye" style={travelEyeStyle(DOOR_EYES.leftX)}></span>
     <span slot="overlay" class="travel-eye" style={travelEyeStyle(DOOR_EYES.rightX)}></span>
+    <!-- Phones: the door straight on under the headline, "Come in" at the thumb (the door itself
+         can be tapped too); the chalkboard stays off. -->
+    <div class="door-phone" slot="phone">
+      <h1 class="phone-title">Push<br />the door<em>.</em></h1>
+      <a class="ph-btn ph-btn--dark phone-enter" href="/bar/" data-enter>
+        <span>Come in</span><span class="ph-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
   </Stage>
 </Base>
 
@@ -313,6 +324,52 @@ const panes = [
     font-style: normal;
     color: var(--red-deep);
     -webkit-text-fill-color: var(--red-deep);
+  }
+
+  /* ---- Phones: the door straight on, the headline above it, "Come in" below ---- */
+  /* The phone layer lets taps through to the door; only "Come in" in it takes them. */
+  :global([data-phone-layer]) {
+    pointer-events: none;
+  }
+
+  .door-phone {
+    position: absolute;
+    inset: 0;
+    padding: 24px var(--phone-edge);
+    pointer-events: none;
+    transition: opacity calc(400ms * var(--tempo, 1)) ease;
+  }
+
+  .phone-title {
+    text-align: center;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    background: linear-gradient(to bottom, #d6c8b0, var(--stone-400) 55%, #6e6559);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .phone-title em {
+    font-style: normal;
+    color: var(--red-deep);
+    -webkit-text-fill-color: var(--red-deep);
+  }
+
+  .phone-enter {
+    position: absolute;
+    left: var(--phone-edge);
+    right: var(--phone-edge);
+    bottom: 32px;
+    width: auto;
+    pointer-events: auto;
+  }
+
+  /* going in: the camera pushes in on the door, the words step aside */
+  :global(html.entering) .door-phone {
+    opacity: 0;
   }
 
   /* CTA */
@@ -788,7 +845,7 @@ const panes = [
   /* Ends on the bartender's eye cells: same frame the bar page starts on. */
   @keyframes eyes-travel {
     to {
-      transform: translateY(var(--travel-rise)) scale(var(--travel-sx), var(--travel-sy));
+      transform: translate(var(--travel-dx, 0px), var(--travel-rise)) scale(var(--travel-sx), var(--travel-sy));
     }
   }
 
@@ -868,7 +925,7 @@ const panes = [
   @keyframes return-travel {
     0% {
       opacity: 1;
-      transform: translateY(calc(var(--travel-rise) + var(--return-offset, 0px)))
+      transform: translate(var(--travel-dx, 0px), calc(var(--travel-rise) + var(--return-offset, 0px) * var(--mark-k, 1)))
         scale(var(--travel-sx), var(--travel-sy));
       animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
     }
@@ -938,6 +995,25 @@ const panes = [
     97%,
     99% {
       opacity: 0;
+    }
+  }
+
+  /* Phones: these give way to the phone layer (last, so they win over the rules above). */
+  @media (max-width: 899px) and (orientation: portrait) {
+    .title,
+    .come-in,
+    .chalkboard {
+      display: none;
+    }
+
+    /* The bar's phone camera is not the door's: the eyes travel to where, how far apart and how
+       big it shows the eye cells (Stage: --mark-dx, --mark-rise, --mark-k), not the desktop's
+       rise. */
+    .travel-eye {
+      --travel-rise: var(--mark-rise, 0px) !important;
+      --travel-dx: calc(var(--mark-dx, 0px) + var(--eye-off) * (var(--mark-k, 1) - 1) * 1px);
+      --travel-sx: calc(var(--cell-x) * var(--mark-k, 1)) !important;
+      --travel-sy: calc(var(--cell-y) * var(--mark-k, 1)) !important;
     }
   }
 </style>
