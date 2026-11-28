@@ -2,7 +2,7 @@
 title: "Historia Brand Identity"
 category: "Brand identity"
 date: 2021-07-02
-client: "Gamelab Indonesia course project [cek]"
+client: "Gamelab Indonesia course project"
 summary: "A full identity for a fictional online-shop agency: logo, business card, proposal, slides, certificate and print collateral in one olive-and-yellow system."
 cover: ../../assets/works/historia-identity/01-logo.webp
 coverAlt: "Historia Brand Identity — Logo"
