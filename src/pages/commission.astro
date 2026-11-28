@@ -73,7 +73,7 @@ const date = '22 NOV 2026';
       <!-- The counter art's warm glow (Figma paint5), kept apart so the lamp can come on. -->
       <div class="table-glow counter-light" aria-hidden="true"></div>
       <!-- The pen lies on the counter above that glow (as in the frame). -->
-      <div class="pen" style={penBg} aria-hidden="true"></div>
+      <div class="pen" data-pen style={penBg} aria-hidden="true"></div>
       <OrderWaiver number={number} date={date} />
 
       <!-- Lamp light: the same pool of light as the menu page (/work's lamplight), so the
@@ -97,6 +97,10 @@ const date = '22 NOV 2026';
            bitmap (it is drawn above the live light layers). -->
       <div class="hand-layer" slot="overlay" aria-hidden="true">
         <div class="hand" data-hand style={handBg}></div>
+        <!-- Serving: the keeper's right hand (the art mirrored) brings the waiver from the left,
+             the left hand (the art as drawn) the pen from the right. -->
+        <div class="waiver-hand" data-waiver-hand style={handBg}></div>
+        <div class="pen-hand" data-pen-hand style={handBg}></div>
       </div>
     </CounterCamera>
   </Stage>
@@ -233,10 +237,64 @@ const date = '22 NOV 2026';
     transform: translate(320px, -1300px) translate(-80px, -181px) rotate(0deg) scale(1.2);
   }
 
-  /* Off the counter, top right, until the script slides them in (= ARRIVE_FROM). */
-  :global(html.order-pending [data-waiver]),
-  :global(html.order-pending [data-hand]) {
-    transform: translate(300px, -1300px) translate(-80px, -181px) rotate(-6deg) scale(1.2);
+  /* Off the counter, top left, until the script slides it in (= ARRIVE_FROM). */
+  :global(html.order-pending [data-waiver]) {
+    transform: translate(-300px, -1300px) translate(-80px, -181px) rotate(6deg) scale(1.2);
+  }
+
+  /* The waiver hand: .hand mirrored about the sheet's middle (x 875.19), so its fingertips hold
+     the top-left corner; 23px lower, as the sheet's left edge is (it is turned −1.6°). It pivots
+     on the same corner as the waiver (467.19, 234.76) and stays off the counter (=
+     WAIVER_HAND_AWAY) until it brings one. */
+  .waiver-hand {
+    position: absolute;
+    left: 61.38px;
+    top: -447px;
+    width: 529px;
+    height: 927px;
+    transform-origin: 405.81px 681.76px;
+    transform: translate(-320px, -1300px) translate(-80px, -181px) rotate(0deg) scale(1.2);
+    background-size: 0 0; /* the art is drawn by ::before, mirrored */
+  }
+
+  .waiver-hand::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+    transform: scaleX(-1);
+  }
+
+  /* The pen hand: the hand art as drawn (the keeper's left hand, from the right). Its box is
+     placed so its fingertips (art 175, 845) are on the pen's grip, and it is posed around them;
+     off the counter (penHandPose(PEN_OFF) in the script) until it brings the pen. */
+  .pen-hand {
+    position: absolute;
+    left: calc(var(--grip-x) - 175px);
+    top: calc(var(--grip-y) - 845px);
+    width: 529px;
+    height: 927px;
+    transform-origin: 175px 845px;
+    transform: translate(420px, -1300px) rotate(0deg) scale(1.2);
+    background-size: 529px 927px;
+    background-repeat: no-repeat;
+  }
+
+  .pen,
+  .pen-hand {
+    --grip-x: 1590px; /* the pen's middle, where the fingers hold it (stage px) */
+    --grip-y: 790px;
+  }
+
+  .pen {
+    transform-origin: calc(var(--grip-x) - 1398px) calc(var(--grip-y) - 525px);
+  }
+
+  /* Off the counter until the pen hand brings it (= PEN_ARRIVE). */
+  :global(html.order-pending [data-pen]) {
+    transform: translate(420px, -1300px) rotate(-6deg);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -292,6 +350,9 @@ const date = '22 NOV 2026';
   const signText = $<HTMLElement>('[data-sign-text]');
   const handOverButton = $<HTMLButtonElement>('[data-hand-over]');
   const hand = $<HTMLElement>('[data-hand]');
+  const waiverHand = $<HTMLElement>('[data-waiver-hand]');
+  const pen = $<HTMLElement>('[data-pen]');
+  const penHand = $<HTMLElement>('[data-pen-hand]');
   const receiptLayer = $<HTMLElement>('[data-receipt-layer]');
   const receipt = $<HTMLElement>('[data-receipt]');
   const receiptTitle = $<HTMLElement>('[data-receipt-title]');
@@ -308,7 +369,8 @@ const date = '22 NOV 2026';
     `translate(${off[0]}px, ${off[1]}px) translate(${x}px, ${y}px) rotate(${r}deg) scale(${SCALE})`;
   const OFF: XY = [260, -1300]; // up and to the right, off the counter
   const REST = pose([0, 0], -80, -181, 0); // = the waiver's CSS resting pose
-  const ARRIVE_FROM = pose([300, -1300], -80, -181, -6); // = html.order-pending in the CSS
+  const ARRIVE_FROM = pose([-300, -1300], -80, -181, 6); // from the top left: = html.order-pending in the CSS
+  const WAIVER_HAND_AWAY = pose([-320, -1300], -80, -181, 0); // = .waiver-hand in the CSS
   const HAND_AWAY = pose([320, -1300], -80, -181, 0); // = the hand's CSS resting pose: off the counter
   const DIP = pose([0, 8], -80, -181, 0); // the hand presses down before pulling the waiver away
   const COLLECTED = pose([0, 0], -110, -1420, -3.4); // up off the counter, turned like the Receipt frame
@@ -317,6 +379,17 @@ const date = '22 NOV 2026';
   // The receipt lies a little smaller and turned, then is brought up to its frame pose.
   const receiptLaid = (off: XY) => `translate(${off[0]}px, ${off[1]}px) rotate(-3deg) scale(0.82)`;
   const RECEIPT_FOCUS = 'translate(0px, 0px) rotate(0deg) scale(1)';
+
+  // The pen and the hand bringing it pivot on the pen's grip (see .pen-hand), so one offset and
+  // turn move them together; the hand's own turn is added to the pen's.
+  const PEN_OFF: XY = [420, -1300];
+  const penPose = (off: XY, r: number) => `translate(${off[0]}px, ${off[1]}px) rotate(${r}deg)`;
+  const PEN_HAND_R = 0; // = .pen-hand's turn in the CSS
+  const penHandPose = (off: XY, r: number) =>
+    `translate(${off[0]}px, ${off[1]}px) rotate(${PEN_HAND_R + r}deg) scale(${SCALE})`;
+  const PEN_ARRIVE = penPose(PEN_OFF, -6); // = html.order-pending in the CSS
+  const PEN_REST = penPose([0, 0], 0);
+  let penServed = false; // the pen stays on the counter after its first delivery
 
   const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const EASE_IN = 'cubic-bezier(0.55, 0, 0.75, 0.2)';
@@ -357,21 +430,45 @@ const date = '22 NOV 2026';
   let queued = false; // the button was pressed meanwhile: hand over once it has gone
   waiver.inert = true;
 
+  /** The other hand sets the pen down beside the waiver, a moment after it, and goes back. */
+  async function servePen() {
+    if (penServed) return;
+    penServed = true;
+    await wait(250 * TEMPO);
+    await Promise.all([
+      play(pen, [{ transform: PEN_ARRIVE }, { transform: PEN_REST }], { duration: 650 * TEMPO, easing: EASE_SERVE }),
+      play(penHand, [{ transform: penHandPose(PEN_OFF, -6) }, { transform: penHandPose([0, 0], 0) }], {
+        duration: 650 * TEMPO,
+        easing: EASE_SERVE,
+      }),
+    ]);
+    await wait(100 * TEMPO);
+    await play(penHand, [{ transform: penHandPose([0, 0], 0) }, { transform: penHandPose(PEN_OFF, 0) }], {
+      duration: 400 * TEMPO,
+      easing: EASE_SERVE,
+    });
+  }
+
   async function deliver() {
     setPose(waiver, ARRIVE_FROM);
-    setPose(hand, ARRIVE_FROM);
+    setPose(waiverHand, ARRIVE_FROM);
+    if (!penServed) setPose(pen, PEN_ARRIVE);
     waiver.style.visibility = '';
     root.classList.remove('order-pending');
     const frames = [{ transform: ARRIVE_FROM }, { transform: REST }];
+    const penServing = servePen();
     await Promise.all([
       play(waiver, frames, { duration: 650 * TEMPO, easing: EASE_SERVE }),
-      play(hand, frames, { duration: 650 * TEMPO, easing: EASE_SERVE }),
+      play(waiverHand, frames, { duration: 650 * TEMPO, easing: EASE_SERVE }),
     ]);
-    waiver.inert = false; // it can be filled in while the hand leaves
+    waiver.inert = false; // it can be filled in while the hands leave
     // the hand lets go and goes back off the counter (a press meanwhile waits for that)
     handLeaving = true;
     await wait(100 * TEMPO);
-    await play(hand, [{ transform: REST }, { transform: HAND_AWAY }], { duration: 400 * TEMPO, easing: EASE_SERVE });
+    await Promise.all([
+      play(waiverHand, [{ transform: REST }, { transform: WAIVER_HAND_AWAY }], { duration: 400 * TEMPO, easing: EASE_SERVE }),
+      penServing,
+    ]);
     handLeaving = false;
     busy = false;
     if (queued) {
