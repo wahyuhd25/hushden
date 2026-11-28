@@ -19,6 +19,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
+import { pictures } from '../../lib/works';
 
 interface Props {
   works: CollectionEntry<'works'>[];
@@ -32,11 +33,6 @@ const ROW_PITCH = 72; // px between list rows (the frame had six, 90.7 apart; te
 const LONG_TITLE = 22;
 const { works, open } = Astro.props;
 const bodies = await Promise.all(works.map(async (work) => (await render(work)).Content));
-/** A work's pictures: its cover, then its gallery. */
-const pictures = (work: CollectionEntry<'works'>) => [
-  { src: work.data.cover, alt: work.data.coverAlt, caption: 'Cover' },
-  ...work.data.gallery.map((g) => ({ src: g.src, alt: g.alt, caption: g.caption ?? g.alt })),
-];
 /** Each work's pictures at up to 1800px wide, for the full view (loaded only when opened). */
 const fulls = await Promise.all(
   works.map((work) =>

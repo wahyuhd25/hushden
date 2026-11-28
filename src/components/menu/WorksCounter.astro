@@ -16,6 +16,7 @@ import Logo from '../Logo.astro';
 import CounterCamera from '../scene/CounterCamera.astro';
 import CounterTop from '../scene/CounterTop.astro';
 import HouseMenu from './HouseMenu.astro';
+import PhoneMenu from './PhoneMenu.astro';
 import { MENU_TABLE_EDGE, TEMPO } from '../../lib/scene';
 import bottle1xAvif from '../../assets/scene/menu/bottle@1x.avif';
 import bottle2xAvif from '../../assets/scene/menu/bottle@2x.avif';
@@ -42,7 +43,7 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
 ---
 
 <link rel="prefetch" href="/bar/" />
-<Stage label="The house menu" background="#0b0a09">
+<Stage label="The house menu" background="#0b0a09" phone={{ span: 760, focus: { x: 300, y: MENU_TABLE_EDGE }, at: { x: 0.24, y: 0 }, atTop: 40, follow: true }}>
   <header class="header counter-header" slot="hud" style={`--header-delay:${1800 * TEMPO}ms`}>
     <Logo tone="bone" />
     <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
@@ -68,6 +69,14 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
     <!-- Lamp light falling on the counter and the book (Figma layer 44): multiply, 72%. -->
     <div class="lamplight counter-light" slot="overlay" aria-hidden="true"></div>
   </CounterCamera>
+
+  <!-- Phones: the menu book lies on the counter below the bottle and runs on down it (the
+       desktop book and the hand bringing it stay off); arriving, the keeper's hand brings it in
+       from the top edge, his side (global.css: ph-served). -->
+  <div class="ph-served" slot="phone" style={`--serve-delay:${700 * TEMPO}ms`}>
+    <div class="ph-hand" style={handBg} aria-hidden="true"></div>
+    <PhoneMenu works={works} open={open} />
+  </div>
 </Stage>
 
 <style>
@@ -348,5 +357,13 @@ const handBg = imageSet(hand1xWebp.src, hand1xAvif.src, hand2xAvif.src);
   .back-to-bar:hover {
     background: var(--bone);
     color: var(--ink-text);
+  }
+
+  /* Phones: the menu is the phone layer's sheet; the book and its hand stay off the counter. */
+  @media (max-width: 899px) and (orientation: portrait) {
+    .menu-slide,
+    .hand-book {
+      display: none;
+    }
   }
 </style>
