@@ -20,6 +20,7 @@ import CounterArrival from '../components/scene/CounterArrival.astro';
 import CounterCamera from '../components/scene/CounterCamera.astro';
 import CounterOrder from '../components/scene/CounterOrder.astro';
 import Dossier from '../components/rumour/Dossier.astro';
+import PhoneDossier from '../components/rumour/PhoneDossier.astro';
 import { ORDER_TABLE_EDGE, RUMOUR_FLAG, TEMPO } from '../lib/scene';
 import hand1xAvif from '../assets/scene/menu/hand@1x.avif';
 import hand2xAvif from '../assets/scene/menu/hand@2x.avif';
@@ -50,7 +51,7 @@ const pointBg = imageSet(point1xWebp.src, point1xAvif.src, point2xAvif.src);
     document.documentElement.classList.add('talk-pending');
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="The keeper's file on the worker" background="#0b0a09">
+  <Stage label="The keeper's file on the worker" background="#0b0a09" phone={{ span: 650, focus: { x: 921, y: ORDER_TABLE_EDGE }, at: { x: 0.5, y: 0 }, atTop: 40, follow: true }}>
     <header class="header counter-header" slot="hud" style={`--header-delay:${1650 * TEMPO}ms`}>
       <Logo tone="bone" />
       <a class="back-to-bar" href="/bar/" data-to-bar>BACK TO THE BAR</a>
@@ -128,6 +129,14 @@ const pointBg = imageSet(point1xWebp.src, point1xAvif.src, point2xAvif.src);
         </div>
       </div>
     </CounterCamera>
+
+    <!-- Phones: the conversation, the folder and the CV's sheets down the counter (the desktop
+         folder, hands and bubbles stay off); arriving, the keeper's hand brings the file in from
+         the top edge, his side (global.css: ph-served). -->
+    <div class="ph-served" slot="phone" style={`--serve-delay:${700 * TEMPO}ms`}>
+      <div class="ph-hand" style={handBg} aria-hidden="true"></div>
+      <PhoneDossier />
+    </div>
   </Stage>
 </Base>
 
@@ -634,6 +643,16 @@ const pointBg = imageSet(point1xWebp.src, point1xAvif.src, point2xAvif.src);
     background: var(--bone);
     color: var(--ink-text);
   }
+
+  /* Phones: the file is the phone layer's; the folder, the hands and the bubbles stay off. */
+  @media (max-width: 899px) and (orientation: portrait) {
+    .dossier-slide,
+    .hand,
+    .point-hand,
+    .talk {
+      display: none;
+    }
+  }
 </style>
 
 <script>
@@ -643,21 +662,23 @@ const pointBg = imageSet(point1xWebp.src, point1xAvif.src, point2xAvif.src);
   import { TEMPO } from '../lib/scene';
 
   const root = document.documentElement;
-  const guest = document.querySelector<HTMLElement>('[data-talk="guest"]')!;
-  const keeper = document.querySelector<HTMLElement>('[data-talk="keeper"]')!;
-  const reply = document.querySelector<HTMLElement>('[data-talk="reply"]')!;
+  // each part twice: the bubbles over the counter (desktop) and the phone layer's
+  const say = (who: string) => [...document.querySelectorAll<HTMLElement>(`[data-talk="${who}"]`)];
+  const guest = say('guest');
+  const keeper = say('keeper');
+  const reply = say('reply');
 
   const pointHand = document.querySelector<HTMLElement>('[data-point-hand]')!;
 
   // guest at 0; the keeper shushes (and taps the stamp, 1.5 s) at 1800; the guest backs down at 4000
   function talk() {
-    guest.classList.add('is-said');
+    guest.forEach((b) => b.classList.add('is-said'));
     window.setTimeout(() => {
-      keeper.classList.add('is-said');
-      guest.classList.add('is-hushed'); // flinches
+      keeper.forEach((b) => b.classList.add('is-said'));
+      guest.forEach((b) => b.classList.add('is-hushed')); // flinches
       pointHand.classList.add('is-pointing');
     }, 1800);
-    window.setTimeout(() => reply.classList.add('is-said'), 4000);
+    window.setTimeout(() => reply.forEach((b) => b.classList.add('is-said')), 4000);
   }
 
   if (root.classList.contains('counter-arriving')) {

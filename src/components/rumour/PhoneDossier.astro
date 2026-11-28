@@ -1,0 +1,502 @@
+---
+/**
+ * The keeper's file on phones (the about page's `phone` slot; the folder on the counter stays
+ * desktop-only), with the same rules as every phone page (global.css, `ph-`). Down the counter:
+ * the conversation (revealed by the page's script, as on desktop: [data-talk]); the manila
+ * folder with the personnel file (its photo cut from the folder art, assets/scene/rumour/
+ * photo@*); then the CV's sheets lying below it, their index tabs showing, one sheet on top at a
+ * time (lib/dossier.ts).
+ */
+import { CV, PERSONNEL } from '../../lib/dossier';
+import photo1xAvif from '../../assets/scene/rumour/photo@1x.avif';
+import photo2xAvif from '../../assets/scene/rumour/photo@2x.avif';
+import photo1xWebp from '../../assets/scene/rumour/photo@1x.webp';
+
+const photoBg = [
+  `background-image:url(${photo1xWebp.src})`,
+  `background-image:image-set(url(${photo1xAvif.src}) type("image/avif") 1x, url(${photo2xAvif.src}) type("image/avif") 2x, url(${photo1xWebp.src}) type("image/webp") 1x)`,
+].join(';');
+const cap = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+const pad = (n: number) => String(n).padStart(2, '0');
+const [codename, discipline, ...facts] = PERSONNEL.fields;
+---
+
+<div class="phone-file" data-phone-file>
+  <div class="chat" aria-label="Overheard at the counter">
+    <div class="bubble guest" data-talk="guest">
+      <p class="ph-label who">You</p>
+      <p class="said">I think I've seen this guy—</p>
+    </div>
+    <div class="bubble keeper" data-talk="keeper">
+      <p class="ph-label who">The keeper</p>
+      <p class="said hush">Shhh<em>...</em></p>
+    </div>
+    <div class="bubble guest reply" data-talk="reply">
+      <p class="ph-label who">You</p>
+      <p class="said">Fair enough, my bad...</p>
+    </div>
+  </div>
+
+  <!-- The folder: its tab, then the personnel file inside the cover. -->
+  <div class="folder">
+    <span class="ph-label file-tab">{PERSONNEL.fileLabel}</span>
+    <section class="manila" aria-label="Personnel file">
+      <div class="head">
+        <span class="ph-label">Personnel file</span>
+        <span class="ph-label">{PERSONNEL.number}</span>
+      </div>
+      <div class="who-is">
+        <div class="photo" style={photoBg} role="img" aria-label="The worker's photo, eyes covered"></div>
+        <div class="id">
+          <p class="ph-label">{cap(codename.label)}</p>
+          <p class="name">{codename.value}</p>
+          <p class="ph-label">{cap(discipline.label)}</p>
+          <p class="value">{discipline.value}</p>
+        </div>
+      </div>
+      <dl class="facts">
+        {
+          facts.map((f) => (
+            <div>
+              <dt class="ph-meta">{cap(f.label)}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt class="ph-meta">{cap(PERSONNEL.status.label)}</dt>
+          <dd><span class="dot" aria-hidden="true">●</span> {PERSONNEL.status.value}</dd>
+        </div>
+      </dl>
+      <p class="ph-label section">Rumours on file</p>
+      <ol class="rumours">
+        {
+          PERSONNEL.rumours.map((r, i) => (
+            <li>
+              <span class="ph-num">{pad(i + 1)}</span>
+              <span class="ph-body">{r}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="stamp-row"><span class="stamp" aria-hidden="true">Confidential</span></div>
+    </section>
+  </div>
+
+  <!-- The CV: its sheets below the folder, index tabs on top; the chosen one lies on top. -->
+  <div class="cv">
+    <div class="cv-tabs" role="tablist" aria-label="Curriculum vitae">
+      {
+        CV.sheets.map((sheet, i) => (
+          <button
+            class="ph-label cv-tab"
+            type="button"
+            role="tab"
+            id={`phone-tab-${i}`}
+            aria-controls={`phone-sheet-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-phone-tab={i}
+          >
+            <span class="n">{pad(i + 1)}</span>
+            {sheet.tab}
+          </button>
+        ))
+      }
+    </div>
+    <div class="cv-stack">
+      {
+        CV.sheets.map((sheet, i) => (
+          <section class="cv-sheet" role="tabpanel" id={`phone-sheet-${i}`} aria-labelledby={`phone-tab-${i}`} data-phone-sheet={i} hidden={i !== 0}>
+            <p class="ph-label">Curriculum vitae</p>
+            <h2 class="ph-display role">
+              {CV.role}
+              <em>.</em>
+            </h2>
+            <p class="ph-meta">{CV.contact}</p>
+            <p class="ph-label section">{cap(sheet.intro.heading)}</p>
+            <p class="ph-body intro">{sheet.intro.text}</p>
+            <p class="ph-label section">{sheet.tab}</p>
+            <div class="entries">
+              {sheet.entries.map((e) => (
+                <div class="entry ph-rule">
+                  <div class="entry-head">
+                    <h3 class="ph-title">{e.title}</h3>
+                    <span class="ph-meta when">{e.when.replace(' — ', '–')}</span>
+                  </div>
+                  <p class="ph-meta">{e.meta}</p>
+                  {e.points.map((p) => (
+                    <p class="ph-body point">{p}</p>
+                  ))}
+                </div>
+              ))}
+            </div>
+            {i < CV.sheets.length - 1 ? (
+              <button class="ph-btn ph-btn--line next" type="button" data-phone-goto={i + 1}>
+                <span>Next sheet: {CV.sheets[i + 1].tab}</span>
+                <span class="ph-arrow" aria-hidden="true">→</span>
+              </button>
+            ) : (
+              <button class="ph-btn ph-btn--line next" type="button" data-phone-goto="0">
+                <span>Back to {CV.sheets[0].tab}</span>
+                <span class="ph-arrow" aria-hidden="true">←</span>
+              </button>
+            )}
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone-file {
+    padding: 16px var(--phone-edge) 56px;
+  }
+
+  /* ---- The conversation: one bubble style, three alignments ---- */
+  .chat {
+    display: grid;
+    gap: 8px;
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 10px 14px;
+    background: #efe9df;
+    color: var(--ink-text);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+  }
+
+  .bubble.guest {
+    justify-self: start;
+  }
+
+  .bubble.reply {
+    justify-self: end;
+  }
+
+  .bubble.keeper {
+    justify-self: center;
+    background: var(--ink-850);
+    border: 1px solid rgba(238, 234, 226, 0.75);
+    color: var(--bone);
+  }
+
+  .who {
+    font-size: 9.5px;
+  }
+
+  .keeper .who {
+    color: var(--stone-300);
+  }
+
+  .said {
+    margin-top: 4px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.2px;
+  }
+
+  .hush {
+    font-weight: 900;
+    font-size: 18px;
+  }
+
+  .hush em {
+    font-style: normal;
+    color: var(--red);
+  }
+
+  /* hidden until the page's script says them (html.talk-pending: about.astro) */
+  :global(html.talk-pending) .bubble:not(.is-said) {
+    opacity: 0;
+  }
+
+  :global(html.talk-pending) .bubble.is-said {
+    animation: say 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes say {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* ---- The folder (the art's own manila, so the photo's corners blend in) ---- */
+  .folder {
+    position: relative;
+    margin-top: 56px;
+    transform: rotate(-0.6deg);
+  }
+
+  .file-tab {
+    position: absolute;
+    left: 14px;
+    top: -27px;
+    height: 28px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    background: #b39463;
+    color: #2e2418;
+    font-size: 10px;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .manila {
+    padding: 32px 24px 28px;
+    background: linear-gradient(180deg, #a18556, #947546);
+    color: var(--ink-text);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .manila .ph-label {
+    color: #2e2418;
+  }
+
+  .manila .ph-meta {
+    color: #3d3022;
+  }
+
+  .manila .ph-body {
+    color: #1f1810;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .who-is {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 20px;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  .photo {
+    aspect-ratio: 268 / 344;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .name,
+  .value {
+    margin: 6px 0 16px;
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .value {
+    margin-bottom: 0;
+  }
+
+  .facts {
+    margin: 24px 0 0;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(46, 36, 24, 0.25);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .dot {
+    color: var(--red);
+  }
+
+  .section {
+    margin-top: 32px;
+    color: var(--ink-text);
+  }
+
+  .rumours {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rumours li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+  }
+
+  .rumours .ph-body {
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .stamp-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 28px;
+  }
+
+  .stamp {
+    padding: 6px 12px;
+    border: 3px solid rgba(150, 26, 20, 0.85);
+    color: rgba(150, 26, 20, 0.9);
+    font-weight: 900;
+    font-size: 17px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transform: rotate(-5deg);
+  }
+
+  /* ---- The CV: sheets on the counter below the folder, their index tabs on top ---- */
+  .cv {
+    margin: 56px 4px 0 8px;
+    transform: rotate(0.8deg);
+  }
+
+  .cv-tabs {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .cv-tab {
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 3px 3px 0 0;
+    background: #d8cfbf;
+    color: #4a3f33;
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  .cv-tab .n {
+    margin-right: 5px;
+    color: var(--red);
+  }
+
+  .cv-tab[aria-selected='true'] {
+    background: #efe9df;
+    color: var(--ink-text);
+  }
+
+  .cv-tab:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+
+  /* the others lie under the one on top: their edges show */
+  .cv-stack {
+    position: relative;
+    box-shadow:
+      3px 4px 0 #ddd4c4,
+      6px 8px 0 #d2c8b7,
+      0 24px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .cv-sheet {
+    padding: 32px 24px;
+    background: linear-gradient(180deg, #efe9df, #e7ddcd);
+    color: var(--ink-text);
+  }
+
+  .cv-sheet[hidden] {
+    display: none;
+  }
+
+  .role {
+    margin: 12px 0 8px;
+    font-size: 28px;
+  }
+
+  .intro {
+    margin-top: 12px;
+  }
+
+  .entries {
+    margin-top: 8px;
+  }
+
+  .entry {
+    padding: 16px 0;
+  }
+
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .entry-head .ph-title {
+    font-size: 16px;
+  }
+
+  .when {
+    white-space: nowrap;
+  }
+
+  .entry > .ph-meta {
+    margin-top: 4px;
+  }
+
+  .point {
+    position: relative;
+    margin-top: 8px;
+    padding-left: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .point::before {
+    content: '–';
+    position: absolute;
+    left: 0;
+    color: #9a9086;
+  }
+
+  .next {
+    margin-top: 32px;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-phone-file]');
+  const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[data-phone-tab]') ?? [])];
+  const sheets = [...(root?.querySelectorAll<HTMLElement>('[data-phone-sheet]') ?? [])];
+  const layer = document.querySelector<HTMLElement>('[data-phone-layer]');
+  const tablist = root?.querySelector<HTMLElement>('[role="tablist"]');
+
+  /** Put sheet k on top (and bring its tabs into view if they are above the screen). */
+  const open = (k: number, focus = false) => {
+    tabs.forEach((t, n) => {
+      t.setAttribute('aria-selected', String(n === k));
+      t.tabIndex = n === k ? 0 : -1;
+    });
+    sheets.forEach((s, n) => (s.hidden = n !== k));
+    if (layer && tablist && tablist.getBoundingClientRect().top < layer.getBoundingClientRect().top) {
+      tablist.scrollIntoView({ block: 'start' });
+    }
+    if (focus) tabs[k].focus({ preventScroll: true });
+  };
+  tabs.forEach((t, k) => t.addEventListener('click', () => open(k)));
+  root?.querySelectorAll<HTMLElement>('[data-phone-goto]').forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.phoneGoto), true)));
+  // arrow keys move along the tabs
+  tablist?.addEventListener('keydown', (e) => {
+    const k = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    if (e.key === 'ArrowRight') open((k + 1) % tabs.length, true);
+    else if (e.key === 'ArrowLeft') open((k - 1 + tabs.length) % tabs.length, true);
+  });
+</script>
