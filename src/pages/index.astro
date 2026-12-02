@@ -35,7 +35,7 @@ const panes = [
 ];
 ---
 
-<Base title="HUSHDEN. — Push the door">
+<Base title="HUSHDEN. — Design portfolio of M. Wahyu Hidayat">
   <!-- Runs before first paint: if we just stepped out of the bar, start on its last frame. -->
   <script is:inline define:vars={{ EXIT_FLAG }}>
     try {
@@ -64,7 +64,7 @@ const panes = [
     }
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="Outside the bar" focus={DOOR_FOCUS} phone={{ fit: { x: DOOR_FOCUS.x - 200, y: 226, width: 400, height: 772, top: 208, bottom: 104 }, mark: DOOR_FOCUS, next: { camera: BAR_PHONE_CAMERA, mark: BAR_FOCUS } }}>
+  <Stage label="Outside the bar" focus={DOOR_FOCUS} phone={{ fit: { x: DOOR_FOCUS.x - 200, y: 226, width: 400, height: 772, top: 270, bottom: 109 }, mark: DOOR_FOCUS, next: { camera: BAR_PHONE_CAMERA, mark: BAR_FOCUS } }}>
     <header class="header" slot="hud">
       <Logo tone="stone" />
     </header>
@@ -153,11 +153,15 @@ const panes = [
         </div>
       </div>
 
+      <!-- What is behind the door (the title), whose it is, and how to get in (Come in, or the
+           door itself). -->
       <h1 class="title">
-        <span>Push</span>
-        <span>the</span>
-        <span>door<em>.</em></span>
+        <span>The</span>
+        <span>work's</span>
+        <span>inside<em>.</em></span>
       </h1>
+      <p class="who">M. Wahyu Hidayat · graphic &amp; web design portfolio</p>
+      <p class="hint">or push the door</p>
 
       <div class="cord" aria-hidden="true"></div>
 
@@ -171,10 +175,12 @@ const panes = [
     <!-- Phones: the door straight on under the headline, "Come in" at the thumb (the door itself
          can be tapped too); the chalkboard stays off. -->
     <div class="door-phone" slot="phone">
-      <h1 class="phone-title">Push<br />the door<em>.</em></h1>
+      <h1 class="phone-title">The work's<br />inside<em>.</em></h1>
+      <p class="phone-who">M. Wahyu Hidayat<br />Graphic &amp; web design portfolio</p>
       <a class="ph-btn ph-btn--dark phone-enter" href="/bar/" data-enter>
         <span>Come in</span><span class="ph-arrow" aria-hidden="true">→</span>
       </a>
+      <p class="phone-hint">or tap the door</p>
     </div>
   </Stage>
 </Base>
@@ -305,13 +311,14 @@ const panes = [
   /* Title */
   .title {
     left: 125.33px;
-    top: 328.8px;
+    top: 340.1px; /* cap height level with the door frame's top (345) */
     display: flex;
     flex-direction: column;
     font-weight: 900;
-    font-size: 121.2px;
+    font-size: 96px;
     line-height: 0.84;
-    letter-spacing: -8.484px;
+    letter-spacing: -6.72px;
+    padding-right: 0.12em;
     white-space: nowrap;
     background: linear-gradient(to bottom, #d6c8b0, var(--stone-400) 40%, #5e564c);
     -webkit-background-clip: text;
@@ -324,6 +331,25 @@ const panes = [
     font-style: normal;
     color: var(--red-deep);
     -webkit-text-fill-color: var(--red-deep);
+  }
+
+  .who {
+    left: 129.6px;
+    top: 619px;
+    font-weight: 500;
+    font-size: 21.6px;
+    letter-spacing: -0.2px;
+    color: var(--stone-500);
+    white-space: nowrap;
+  }
+
+  .hint {
+    left: 129.6px;
+    top: 784.2px;
+    font-size: 16.8px;
+    letter-spacing: 0.4px;
+    color: var(--stone-700);
+    white-space: nowrap;
   }
 
   /* ---- Phones: the door straight on, the headline above it, "Come in" below ---- */
@@ -358,11 +384,30 @@ const panes = [
     -webkit-text-fill-color: var(--red-deep);
   }
 
+  .phone-who {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--stone-500);
+  }
+
+  .phone-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    color: var(--stone-700);
+  }
+
   .phone-enter {
     position: absolute;
     left: var(--phone-edge);
     right: var(--phone-edge);
-    bottom: 32px;
+    bottom: 40px;
     width: auto;
     pointer-events: auto;
   }
@@ -375,7 +420,7 @@ const panes = [
   /* CTA */
   .come-in {
     left: 125.33px;
-    top: 696px;
+    top: 721.2px; /* its line level with the window sill */
     width: 312px;
     height: 48px;
     padding-bottom: 14.4px;
@@ -1001,6 +1046,8 @@ const panes = [
   /* Phones: these give way to the phone layer (last, so they win over the rules above). */
   @media (max-width: 899px) and (orientation: portrait) {
     .title,
+    .who,
+    .hint,
     .come-in,
     .chalkboard {
       display: none;
