@@ -111,8 +111,9 @@ export const PHONE_QUERY = '(max-width: 899px) and (orientation: portrait)';
  * layer, so they never cover him. The door's camera works it out too, to send its eyes there.
  */
 export const BAR_PHONE_CAMERA = {
-  // bottom: the choices' height when their titles wrap (narrow phones), and a gap
-  fit: { x: 956.4 - 240, y: 210, width: 480, height: 502, top: 186, bottom: 320 },
+  // top: the bubble with its intro line; bottom: the choices at their tallest (one sub
+  // wrapping on a 360px phone, 235px), the layer's 32px padding and a gap
+  fit: { x: 956.4 - 240, y: 210, width: 480, height: 502, top: 236, bottom: 284 },
 };
 
 export const MENU_FLAG = 'taverne:menu';

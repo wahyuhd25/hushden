@@ -101,11 +101,14 @@ const shelfSpan = {
   width: SHELF.width * (SHELF_REPEATS * 2 + 1),
 };
 
+// The keeper (the house) speaks for the worker (the designer): what the place is for.
+const KEEPER_INTRO = 'Our worker does graphic & web design. Take a seat.';
+
 const choices = [
   {
     n: '01',
-    title: 'Wanna drink recommendation?',
-    sub: 'The house picks — selected work',
+    title: 'Wanna see the house picks?',
+    sub: 'Work — selected projects',
     href: '/work/',
     toCounter: MENU_FLAG, // plays the bar → counter-top transition, then the menu book opens
     left: 1124.4,
@@ -114,7 +117,7 @@ const choices = [
   {
     n: '02',
     title: 'Wanna order a drink?',
-    sub: 'Commission a design',
+    sub: 'Hire — put the worker on your project',
     href: '/commission/',
     toCounter: ORDER_FLAG, // same camera move, then the keeper hands over the waiver
     left: 1158,
@@ -122,8 +125,8 @@ const choices = [
   },
   {
     n: '03',
-    title: 'Wanna hear some rumour?',
-    sub: 'Gossip about the keeper — about me',
+    title: 'Wanna hear some rumours?',
+    sub: "About — the worker's file, CV & contact",
     href: '/about/',
     toCounter: RUMOUR_FLAG, // same camera move, then the keeper slides the file over
     left: 1191.6,
@@ -320,6 +323,7 @@ const breathVars = [
       <div class="bubble">
         <p class="eyebrow">THE KEEPER</p>
         <h1 class="ask">What'll it be<em>?</em></h1>
+        <p class="intro">{KEEPER_INTRO}</p>
         <img class="bubble-tail" src={tailBubble.src} width={tailBubble.width} height={tailBubble.height} alt="" />
       </div>
 
@@ -361,6 +365,7 @@ const breathVars = [
       <div class="phone-ask">
         <p class="ph-label">The keeper</p>
         <h1 class="phone-ask-line">What'll it be<em>?</em></h1>
+        <p class="phone-ask-intro">{KEEPER_INTRO}</p>
       </div>
       <nav class="phone-choices" aria-label="What'll it be?">
         {
@@ -674,6 +679,14 @@ const breathVars = [
     color: var(--red);
   }
 
+  .phone-ask-intro {
+    margin-top: 8px;
+    max-width: 230px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--stone-300);
+  }
+
   .phone-choices {
     display: grid;
     gap: 8px;
@@ -681,10 +694,10 @@ const breathVars = [
 
   .phone-choice {
     display: grid;
-    grid-template-columns: 28px 1fr 18px;
+    grid-template-columns: 22px 1fr 16px;
     align-items: center;
-    gap: 12px;
-    padding: 16px 20px;
+    gap: 10px;
+    padding: 14px 16px;
     background: linear-gradient(180deg, #efe9df, #e7ddcd);
     color: var(--ink-text);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
@@ -693,12 +706,13 @@ const breathVars = [
 
   .phone-choice .ph-title {
     display: block;
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .phone-choice .ph-meta {
     display: block;
     margin-top: 2px;
+    font-size: 12.5px;
   }
 
   /* Keeper's bubble */
@@ -735,6 +749,13 @@ const breathVars = [
   .ask em {
     font-style: normal;
     color: var(--red);
+  }
+
+  .intro {
+    margin-top: 4.8px;
+    font-size: 16.8px;
+    line-height: 1.45;
+    color: var(--stone-300);
   }
 
   .bubble-tail {
