@@ -14,7 +14,7 @@ export const PERSONNEL = {
   fields: [
     { label: 'CODENAME', value: 'The Worker' },
     { label: 'DISCIPLINE', value: 'Graphic & web design' },
-    { label: 'BASED IN', value: 'Makassar, Indonesia [cek]' },
+    { label: 'BASED IN', value: 'Makassar, Indonesia' },
     { label: 'ACTIVE SINCE', value: '2021' },
   ],
   /** Last field: shown with the red status dot. */
@@ -45,7 +45,7 @@ export interface CvSheet {
 
 export const CV = {
   role: 'Graphic & web designer',
-  contact: '[CITY] · [EMAIL@DOMAIN.COM] · [PORTFOLIO.URL]',
+  contact: 'Makassar, Indonesia · [EMAIL@DOMAIN.COM] · [PORTFOLIO.URL]',
   sheets: [
     {
       tab: 'Experience',
