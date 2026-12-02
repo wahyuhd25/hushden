@@ -64,7 +64,7 @@ const panes = [
     }
   </script>
   <link rel="prefetch" href="/bar/" />
-  <Stage label="Outside the bar" focus={DOOR_FOCUS} phone={{ fit: { x: DOOR_FOCUS.x - 200, y: 226, width: 400, height: 772, top: 270, bottom: 109 }, mark: DOOR_FOCUS, next: { camera: BAR_PHONE_CAMERA, mark: BAR_FOCUS } }}>
+  <Stage label="Outside the bar" focus={DOOR_FOCUS} phone={{ fit: { x: DOOR_FOCUS.x - 200, y: 226, width: 400, height: 772, top: 251, bottom: 109 }, mark: DOOR_FOCUS, next: { camera: BAR_PHONE_CAMERA, mark: BAR_FOCUS } }}>
     <header class="header" slot="hud">
       <Logo tone="stone" />
     </header>
@@ -156,11 +156,10 @@ const panes = [
       <!-- What is behind the door (the title), whose it is, and how to get in (Come in, or the
            door itself). -->
       <h1 class="title">
-        <span>The</span>
-        <span>work's</span>
-        <span>inside<em>.</em></span>
+        <span>Design,</span>
+        <span>after hours<em>.</em></span>
       </h1>
-      <p class="who">M. Wahyu Hidayat · graphic &amp; web design portfolio</p>
+      <p class="who"><b>M. Wahyu Hidayat</b> · Graphic &amp; web design</p>
       <p class="hint">or push the door</p>
 
       <div class="cord" aria-hidden="true"></div>
@@ -175,8 +174,8 @@ const panes = [
     <!-- Phones: the door straight on under the headline, "Come in" at the thumb (the door itself
          can be tapped too); the chalkboard stays off. -->
     <div class="door-phone" slot="phone">
-      <h1 class="phone-title">The work's<br />inside<em>.</em></h1>
-      <p class="phone-who">M. Wahyu Hidayat<br />Graphic &amp; web design portfolio</p>
+      <h1 class="phone-title">Design,<br />after hours<em>.</em></h1>
+      <p class="phone-who"><b>M. Wahyu Hidayat</b> · Graphic &amp; web design</p>
       <a class="ph-btn ph-btn--dark phone-enter" href="/bar/" data-enter>
         <span>Come in</span><span class="ph-arrow" aria-hidden="true">→</span>
       </a>
@@ -311,13 +310,13 @@ const panes = [
   /* Title */
   .title {
     left: 125.33px;
-    top: 340.1px; /* cap height level with the door frame's top (345) */
+    top: 393px; /* the last line's baseline at 536, 64 above the name */
     display: flex;
     flex-direction: column;
     font-weight: 900;
-    font-size: 96px;
+    font-size: 88px; /* leaves about 220px clear before the door frame */
     line-height: 0.84;
-    letter-spacing: -6.72px;
+    letter-spacing: -6.16px;
     padding-right: 0.12em;
     white-space: nowrap;
     background: linear-gradient(to bottom, #d6c8b0, var(--stone-400) 40%, #5e564c);
@@ -335,7 +334,7 @@ const panes = [
 
   .who {
     left: 129.6px;
-    top: 619px;
+    top: 595px;
     font-weight: 500;
     font-size: 21.6px;
     letter-spacing: -0.2px;
@@ -343,9 +342,16 @@ const panes = [
     white-space: nowrap;
   }
 
+  /* the name stands out from what he does */
+  .who b,
+  .phone-who b {
+    font-weight: 800;
+    color: var(--stone-300);
+  }
+
   .hint {
     left: 129.6px;
-    top: 784.2px;
+    top: 788.2px;
     font-size: 16.8px;
     letter-spacing: 0.4px;
     color: var(--stone-700);
